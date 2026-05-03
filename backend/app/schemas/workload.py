@@ -1,0 +1,80 @@
+import uuid
+from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict
+
+from app.core.enums import ProfileSource, WorkloadClass, WorkloadStatus
+
+
+class WorkloadCreate(BaseModel):
+    name: str
+    workload_class: WorkloadClass
+    model_id: uuid.UUID
+    framework: str
+    submitted_config: dict[str, object]
+    sla: dict[str, object]
+    data_location: str
+    data_size_gb: float
+    allowed_regions: list[str] = []
+    meta: dict[str, object] = {}
+
+
+class WorkloadUpdate(BaseModel):
+    name: str | None = None
+    status: WorkloadStatus | None = None
+    allowed_regions: list[str] | None = None
+    meta: dict[str, object] | None = None
+
+
+class WorkloadRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    tenant_id: uuid.UUID
+    name: str
+    workload_class: WorkloadClass
+    model_id: uuid.UUID
+    framework: str
+    status: WorkloadStatus
+    submitted_config: dict[str, object]
+    sla: dict[str, object]
+    data_location: str
+    data_size_gb: float
+    allowed_regions: list[str]
+    meta: dict[str, object]
+    created_at: datetime
+    updated_at: datetime
+
+
+class WorkloadProfileRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    tenant_id: uuid.UUID
+    workload_id: uuid.UUID
+    estimated_energy_kwh: float
+    estimated_co2e_kg: float
+    estimated_cost_usd: float
+    estimated_egress_cost_usd: float
+    confidence: float
+    source: ProfileSource
+    similarity_neighbor_id: uuid.UUID | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class WorkloadRunRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    tenant_id: uuid.UUID
+    workload_id: uuid.UUID
+    started_at: datetime
+    finished_at: datetime | None
+    actual_energy_kwh: float | None
+    actual_co2e_kg: float | None
+    actual_cost_usd: float | None
+    actual_egress_cost_usd: float | None
+    actual_latency_ms: float | None
+    hardware_used: str
+    region: str
