@@ -1,4 +1,37 @@
-# populated incrementally; full imports added in commit 6
+from app.models.audit import AuditLog
 from app.models.base import Base, TenantScopedMixin, TimestampMixin
+from app.models.calibration import CalibrationJob
+from app.models.carbon import CarbonIntensitySample, Region
+from app.models.catalog import AIModel, EfficiencyProfile, Hardware
+from app.models.mode_change import ModeChange
+from app.models.policy import Policy, PolicyEvaluation
+from app.models.recommendation import DataRequest, Recommendation
+from app.models.tenant import Tenant
+from app.models.user import ApiKey, User
+from app.models.validation import ValidationRecord
+from app.models.workload import Workload, WorkloadProfile, WorkloadRun
 
-__all__ = ["Base", "TimestampMixin", "TenantScopedMixin"]
+__all__ = [
+    "Base",
+    "TimestampMixin",
+    "TenantScopedMixin",
+    "Tenant",
+    "User",
+    "ApiKey",
+    "Workload",
+    "WorkloadProfile",
+    "WorkloadRun",
+    "AIModel",
+    "Hardware",
+    "EfficiencyProfile",
+    "CalibrationJob",
+    "Region",
+    "CarbonIntensitySample",
+    "Recommendation",
+    "DataRequest",
+    "ValidationRecord",
+    "Policy",
+    "PolicyEvaluation",
+    "ModeChange",
+    "AuditLog",
+]
