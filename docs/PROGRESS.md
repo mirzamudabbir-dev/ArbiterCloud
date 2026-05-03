@@ -1,11 +1,11 @@
 # Build Progress
 
-Latest commit: (none)
-Current step: 1
+Latest commit: step-1-scaffolding
+Current step: 2
 Blockers: none
 
 ## Steps
-- [ ] 1. Scaffolding
+- [x] 1. Scaffolding
 - [ ] 2. Data layer
 - [ ] 3. Auth, tenancy, mode
 - [ ] 4. Catalog + similarity
