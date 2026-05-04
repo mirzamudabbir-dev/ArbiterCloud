@@ -2,6 +2,7 @@ import uuid
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
+from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import ORMExecuteState, Session, with_loader_criteria
 
@@ -25,7 +26,7 @@ AsyncSessionLocal = async_sessionmaker(
 )
 
 
-@Session.event.listens_for(Session, "do_orm_execute")
+@event.listens_for(Session, "do_orm_execute")
 def _apply_tenant_filter(execute_state: ORMExecuteState) -> None:
     """Inject tenant_id WHERE clause into every SELECT on TenantScopedMixin tables.
 
@@ -37,14 +38,15 @@ def _apply_tenant_filter(execute_state: ORMExecuteState) -> None:
     tenant_id: uuid.UUID | None = execute_state.session.info.get("tenant_id")
     if tenant_id is None:
         return
-    execute_state.user_defined_options = [
+    criteria = with_loader_criteria(
+        TenantScopedMixin,
+        lambda cls: cls.tenant_id == tenant_id,  # noqa: B023
+        include_aliases=True,
+    )
+    execute_state.user_defined_options = (  # type: ignore[misc]
         *execute_state.user_defined_options,
-        with_loader_criteria(
-            TenantScopedMixin,
-            lambda cls: cls.tenant_id == tenant_id,  # noqa: B023
-            include_aliases=True,
-        ),
-    ]
+        criteria,  # type: ignore[arg-type]
+    )
 
 
 @asynccontextmanager
