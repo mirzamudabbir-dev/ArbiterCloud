@@ -1,0 +1,42 @@
+[
+  {
+    "name": "llama-3-8b",
+    "family": "llama-3",
+    "architecture": "transformer",
+    "parameter_count": 8000000000,
+    "framework": "pytorch",
+    "default_precision": "bf16"
+  },
+  {
+    "name": "llama-3-70b",
+    "family": "llama-3",
+    "architecture": "transformer",
+    "parameter_count": 70000000000,
+    "framework": "pytorch",
+    "default_precision": "bf16"
+  },
+  {
+    "name": "mistral-7b",
+    "family": "mistral",
+    "architecture": "transformer",
+    "parameter_count": 7000000000,
+    "framework": "pytorch",
+    "default_precision": "bf16"
+  },
+  {
+    "name": "gpt-style-7b",
+    "family": "gpt",
+    "architecture": "transformer",
+    "parameter_count": 7000000000,
+    "framework": "pytorch",
+    "default_precision": "fp16"
+  },
+  {
+    "name": "stable-diffusion-xl",
+    "family": "stable-diffusion",
+    "architecture": "cnn",
+    "parameter_count": 3500000000,
+    "framework": "pytorch",
+    "default_precision": "fp16"
+  }
+]

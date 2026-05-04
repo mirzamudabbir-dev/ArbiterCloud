@@ -1,0 +1,90 @@
+[
+  {
+    "model_name": "llama-3-8b",
+    "hardware_model": "A100-SXM4-80GB",
+    "precision": "bf16",
+    "throughput_per_sec": 4200.0,
+    "avg_utilization": 0.82,
+    "flops_per_watt": 780.0,
+    "confidence_floor": 0.85,
+    "source": "public_benchmark",
+    "source_url": "https://huggingface.co/meta-llama/Meta-Llama-3-8B"
+  },
+  {
+    "model_name": "llama-3-8b",
+    "hardware_model": "H100-SXM5-80GB",
+    "precision": "bf16",
+    "throughput_per_sec": 9800.0,
+    "avg_utilization": 0.78,
+    "flops_per_watt": 1410.0,
+    "confidence_floor": 0.85,
+    "source": "public_benchmark",
+    "source_url": "https://huggingface.co/meta-llama/Meta-Llama-3-8B"
+  },
+  {
+    "model_name": "llama-3-70b",
+    "hardware_model": "A100-SXM4-80GB",
+    "precision": "bf16",
+    "throughput_per_sec": 620.0,
+    "avg_utilization": 0.88,
+    "flops_per_watt": 155.0,
+    "confidence_floor": 0.80,
+    "source": "public_benchmark",
+    "source_url": "https://huggingface.co/meta-llama/Meta-Llama-3-70B"
+  },
+  {
+    "model_name": "llama-3-70b",
+    "hardware_model": "H100-SXM5-80GB",
+    "precision": "bf16",
+    "throughput_per_sec": 1900.0,
+    "avg_utilization": 0.84,
+    "flops_per_watt": 271.0,
+    "confidence_floor": 0.82,
+    "source": "public_benchmark",
+    "source_url": "https://huggingface.co/meta-llama/Meta-Llama-3-70B"
+  },
+  {
+    "model_name": "mistral-7b",
+    "hardware_model": "A100-SXM4-40GB",
+    "precision": "bf16",
+    "throughput_per_sec": 3800.0,
+    "avg_utilization": 0.80,
+    "flops_per_watt": 950.0,
+    "confidence_floor": 0.83,
+    "source": "public_benchmark",
+    "source_url": "https://huggingface.co/mistralai/Mistral-7B-v0.1"
+  },
+  {
+    "model_name": "mistral-7b",
+    "hardware_model": "L4",
+    "precision": "int8",
+    "throughput_per_sec": 1100.0,
+    "avg_utilization": 0.75,
+    "flops_per_watt": 1527.0,
+    "confidence_floor": 0.75,
+    "source": "public_benchmark",
+    "source_url": "https://huggingface.co/mistralai/Mistral-7B-v0.1"
+  },
+  {
+    "model_name": "gpt-style-7b",
+    "hardware_model": "A100-SXM4-40GB",
+    "precision": "fp16",
+    "throughput_per_sec": 3500.0,
+    "avg_utilization": 0.79,
+    "flops_per_watt": 875.0,
+    "confidence_floor": 0.72,
+    "source": "vendor_datasheet",
+    "source_url": null
+  },
+  {
+    "model_name": "stable-diffusion-xl",
+    "hardware_model": "A100-SXM4-40GB",
+    "precision": "fp16",
+    "throughput_per_sec": 28.0,
+    "avg_utilization": 0.88,
+    "flops_per_watt": 70.0,
+    "confidence_floor": 0.80,
+    "source": "public_benchmark",
+    "source_url": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0"
+  }
+]
