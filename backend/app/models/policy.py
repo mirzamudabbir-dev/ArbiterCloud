@@ -5,7 +5,7 @@ from sqlalchemy import Boolean, DateTime, ForeignKey, String
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.enums import OperationalMode, PolicyResult
+from app.core.enums import OperationalMode
 from app.models.base import Base, TenantScopedMixin, TimestampMixin
 
 

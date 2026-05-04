@@ -5,7 +5,6 @@ from sqlalchemy import DateTime, Float, PrimaryKeyConstraint, String
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.enums import CarbonIntensityType
 from app.models.base import Base, TimestampMixin
 
 

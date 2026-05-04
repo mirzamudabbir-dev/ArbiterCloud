@@ -27,7 +27,7 @@ class TimestampMixin:
 
 
 class TenantScopedMixin:
-    """tenant_id FK present on every multi-tenant table; drives the session-level isolation filter."""
+    """tenant_id FK on every multi-tenant table; drives the session-level isolation filter."""
 
     tenant_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),

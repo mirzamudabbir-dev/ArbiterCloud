@@ -5,7 +5,7 @@ from sqlalchemy import DateTime, Float, ForeignKey, PrimaryKeyConstraint, String
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.enums import ProfileSource, WorkloadClass, WorkloadStatus
+from app.core.enums import ProfileSource, WorkloadStatus
 from app.models.base import Base, TenantScopedMixin, TimestampMixin
 
 
