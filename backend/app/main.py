@@ -8,7 +8,12 @@ from fastapi.responses import JSONResponse
 
 from app.api.router import router
 from app.config import Settings
-from app.core.exceptions import AuthenticationError, AuthorizationError, ModeViolationError
+from app.core.exceptions import (
+    AuthenticationError,
+    AuthorizationError,
+    ModeViolationError,
+    NotFoundError,
+)
 from app.core.observability import configure_logging
 from app.jobs.aging import degrade_aged_profiles
 
@@ -86,6 +91,21 @@ async def _handle_mode_violation(request: Request, exc: ModeViolationError) -> J
             "status": 403,
             "detail": str(exc),
             "code": "shadow_mode_restriction",
+        },
+        media_type="application/problem+json",
+    )
+
+
+@app.exception_handler(NotFoundError)
+async def _handle_not_found(request: Request, exc: NotFoundError) -> JSONResponse:
+    return JSONResponse(
+        status_code=404,
+        content={
+            "type": "https://errors.carbonplatform.io/not-found",
+            "title": "Not Found",
+            "status": 404,
+            "detail": str(exc),
+            "code": "not_found",
         },
         media_type="application/problem+json",
     )

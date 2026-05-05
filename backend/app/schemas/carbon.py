@@ -30,3 +30,11 @@ class CarbonIntensitySampleRead(BaseModel):
     gco2_per_kwh: float
     type: CarbonIntensityType
     source: str
+
+
+class CarbonIntensityResponse(BaseModel):
+    region: str
+    at: datetime
+    gco2_per_kwh: float
+    source: str
+    type: CarbonIntensityType

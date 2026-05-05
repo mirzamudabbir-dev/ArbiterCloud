@@ -1,7 +1,7 @@
 # Build Progress
 
-Latest commit: feat: Step 4 — catalog, similarity, calibration, aging
-Current step: 5
+Latest commit: feat: Step 5 — carbon data service
+Current step: 6
 Blockers: none
 
 ## Steps
@@ -9,7 +9,7 @@ Blockers: none
 - [x] 2. Data layer
 - [x] 3. Auth, tenancy, mode
 - [x] 4. Catalog + similarity
-- [ ] 5. Carbon data service
+- [x] 5. Carbon data service
 - [ ] 6. Workload + classifier + profiler
 - [ ] 7. Optimizer + suppression
 - [ ] 8. Policy engine

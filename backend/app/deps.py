@@ -2,12 +2,17 @@ import uuid
 from collections.abc import AsyncGenerator, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from functools import lru_cache
+from pathlib import Path
 
 from fastapi import Depends
 from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
+from redis.asyncio import Redis
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.adapters.carbon.base import AbstractCarbonAdapter
+from app.adapters.carbon.static import StaticCsvAdapter
 from app.config import Settings
 from app.core.auth import decode_token
 from app.core.enums import OperationalMode, UserRole
@@ -16,6 +21,7 @@ from app.core.security import hash_api_key
 from app.db.session import get_session
 from app.models.tenant import Tenant
 from app.models.user import ApiKey, User
+from app.services.carbon_service import CarbonService
 
 _settings = Settings()
 
@@ -126,3 +132,30 @@ def require_mode(minimum_mode: OperationalMode) -> Callable[..., Tenant]:
             )
         return tenant
     return dep  # type: ignore[return-value]
+
+
+_CSV_PATH = Path(__file__).parent.parent / "seed" / "regions.csv"
+
+
+@lru_cache(maxsize=1)
+def _build_static_adapter() -> StaticCsvAdapter:
+    return StaticCsvAdapter(csv_path=_CSV_PATH)
+
+
+def get_carbon_adapter() -> AbstractCarbonAdapter:
+    return _build_static_adapter()
+
+
+async def get_redis() -> AsyncGenerator[Redis, None]:  # type: ignore[type-arg]
+    r: Redis = Redis.from_url(_settings.redis_url, decode_responses=True)  # type: ignore[type-arg]
+    try:
+        yield r
+    finally:
+        await r.aclose()  # type: ignore[attr-defined]  # redis-py stubs missing aclose
+
+
+async def get_carbon_service(
+    adapter: AbstractCarbonAdapter = Depends(get_carbon_adapter),
+    redis: Redis = Depends(get_redis),  # type: ignore[type-arg]
+) -> CarbonService:
+    return CarbonService(adapter, redis)

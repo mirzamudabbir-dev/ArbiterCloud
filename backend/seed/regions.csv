@@ -1,0 +1,9 @@
+region_code,gco2_per_kwh
+us-east-1,380.0
+us-west-2,100.0
+eu-west-1,280.0
+eu-north-1,40.0
+ap-northeast-1,470.0
+ap-southeast-1,430.0
+sa-east-1,90.0
+ca-central-1,30.0
