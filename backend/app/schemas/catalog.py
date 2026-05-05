@@ -3,7 +3,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict
 
-from app.core.enums import Architecture, EfficiencySource, Precision
+from app.core.enums import Architecture, CalibrationStatus, EfficiencySource, Precision
 
 
 class AIModelRead(BaseModel):
@@ -51,5 +51,23 @@ class EfficiencyProfileRead(BaseModel):
     source_url: str | None
     measured_at: datetime
     last_validated_at: datetime
+    created_at: datetime
+    updated_at: datetime
+
+
+class CalibrationJobCreate(BaseModel):
+    model_id: uuid.UUID
+    hardware_id: uuid.UUID
+
+
+class CalibrationJobRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    tenant_id: uuid.UUID
+    model_id: uuid.UUID
+    hardware_id: uuid.UUID
+    status: CalibrationStatus
+    result_profile_id: uuid.UUID | None
     created_at: datetime
     updated_at: datetime

@@ -1,3 +1,7 @@
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -6,10 +10,21 @@ from app.api.router import router
 from app.config import Settings
 from app.core.exceptions import AuthenticationError, AuthorizationError, ModeViolationError
 from app.core.observability import configure_logging
+from app.jobs.aging import degrade_aged_profiles
 
 configure_logging()
 
 settings = Settings()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    scheduler = AsyncIOScheduler()
+    scheduler.add_job(degrade_aged_profiles, "interval", days=1)
+    scheduler.start()
+    yield
+    scheduler.shutdown()
+
 
 app = FastAPI(
     title="Carbon Optimization Platform",
@@ -17,6 +32,7 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_url="/openapi.json",
+    lifespan=lifespan,
 )
 
 app.add_middleware(

@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, Float, Integer, String
+from sqlalchemy import BigInteger, DateTime, Float, Integer, String
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -19,7 +19,7 @@ class AIModel(Base, TimestampMixin):
     name: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     family: Mapped[str] = mapped_column(String(100), nullable=False)
     architecture: Mapped[str] = mapped_column(String(50), nullable=False)
-    parameter_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    parameter_count: Mapped[int] = mapped_column(BigInteger, nullable=False)
     framework: Mapped[str] = mapped_column(String(100), nullable=False)
     default_precision: Mapped[str] = mapped_column(String(10), nullable=False)
 

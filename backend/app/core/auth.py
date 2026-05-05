@@ -11,11 +11,11 @@ from app.core.exceptions import AuthenticationError
 
 
 def hash_password(password: str) -> str:
-    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()  # type: ignore[no-any-return]
 
 
 def verify_password(plain: str, hashed: str) -> bool:
-    return bcrypt.checkpw(plain.encode(), hashed.encode())
+    return bcrypt.checkpw(plain.encode(), hashed.encode())  # type: ignore[no-any-return]
 
 
 def create_access_token(
@@ -36,7 +36,7 @@ def create_access_token(
         "exp": expire,
         "type": "access",
     }
-    return jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
+    return jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)  # type: ignore[no-any-return]
 
 
 def create_refresh_token(
@@ -52,13 +52,13 @@ def create_refresh_token(
         "exp": expire,
         "type": "refresh",
     }
-    token = jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm)
+    token = str(jwt.encode(payload, settings.jwt_secret_key, algorithm=settings.jwt_algorithm))
     return token, jti
 
 
 def decode_token(token: str, settings: Settings) -> dict[str, Any]:
     try:
-        return jwt.decode(
+        return jwt.decode(  # type: ignore[no-any-return]
             token,
             settings.jwt_secret_key,
             algorithms=[settings.jwt_algorithm],

@@ -1,14 +1,14 @@
 # Build Progress
 
-Latest commit: (pending Step 3 commit)
-Current step: 4
+Latest commit: feat: Step 4 — catalog, similarity, calibration, aging
+Current step: 5
 Blockers: none
 
 ## Steps
 - [x] 1. Scaffolding
 - [x] 2. Data layer
 - [x] 3. Auth, tenancy, mode
-- [ ] 4. Catalog + similarity
+- [x] 4. Catalog + similarity
 - [ ] 5. Carbon data service
 - [ ] 6. Workload + classifier + profiler
 - [ ] 7. Optimizer + suppression
