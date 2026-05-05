@@ -1,10 +1,23 @@
 """Shared fixtures for integration tests."""
 import uuid
+from collections.abc import AsyncGenerator
 
+import httpx
 import pytest
 
 from app.db.session import get_session
 from app.models.catalog import AIModel
+
+
+@pytest.fixture
+async def client() -> AsyncGenerator[httpx.AsyncClient, None]:
+    from app.main import app
+
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app),
+        base_url="http://test",
+    ) as c:
+        yield c
 
 
 @pytest.fixture

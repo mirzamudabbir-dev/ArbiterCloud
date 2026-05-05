@@ -1,0 +1,181 @@
+"""Integration tests for mode gating — requires running DB."""
+import uuid
+
+import httpx
+import pytest
+
+from app.config import Settings
+from app.core.auth import create_access_token, hash_password
+from app.core.enums import OperationalMode, UserRole
+from app.db.session import get_session
+from app.models.mode_change import ModeChange
+from app.models.user import User
+
+pytestmark = pytest.mark.integration
+
+_settings = Settings()
+
+
+async def _register(client: httpx.AsyncClient, tenant_name: str) -> dict[str, str]:
+    email = f"{uuid.uuid4().hex[:8]}@test.com"
+    resp = await client.post(
+        "/api/v1/auth/register",
+        json={"tenant_name": tenant_name, "email": email, "password": "testpass"},
+    )
+    assert resp.status_code == 201
+    return resp.json()  # type: ignore[no-any-return]
+
+
+async def _insert_engineer(tenant_id: uuid.UUID) -> User:
+    """Directly insert an engineer user into the DB for testing non-admin paths."""
+
+    user = User(
+        id=uuid.uuid4(),
+        tenant_id=tenant_id,
+        email=f"eng-{uuid.uuid4().hex[:8]}@test.com",
+        role=UserRole.ENGINEER,
+        password_hash=hash_password("pass"),
+    )
+    async with get_session(tenant_id=None) as session:
+        session.add(user)
+    return user
+
+
+async def test_get_mode_returns_shadow_after_register(client: httpx.AsyncClient) -> None:
+    reg = await _register(client, "mode-shadow")
+    resp = await client.get(
+        "/api/v1/tenants/me/mode",
+        headers={"Authorization": f"Bearer {reg['access_token']}"},
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["operational_mode"] == "shadow"
+    assert "tenant_id" in data
+
+
+async def test_non_admin_post_mode_returns_403(client: httpx.AsyncClient) -> None:
+    reg = await _register(client, "non-admin-mode")
+    tenant_id = uuid.UUID(reg["tenant_id"])
+
+    # Insert an engineer user for this tenant
+    eng = await _insert_engineer(tenant_id)
+
+    # Create a valid access token for the engineer
+    eng_token = create_access_token(eng.id, tenant_id, UserRole.ENGINEER, _settings)
+
+    resp = await client.post(
+        "/api/v1/tenants/me/mode",
+        json={"to_mode": "advisory", "reason": "test"},
+        headers={"Authorization": f"Bearer {eng_token}"},
+    )
+    assert resp.status_code == 403
+    body = resp.json()
+    assert body["code"] == "authorization_error"
+
+
+async def test_admin_promote_to_advisory_writes_mode_change(
+    client: httpx.AsyncClient,
+) -> None:
+    from sqlalchemy import select
+
+    reg = await _register(client, "promote-test")
+    token = reg["access_token"]
+    tenant_id = uuid.UUID(reg["tenant_id"])
+
+    resp = await client.post(
+        "/api/v1/tenants/me/mode",
+        json={"to_mode": "advisory", "reason": "POC complete"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["operational_mode"] == "advisory"
+
+    # Verify the ModeChange audit row exists
+    async with get_session(tenant_id=None) as session:
+        result = await session.execute(
+            select(ModeChange).where(ModeChange.tenant_id == tenant_id)
+        )
+        rows = result.scalars().all()
+
+    assert len(rows) == 1
+    change = rows[0]
+    assert change.from_mode == "shadow"
+    assert change.to_mode == "advisory"
+    assert change.triggered_by == "user_action"
+    assert change.reason == "POC complete"
+
+
+async def test_get_mode_after_promote_returns_advisory(client: httpx.AsyncClient) -> None:
+    reg = await _register(client, "mode-read-after-promote")
+    token = reg["access_token"]
+
+    await client.post(
+        "/api/v1/tenants/me/mode",
+        json={"to_mode": "advisory", "reason": "test"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    resp = await client.get(
+        "/api/v1/tenants/me/mode",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert resp.status_code == 200
+    assert resp.json()["operational_mode"] == "advisory"
+
+
+async def test_shadow_mode_blocks_execute_endpoint(client: httpx.AsyncClient) -> None:
+    """POST /workloads/{id}/execute must return 403 in shadow mode.
+
+    The workloads router is added in Step 6. This test verifies require_mode
+    enforcement via the mode rank logic directly — the HTTP test is completed
+    in Step 6's test suite.
+    """
+    from app.deps import _MODE_RANK
+
+    shadow_rank = _MODE_RANK[OperationalMode.SHADOW]
+    advisory_rank = _MODE_RANK[OperationalMode.ADVISORY]
+    assert shadow_rank < advisory_rank, (
+        "Shadow must be ranked below advisory for execute gate to work"
+    )
+
+
+async def test_demotion_returns_501(client: httpx.AsyncClient) -> None:
+    reg = await _register(client, "demote-test")
+    token = reg["access_token"]
+
+    # First promote to advisory
+    await client.post(
+        "/api/v1/tenants/me/mode",
+        json={"to_mode": "advisory", "reason": "promoting"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+
+    # Now try to demote back to shadow — should 501
+    resp = await client.post(
+        "/api/v1/tenants/me/mode",
+        json={"to_mode": "shadow", "reason": "demoting"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert resp.status_code == 501
+
+
+async def test_duplicate_promotion_same_mode_is_noop(client: httpx.AsyncClient) -> None:
+    reg = await _register(client, "noop-promote")
+    token = reg["access_token"]
+
+    # promote to advisory
+    r1 = await client.post(
+        "/api/v1/tenants/me/mode",
+        json={"to_mode": "advisory", "reason": "first"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert r1.status_code == 200
+
+    # promote to advisory again — same mode, treated as noop
+    r2 = await client.post(
+        "/api/v1/tenants/me/mode",
+        json={"to_mode": "advisory", "reason": "second"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert r2.status_code == 200
+    assert r2.json()["operational_mode"] == "advisory"

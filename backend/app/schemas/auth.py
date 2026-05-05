@@ -1,0 +1,38 @@
+import uuid
+from datetime import datetime
+
+from pydantic import BaseModel, EmailStr
+
+from app.core.enums import UserRole
+
+
+class RegisterRequest(BaseModel):
+    tenant_name: str
+    email: EmailStr
+    password: str
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: str = "bearer"
+    user_id: uuid.UUID
+    tenant_id: uuid.UUID
+    role: UserRole
+
+
+class RefreshRequest(BaseModel):
+    refresh_token: str
+
+
+class ApiKeyCreateResponse(BaseModel):
+    id: uuid.UUID
+    tenant_id: uuid.UUID
+    name: str
+    key: str  # raw key shown once at creation
+    created_at: datetime

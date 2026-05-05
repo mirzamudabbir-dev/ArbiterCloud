@@ -2,8 +2,6 @@
 
 A multi-tenant SaaS that measures, simulates, optimizes, and (optionally) enforces energy and carbon decisions for AI workloads. **FinOps-first for GPU workloads, with carbon as a built-in second axis.** Cost is the hook; carbon is the wedge.
 
-The full design lives in `@docs/DESIGN.md`. Read it before any non-trivial change.
-
 ---
 
 ## Five design principles (non-negotiable)
@@ -28,9 +26,22 @@ Every PR, prompt, and design choice must be checkable against these. If a reques
 
 ---
 
-## Repository layout
+## How to use the design docs
 
-Authoritative tree in `@docs/DESIGN.md` section 9. Top-level: `backend/`, `frontend/`, `sdk/`, `cli/`, `agent/`, `integrations/`, `infra/`, `docs/`.
+**Never read `@docs/DESIGN.md` directly.** It is 840+ lines — reading it whole wastes your entire context budget. Instead:
+
+1. **At session start:** read `@docs/DESIGN.index.md` (the section map, ~60 lines). It tells you exactly which slice to load for your current step.
+2. **Per step:** load only the slice(s) listed for that step. Each slice is 80–150 lines.
+3. **When referencing sections in chat:** cite by section number (e.g. §5.5). Do not re-read or re-emit the section.
+
+| Slice | Covers | Steps |
+|-------|--------|-------|
+| `DESIGN.arch.md` | §1–4 Principles, Overview, Modes, Architecture | 1, 3 |
+| `DESIGN.services.md` | §5 All service components | 4–9, 12–14 |
+| `DESIGN.data.md` | §8 All ORM models + indexes | 2 + any schema work |
+| `DESIGN.api.md` | §7 All API endpoints + contracts | 3, 6–10, 12–13 |
+| `DESIGN.ops.md` | §6 Observability | 11 |
+| `DESIGN.structure.md` | §9 Authoritative repo tree | 1 + file placement |
 
 Path-scoped `CLAUDE.md` files exist in `backend/` and `frontend/` with stack-specific rules. They load only when working in those directories.
 
@@ -42,7 +53,7 @@ Path-scoped `CLAUDE.md` files exist in `backend/` and `frontend/` with stack-spe
 - **Tests before implementation.** Write the failing test, run it, then implement. No exceptions.
 - **Run the full local check before saying "done":** `pytest`, `ruff check`, `mypy`, `tsc --noEmit`, frontend `vitest`.
 - **Use plan mode for multi-file changes, schema changes, migrations, or anything touching the optimizer.** Add `ultrathink` for architecture decisions.
-- **Reference `@docs/DESIGN.md` sections by number** — don't paste them. The doc is the source of truth.
+- **Reference design sections by number** (e.g. §5.5) — don't paste them. The slice file is the source of truth.
 - **Update `@docs/PROGRESS.md`** at the end of every session.
 - **Keep functions small and named after what they do.** No `process()`, `handle()`, `manage()` — be specific.
 - **Type everything.** No `Any` in Python, no `any` in TypeScript. If you need to escape, use `# type: ignore[reason]` with a real reason or a `// @ts-expect-error` with explanation.
@@ -54,6 +65,7 @@ Path-scoped `CLAUDE.md` files exist in `backend/` and `frontend/` with stack-spe
 
 ## Never do
 
+- Do not read `@docs/DESIGN.md` directly. Use the slice files.
 - Do not produce a `Recommendation` with confidence below the tenant threshold. Return a `DataRequest`.
 - Do not implement features outside the GPU-workload scope (general cloud cost, K8s rightsizing, web-app perf). Push back on the user if asked.
 - Do not start tenants in any mode other than `shadow`. Promotion requires an explicit `ModeChange` with a user_id and reason.
@@ -61,7 +73,7 @@ Path-scoped `CLAUDE.md` files exist in `backend/` and `frontend/` with stack-spe
 - Do not add `Any`/`any` types to silence the type-checker.
 - Do not run synchronous calls into the optimizer from API request handlers. Always go through the queue.
 - Do not modify migration files after they've been applied to any environment. Add a new migration.
-- Do not add files outside the structure in `@docs/DESIGN.md` section 9 without explicit approval.
+- Do not add files outside the structure in `@docs/DESIGN.structure.md` without explicit approval.
 - Do not bring in heavy dependencies (numpy, pandas, scipy in the request path) without justification. The optimizer is allowed to use them; the API layer is not.
 - Do not write production code without a corresponding test in the same PR.
 
@@ -98,7 +110,7 @@ Never substitute "mode" with "tier" or "plan." Never call a Recommendation a "su
 
 ## How to ask me clarifying questions
 
-If a request is ambiguous, ask one focused question and stop. Do not produce code based on a guess. The exception is when the design doc resolves the ambiguity — then proceed and cite the section.
+If a request is ambiguous, ask one focused question and stop. Do not produce code based on a guess. The exception is when the design slice resolves the ambiguity — then proceed and cite the section number.
 
 If a request conflicts with a design principle, do not silently comply. Surface the conflict and ask whether to proceed against the principle or revise the request.
 
@@ -133,12 +145,20 @@ carbonctl submit ./examples/training-job.yaml
 
 ---
 
-## Reference docs (load on demand with `@docs/...`)
+## Reference docs
 
-- `@docs/DESIGN.md` — full architecture spec, source of truth.
-- `@docs/PROGRESS.md` — phase checklist; read at start of every session.
-- `@docs/PRINCIPLES.md` — standalone copy of the five principles.
-- `@docs/METHODOLOGY.md` — public baseline + variance methodology.
-- `@docs/POLICY_DSL.md` — policy language reference (after Phase 7).
-- `@docs/DECISIONS.md` — ADRs.
-- `@docs/BUGS.md` — bug log (after Phase 14).
+| File | When to load |
+|------|-------------|
+| `@docs/DESIGN.index.md` | **Session start** — always, instead of DESIGN.md |
+| `@docs/DESIGN.arch.md` | Steps 1, 3; architecture decisions |
+| `@docs/DESIGN.services.md` | Steps 4–9, 12–14 |
+| `@docs/DESIGN.data.md` | Step 2; any schema/migration work |
+| `@docs/DESIGN.api.md` | Steps 3, 6–10, 12–13 |
+| `@docs/DESIGN.ops.md` | Step 11 |
+| `@docs/DESIGN.structure.md` | Step 1; file placement questions |
+| `@docs/PROGRESS.md` | **Session start** — always |
+| `@docs/PRINCIPLES.md` | Escalation only; principles are already in this file |
+| `@docs/METHODOLOGY.md` | Step 10 (reporting) |
+| `@docs/POLICY_DSL.md` | Step 8 (policy engine) |
+| `@docs/DECISIONS.md` | ADR review |
+| `@docs/BUGS.md` | Step 15 and bug-fix sessions |

@@ -43,10 +43,7 @@ def _apply_tenant_filter(execute_state: ORMExecuteState) -> None:
         lambda cls: cls.tenant_id == tenant_id,  # noqa: B023
         include_aliases=True,
     )
-    execute_state.user_defined_options = (  # type: ignore[misc]
-        *execute_state.user_defined_options,
-        criteria,  # type: ignore[arg-type]
-    )
+    execute_state.statement = execute_state.statement.options(criteria)
 
 
 @asynccontextmanager

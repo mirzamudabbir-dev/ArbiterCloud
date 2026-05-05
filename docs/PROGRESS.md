@@ -1,13 +1,13 @@
 # Build Progress
 
-Latest commit: step-1-scaffolding
-Current step: 2
+Latest commit: (pending Step 3 commit)
+Current step: 4
 Blockers: none
 
 ## Steps
 - [x] 1. Scaffolding
-- [ ] 2. Data layer
-- [ ] 3. Auth, tenancy, mode
+- [x] 2. Data layer
+- [x] 3. Auth, tenancy, mode
 - [ ] 4. Catalog + similarity
 - [ ] 5. Carbon data service
 - [ ] 6. Workload + classifier + profiler
