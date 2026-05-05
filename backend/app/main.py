@@ -11,8 +11,10 @@ from app.config import Settings
 from app.core.exceptions import (
     AuthenticationError,
     AuthorizationError,
+    CarbonPlatformError,
     ModeViolationError,
     NotFoundError,
+    TenantIsolationError,
 )
 from app.core.observability import configure_logging
 from app.jobs.aging import degrade_aged_profiles
@@ -106,6 +108,36 @@ async def _handle_not_found(request: Request, exc: NotFoundError) -> JSONRespons
             "status": 404,
             "detail": str(exc),
             "code": "not_found",
+        },
+        media_type="application/problem+json",
+    )
+
+
+@app.exception_handler(TenantIsolationError)
+async def _handle_tenant_isolation(request: Request, exc: TenantIsolationError) -> JSONResponse:
+    return JSONResponse(
+        status_code=403,
+        content={
+            "type": "https://errors.carbonplatform.io/tenant-isolation",
+            "title": "Forbidden",
+            "status": 403,
+            "detail": str(exc),
+            "code": "tenant_isolation_error",
+        },
+        media_type="application/problem+json",
+    )
+
+
+@app.exception_handler(CarbonPlatformError)
+async def _handle_platform_error(request: Request, exc: CarbonPlatformError) -> JSONResponse:
+    return JSONResponse(
+        status_code=400,
+        content={
+            "type": "https://errors.carbonplatform.io/bad-request",
+            "title": "Bad Request",
+            "status": 400,
+            "detail": str(exc),
+            "code": "bad_request",
         },
         media_type="application/problem+json",
     )

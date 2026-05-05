@@ -1,7 +1,8 @@
 import uuid
 from datetime import datetime
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class RecommendationRead(BaseModel):
@@ -36,3 +37,21 @@ class DataRequestRead(BaseModel):
     blocking_recommendation: bool
     created_at: datetime
     updated_at: datetime
+
+
+class RecommendationOut(RecommendationRead):
+    """Recommendation response with discriminator field (§7)."""
+
+    type: Literal["recommendation"] = "recommendation"
+
+
+class DataRequestOut(DataRequestRead):
+    """DataRequest response with discriminator field (§7)."""
+
+    type: Literal["data_request"] = "data_request"
+
+
+RecommendationResponse = Annotated[
+    RecommendationOut | DataRequestOut,
+    Field(discriminator="type"),
+]

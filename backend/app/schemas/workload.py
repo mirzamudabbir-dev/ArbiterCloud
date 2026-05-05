@@ -63,6 +63,18 @@ class WorkloadProfileRead(BaseModel):
     updated_at: datetime
 
 
+class WorkloadRunCreate(BaseModel):
+    started_at: datetime
+    finished_at: datetime | None = None
+    actual_energy_kwh: float | None = None
+    actual_co2e_kg: float | None = None
+    actual_cost_usd: float | None = None
+    actual_egress_cost_usd: float | None = None
+    actual_latency_ms: float | None = None
+    hardware_used: str
+    region: str
+
+
 class WorkloadRunRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

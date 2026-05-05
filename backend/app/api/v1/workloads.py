@@ -1,0 +1,102 @@
+"""Workload submission and management endpoints (§7)."""
+import uuid
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query, Response
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.enums import WorkloadClass, WorkloadStatus
+from app.core.exceptions import NotFoundError
+from app.deps import (
+    CurrentUser,
+    get_carbon_service,
+    get_current_tenant,
+    get_current_user,
+    get_db,
+)
+from app.models.tenant import Tenant
+from app.schemas.recommendation import DataRequestOut, RecommendationResponse
+from app.schemas.workload import WorkloadCreate, WorkloadRead
+from app.services.carbon_service import CarbonService
+from app.services.workload_service import (
+    cancel_workload,
+    get_recommendation_response,
+    get_workload,
+    list_workloads,
+    submit_workload,
+)
+
+router = APIRouter(prefix="/workloads", tags=["workloads"])
+
+
+@router.post("", response_model=WorkloadRead, status_code=201)
+async def submit_workload_endpoint(
+    body: WorkloadCreate,
+    _user: CurrentUser = Depends(get_current_user),
+    tenant: Tenant = Depends(get_current_tenant),
+    db: AsyncSession = Depends(get_db),
+    carbon_svc: CarbonService = Depends(get_carbon_service),
+) -> WorkloadRead:
+    from datetime import UTC, datetime
+
+    region = str(body.submitted_config.get("region", "us-east-1"))
+    try:
+        reading = await carbon_svc.get_intensity(region, datetime.now(UTC))
+        carbon_gco2 = reading.gco2_per_kwh
+    except Exception:
+        carbon_gco2 = 380.0  # safe default when carbon service unavailable
+
+    workload, _ = await submit_workload(body, tenant, db, carbon_gco2)
+    return WorkloadRead.model_validate(workload)
+
+
+@router.get("", response_model=list[WorkloadRead])
+async def list_workloads_endpoint(
+    status: WorkloadStatus | None = Query(None),
+    workload_class: WorkloadClass | None = Query(None),
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=100)] = 20,
+    _user: CurrentUser = Depends(get_current_user),
+    tenant: Tenant = Depends(get_current_tenant),
+    db: AsyncSession = Depends(get_db),
+) -> list[WorkloadRead]:
+    workloads = await list_workloads(tenant.id, status, workload_class, page, page_size, db)
+    return [WorkloadRead.model_validate(w) for w in workloads]
+
+
+@router.get("/{workload_id}", response_model=WorkloadRead)
+async def get_workload_endpoint(
+    workload_id: uuid.UUID,
+    _user: CurrentUser = Depends(get_current_user),
+    tenant: Tenant = Depends(get_current_tenant),
+    db: AsyncSession = Depends(get_db),
+) -> WorkloadRead:
+    workload = await get_workload(workload_id, tenant.id, db)
+    return WorkloadRead.model_validate(workload)
+
+
+@router.get("/{workload_id}/recommendation")
+async def get_recommendation_endpoint(
+    workload_id: uuid.UUID,
+    _user: CurrentUser = Depends(get_current_user),
+    tenant: Tenant = Depends(get_current_tenant),
+    db: AsyncSession = Depends(get_db),
+) -> RecommendationResponse:
+    await get_workload(workload_id, tenant.id, db)
+
+    data_req = await get_recommendation_response(workload_id, db)
+    if data_req is not None:
+        return DataRequestOut.model_validate(data_req)
+
+    raise NotFoundError("No recommendation available yet; submit the workload for analysis first")
+
+
+@router.delete("/{workload_id}", status_code=204)
+async def cancel_workload_endpoint(
+    workload_id: uuid.UUID,
+    _user: CurrentUser = Depends(get_current_user),
+    tenant: Tenant = Depends(get_current_tenant),
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    await cancel_workload(workload_id, tenant.id, db)
+    return Response(status_code=204)
