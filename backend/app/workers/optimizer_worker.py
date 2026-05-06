@@ -1,0 +1,41 @@
+"""RQ worker entry point for the optimizer job (§5.5 queue requirement)."""
+import asyncio
+import uuid
+
+import structlog
+
+from app.db.session import get_session
+
+log = structlog.get_logger()
+
+
+def optimize_workload_job(workload_id_str: str, tenant_id_str: str) -> None:
+    """RQ job function — bridges sync RQ context into the async optimizer."""
+    asyncio.run(_run(uuid.UUID(workload_id_str), uuid.UUID(tenant_id_str)))
+
+
+async def _run(workload_id: uuid.UUID, tenant_id: uuid.UUID) -> None:
+    log.info("optimizer_worker_start", workload_id=workload_id, tenant_id=tenant_id)
+    try:
+        async with get_session(tenant_id=tenant_id) as db:
+            from sqlalchemy import select
+
+            from app.models.tenant import Tenant
+            from app.models.workload import Workload
+            from app.services.optimizer.engine import run_optimization
+
+            wl_result = await db.execute(select(Workload).where(Workload.id == workload_id))
+            workload = wl_result.scalar_one_or_none()
+            if workload is None:
+                log.warning("optimizer_worker_workload_not_found", workload_id=workload_id)
+                return
+
+            tenant_result = await db.execute(select(Tenant).where(Tenant.id == tenant_id))
+            tenant = tenant_result.scalar_one_or_none()
+            if tenant is None:
+                log.warning("optimizer_worker_tenant_not_found", tenant_id=tenant_id)
+                return
+
+            await run_optimization(workload, tenant, db)
+    except Exception:
+        log.exception("optimizer_worker_error", workload_id=workload_id, tenant_id=tenant_id)

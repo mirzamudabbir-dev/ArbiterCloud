@@ -1,7 +1,7 @@
 # Build Progress
 
-Latest commit: feat: Step 6 — workload, classifier, profiler
-Current step: 7
+Latest commit: feat: Step 7 — optimizer + suppression
+Current step: 8
 Blockers: none
 
 ## Steps
@@ -11,7 +11,7 @@ Blockers: none
 - [x] 4. Catalog + similarity
 - [x] 5. Carbon data service
 - [x] 6. Workload + classifier + profiler
-- [ ] 7. Optimizer + suppression
+- [x] 7. Optimizer + suppression
 - [ ] 8. Policy engine
 - [ ] 9. Validation service
 - [ ] 10. Reporting

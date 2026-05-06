@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import WorkloadClass, WorkloadStatus
 from app.core.exceptions import NotFoundError, TenantIsolationError
-from app.models.recommendation import DataRequest
+from app.models.recommendation import DataRequest, Recommendation
 from app.models.tenant import Tenant
 from app.models.workload import Workload, WorkloadProfile
 from app.schemas.workload import WorkloadCreate
@@ -16,6 +16,27 @@ from app.services.profiler import profile_workload
 log = structlog.get_logger()
 
 _DEFAULT_CARBON_GCO2_PER_KWH = 380.0
+
+
+def _enqueue_optimizer(workload_id: uuid.UUID, tenant_id: uuid.UUID) -> None:
+    """Fire-and-forget: enqueue optimizer job on Redis. Logs and continues on failure."""
+    try:
+        import redis
+        from rq import Queue
+
+        from app.config import Settings
+
+        settings = Settings()
+        conn = redis.Redis.from_url(settings.redis_url)
+        q = Queue("optimizer", connection=conn)
+        q.enqueue(
+            "app.workers.optimizer_worker.optimize_workload_job",
+            str(workload_id),
+            str(tenant_id),
+        )
+        log.info("optimizer_job_enqueued", workload_id=workload_id, tenant_id=tenant_id)
+    except Exception:
+        log.warning("optimizer_enqueue_failed", workload_id=workload_id, tenant_id=tenant_id)
 
 
 async def submit_workload(
@@ -75,6 +96,7 @@ async def submit_workload(
         source=profile.source,
         confidence=profile.confidence,
     )
+    _enqueue_optimizer(workload.id, tenant.id)
     return workload, profile
 
 
@@ -129,9 +151,19 @@ async def cancel_workload(
 async def get_recommendation_response(
     workload_id: uuid.UUID,
     db: AsyncSession,
-) -> DataRequest | None:
-    """Return the DataRequest for this workload if one exists (Recommendations come in Step 7)."""
-    result = await db.execute(
+) -> Recommendation | DataRequest | None:
+    """Return the Recommendation (rank=1) or DataRequest for this workload, or None."""
+    rec_result = await db.execute(
+        select(Recommendation).where(
+            Recommendation.workload_id == workload_id,
+            Recommendation.rank == 1,
+        )
+    )
+    rec = rec_result.scalar_one_or_none()
+    if rec is not None:
+        return rec
+
+    dr_result = await db.execute(
         select(DataRequest).where(DataRequest.workload_id == workload_id)
     )
-    return result.scalar_one_or_none()
+    return dr_result.scalar_one_or_none()

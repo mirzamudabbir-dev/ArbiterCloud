@@ -14,8 +14,9 @@ from app.deps import (
     get_current_user,
     get_db,
 )
+from app.models.recommendation import DataRequest
 from app.models.tenant import Tenant
-from app.schemas.recommendation import DataRequestOut, RecommendationResponse
+from app.schemas.recommendation import DataRequestOut, RecommendationOut, RecommendationResponse
 from app.schemas.workload import WorkloadCreate, WorkloadRead
 from app.services.carbon_service import CarbonService
 from app.services.workload_service import (
@@ -84,11 +85,14 @@ async def get_recommendation_endpoint(
 ) -> RecommendationResponse:
     await get_workload(workload_id, tenant.id, db)
 
-    data_req = await get_recommendation_response(workload_id, db)
-    if data_req is not None:
-        return DataRequestOut.model_validate(data_req)
-
-    raise NotFoundError("No recommendation available yet; submit the workload for analysis first")
+    result = await get_recommendation_response(workload_id, db)
+    if result is None:
+        raise NotFoundError(
+            "No recommendation available yet; submit the workload for analysis first"
+        )
+    if isinstance(result, DataRequest):
+        return DataRequestOut.model_validate(result)
+    return RecommendationOut.model_validate(result)
 
 
 @router.delete("/{workload_id}", status_code=204)
