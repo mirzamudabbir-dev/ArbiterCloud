@@ -112,8 +112,8 @@ export default function ReportsPage() {
 
   const chartData = summary
     ? [
-        { name: 'Cost Saved', value: Number(summary.total_cost_saved_usd.toFixed(2)), fill: '#6366f1' },
-        { name: 'CO₂e Saved (kg)', value: Number(summary.total_co2e_saved_kg.toFixed(1)), fill: '#10b981' },
+        { name: 'Cost Saved', value: Number(summary.total_cost_savings_usd.toFixed(2)), fill: '#6366f1' },
+        { name: 'CO₂e Saved (kg)', value: Number(summary.total_carbon_savings_kg.toFixed(1)), fill: '#10b981' },
       ]
     : []
 
@@ -171,21 +171,21 @@ export default function ReportsPage() {
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <KpiCard
               label="Cost Saved"
-              value={`$${summary.total_cost_saved_usd.toLocaleString('en-US', { minimumFractionDigits: 2 })}`}
+              value={`$${summary.total_cost_savings_usd.toLocaleString('en-US', { minimumFractionDigits: 2 })}`}
               sub="vs naive-default baseline"
             />
             <KpiCard
               label="CO₂e Saved"
-              value={`${summary.total_co2e_saved_kg.toFixed(1)} kg`}
+              value={`${summary.total_carbon_savings_kg.toFixed(1)} kg`}
               sub="vs naive-default baseline"
             />
             <KpiCard
-              label="Recommendations Applied"
-              value={String(summary.recommendations_applied)}
+              label="Recommendations Issued"
+              value={String(summary.recommendations_issued)}
             />
             <KpiCard
-              label="Workloads Processed"
-              value={String(summary.workloads_processed)}
+              label="Workloads"
+              value={String(summary.total_workloads)}
             />
           </div>
 

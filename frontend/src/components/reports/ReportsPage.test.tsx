@@ -47,7 +47,7 @@ describe('ReportsPage', () => {
       expect(screen.getByText('Cost Saved')).toBeInTheDocument()
       expect(screen.getByText('$1,234.56')).toBeInTheDocument()
       expect(screen.getByText('89.3 kg')).toBeInTheDocument()
-      expect(screen.getByText('Recommendations Applied')).toBeInTheDocument()
+      expect(screen.getByText('Recommendations Issued')).toBeInTheDocument()
       expect(screen.getByText('12')).toBeInTheDocument()
     })
   })

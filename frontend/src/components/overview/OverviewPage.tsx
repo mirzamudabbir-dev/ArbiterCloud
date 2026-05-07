@@ -3,9 +3,9 @@ import { get } from '@/lib/api'
 import KpiCard from './KpiCard'
 
 interface ReportSummary {
-  total_cost_saved_usd: number
-  total_co2e_saved_kg: number
-  recommendations_applied_this_week: number
+  total_cost_savings_usd: number
+  total_carbon_savings_kg: number
+  recommendations_issued: number
 }
 
 interface ValidationSummary {
@@ -44,18 +44,18 @@ export default function OverviewPage() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
           label="Cost Saved (30d)"
-          value={report ? fmtUsd(report.total_cost_saved_usd) : '—'}
+          value={report ? fmtUsd(report.total_cost_savings_usd) : '—'}
           description="vs naive-default baseline"
         />
         <KpiCard
           label="CO₂e Saved (30d)"
-          value={report ? report.total_co2e_saved_kg.toFixed(1) : '—'}
+          value={report ? report.total_carbon_savings_kg.toFixed(1) : '—'}
           unit="kg"
           description="vs naive-default baseline"
         />
         <KpiCard
           label="Recs Applied (this week)"
-          value={report?.recommendations_applied_this_week ?? '—'}
+          value={report?.recommendations_issued ?? '—'}
         />
         <KpiCard
           label="Current Variance (p50)"

@@ -141,10 +141,16 @@ export interface DryRunResult {
 }
 
 export interface ReportSummary {
-  total_cost_saved_usd: number
-  total_co2e_saved_kg: number
-  recommendations_applied: number
-  workloads_processed: number
+  period_from: string
+  period_to: string
+  total_workloads: number
+  recommendations_issued: number
+  data_requests_issued: number
+  total_cost_savings_usd: number
+  total_carbon_savings_kg: number
+  avg_variance_cost: number | null
+  avg_variance_carbon: number | null
+  sla_compliance_pct: number | null
 }
 
 export interface ExportJob {

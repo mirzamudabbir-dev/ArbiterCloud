@@ -186,10 +186,16 @@ const SEED_DRY_RUN: DryRunResult = {
 }
 
 const SEED_REPORT_SUMMARY: ReportSummary = {
-  total_cost_saved_usd: 1234.56,
-  total_co2e_saved_kg: 89.3,
-  recommendations_applied: 12,
-  workloads_processed: 47,
+  period_from: '2026-04-07T00:00:00Z',
+  period_to: '2026-05-07T00:00:00Z',
+  total_workloads: 47,
+  recommendations_issued: 12,
+  data_requests_issued: 3,
+  total_cost_savings_usd: 1234.56,
+  total_carbon_savings_kg: 89.3,
+  avg_variance_cost: 0.08,
+  avg_variance_carbon: 0.11,
+  sla_compliance_pct: 0.97,
 }
 
 let exportCallCount = 0
