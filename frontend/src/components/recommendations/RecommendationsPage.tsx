@@ -115,12 +115,14 @@ export default function RecommendationsPage() {
                     </Link>
                   </td>
                   <td className="px-4 py-3">
-                    <StatusBadge value={w.class} variant="class" />
+                    <StatusBadge value={w.workload_class} variant="class" />
                   </td>
-                  <td className="px-4 py-3 text-gray-700 dark:text-gray-300">{w.model}</td>
-                  <td className="px-4 py-3 font-mono text-gray-500 dark:text-gray-400">{w.region}</td>
+                  <td className="px-4 py-3 text-gray-700 dark:text-gray-300">{w.name}</td>
+                  <td className="px-4 py-3 font-mono text-gray-500 dark:text-gray-400">
+                    {w.allowed_regions.length > 0 ? w.allowed_regions[0] : '—'}
+                  </td>
                   <td className="px-4 py-3 tabular-nums text-gray-500 dark:text-gray-400">
-                    {new Date(w.submitted_at).toLocaleDateString()}
+                    {new Date(w.created_at).toLocaleDateString()}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <ApplyButton workloadId={w.id} mode={mode} />

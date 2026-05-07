@@ -24,15 +24,20 @@ export interface TenantMode {
 
 export interface Workload {
   id: string
-  class: WorkloadClass
+  tenant_id: string
+  name: string
+  workload_class: WorkloadClass
+  model_id: string
+  framework: string
   status: WorkloadStatus
-  model: string
-  hardware_id: string | null
-  region: string
+  submitted_config: Record<string, unknown>
+  sla: Record<string, unknown>
   data_location: string
   data_size_gb: number
-  submitted_at: string
-  tenant_id: string
+  allowed_regions: string[]
+  meta: Record<string, unknown>
+  created_at: string
+  updated_at: string
 }
 
 export interface WorkloadProfile {

@@ -63,6 +63,13 @@ class WorkloadProfileRead(BaseModel):
     updated_at: datetime
 
 
+class PaginatedWorkloadRead(BaseModel):
+    items: list[WorkloadRead]
+    total: int
+    page: int
+    page_size: int
+
+
 class WorkloadRunCreate(BaseModel):
     started_at: datetime
     finished_at: datetime | None = None

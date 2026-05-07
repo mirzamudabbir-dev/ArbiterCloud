@@ -121,16 +121,22 @@ async def list_workloads(
     page: int,
     page_size: int,
     db: AsyncSession,
-) -> list[Workload]:
-    query = select(Workload).where(Workload.tenant_id == tenant_id)
+) -> tuple[list[Workload], int]:
+    from sqlalchemy import func
+
+    base = select(Workload).where(Workload.tenant_id == tenant_id)
     if status_filter is not None:
-        query = query.where(Workload.status == status_filter.value)
+        base = base.where(Workload.status == status_filter.value)
     if workload_class_filter is not None:
-        query = query.where(Workload.workload_class == workload_class_filter.value)
-    query = query.order_by(Workload.created_at.desc())
-    query = query.offset((page - 1) * page_size).limit(page_size)
-    result = await db.execute(query)
-    return list(result.scalars().all())
+        base = base.where(Workload.workload_class == workload_class_filter.value)
+
+    count_result = await db.execute(select(func.count()).select_from(base.subquery()))
+    total: int = count_result.scalar_one()
+
+    items_result = await db.execute(
+        base.order_by(Workload.created_at.desc()).offset((page - 1) * page_size).limit(page_size)
+    )
+    return list(items_result.scalars().all()), total
 
 
 async def cancel_workload(

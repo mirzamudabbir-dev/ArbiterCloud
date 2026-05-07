@@ -27,7 +27,7 @@ describe('WorkloadDetailPage', () => {
   it('renders the submitted configuration section', async () => {
     renderDetail('wl-001')
     expect(await screen.findByRole('region', { name: /submitted configuration/i })).toBeInTheDocument()
-    expect(await screen.findByText('llama-3-70b')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'llama-3-70b training run' })).toBeInTheDocument()
   })
 
   it('renders the profile section with confidence and source', async () => {

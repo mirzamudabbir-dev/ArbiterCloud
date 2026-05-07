@@ -111,8 +111,8 @@ export default function WorkloadsPage() {
                   <th className="px-4 py-3">ID</th>
                   <th className="px-4 py-3">Class</th>
                   <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Model</th>
-                  <th className="px-4 py-3">Region</th>
+                  <th className="px-4 py-3">Name</th>
+                  <th className="px-4 py-3">Regions</th>
                   <th className="px-4 py-3">Submitted</th>
                 </tr>
               </thead>
@@ -138,15 +138,17 @@ export default function WorkloadsPage() {
                       {w.id}
                     </td>
                     <td className="px-4 py-3">
-                      <StatusBadge value={w.class} variant="class" />
+                      <StatusBadge value={w.workload_class} variant="class" />
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge value={w.status} variant="status" />
                     </td>
-                    <td className="px-4 py-3 text-gray-700 dark:text-gray-300">{w.model}</td>
-                    <td className="px-4 py-3 font-mono text-gray-500 dark:text-gray-400">{w.region}</td>
+                    <td className="px-4 py-3 text-gray-700 dark:text-gray-300">{w.name}</td>
+                    <td className="px-4 py-3 font-mono text-gray-500 dark:text-gray-400">
+                      {w.allowed_regions.length > 0 ? w.allowed_regions.join(', ') : '—'}
+                    </td>
                     <td className="px-4 py-3 tabular-nums text-gray-500 dark:text-gray-400">
-                      {new Date(w.submitted_at).toLocaleDateString()}
+                      {new Date(w.created_at).toLocaleDateString()}
                     </td>
                   </tr>
                 ))}

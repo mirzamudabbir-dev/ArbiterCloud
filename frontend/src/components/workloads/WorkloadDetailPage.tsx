@@ -86,8 +86,8 @@ export default function WorkloadDetailPage() {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 font-mono">{workload.id}</h2>
-        <StatusBadge value={workload.class} variant="class" />
+        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{workload.name}</h2>
+        <StatusBadge value={workload.workload_class} variant="class" />
         <StatusBadge value={workload.status} variant="status" />
       </div>
 
@@ -97,16 +97,12 @@ export default function WorkloadDetailPage() {
         </h3>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
           <div>
-            <dt className="text-gray-500 dark:text-gray-400">Model</dt>
-            <dd className="font-mono">{workload.model}</dd>
+            <dt className="text-gray-500 dark:text-gray-400">Framework</dt>
+            <dd className="font-mono">{workload.framework}</dd>
           </div>
           <div>
-            <dt className="text-gray-500 dark:text-gray-400">Hardware</dt>
-            <dd className="font-mono">{workload.hardware_id ?? '—'}</dd>
-          </div>
-          <div>
-            <dt className="text-gray-500 dark:text-gray-400">Region</dt>
-            <dd className="font-mono">{workload.region}</dd>
+            <dt className="text-gray-500 dark:text-gray-400">Allowed regions</dt>
+            <dd className="font-mono">{workload.allowed_regions.join(', ') || '—'}</dd>
           </div>
           <div>
             <dt className="text-gray-500 dark:text-gray-400">Data location</dt>
@@ -118,7 +114,7 @@ export default function WorkloadDetailPage() {
           </div>
           <div>
             <dt className="text-gray-500 dark:text-gray-400">Submitted</dt>
-            <dd className="tabular-nums">{new Date(workload.submitted_at).toLocaleString()}</dd>
+            <dd className="tabular-nums">{new Date(workload.created_at).toLocaleString()}</dd>
           </div>
         </dl>
       </section>

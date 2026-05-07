@@ -17,7 +17,7 @@ from app.deps import (
 from app.models.recommendation import DataRequest
 from app.models.tenant import Tenant
 from app.schemas.recommendation import DataRequestOut, RecommendationOut, RecommendationResponse
-from app.schemas.workload import WorkloadCreate, WorkloadRead, WorkloadRunCreate, WorkloadRunRead
+from app.schemas.workload import PaginatedWorkloadRead, WorkloadCreate, WorkloadRead, WorkloadRunCreate, WorkloadRunRead
 from app.services.carbon_service import CarbonService
 from app.services.workload_service import (
     cancel_workload,
@@ -52,7 +52,7 @@ async def submit_workload_endpoint(
     return WorkloadRead.model_validate(workload)
 
 
-@router.get("", response_model=list[WorkloadRead])
+@router.get("", response_model=PaginatedWorkloadRead)
 async def list_workloads_endpoint(
     status: WorkloadStatus | None = Query(None),
     workload_class: WorkloadClass | None = Query(None),
@@ -61,9 +61,14 @@ async def list_workloads_endpoint(
     _user: CurrentUser = Depends(get_current_user),
     tenant: Tenant = Depends(get_current_tenant),
     db: AsyncSession = Depends(get_db),
-) -> list[WorkloadRead]:
-    workloads = await list_workloads(tenant.id, status, workload_class, page, page_size, db)
-    return [WorkloadRead.model_validate(w) for w in workloads]
+) -> PaginatedWorkloadRead:
+    workloads, total = await list_workloads(tenant.id, status, workload_class, page, page_size, db)
+    return PaginatedWorkloadRead(
+        items=[WorkloadRead.model_validate(w) for w in workloads],
+        total=total,
+        page=page,
+        page_size=page_size,
+    )
 
 
 @router.get("/{workload_id}", response_model=WorkloadRead)
