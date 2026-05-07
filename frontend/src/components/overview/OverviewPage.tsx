@@ -1,0 +1,68 @@
+import { useQuery } from '@tanstack/react-query'
+import { get } from '@/lib/api'
+import KpiCard from './KpiCard'
+
+interface ReportSummary {
+  total_cost_saved_usd: number
+  total_co2e_saved_kg: number
+  recommendations_applied_this_week: number
+}
+
+interface ValidationSummary {
+  variance_p50: number
+  variance_p90: number
+  period_days: number
+}
+
+function fmtUsd(n: number): string {
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n)
+}
+
+function fmtPct(n: number): string {
+  return `${(n * 100).toFixed(1)}%`
+}
+
+export default function OverviewPage() {
+  const now = new Date()
+  const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
+
+  const { data: report } = useQuery<ReportSummary>({
+    queryKey: ['reports-summary'],
+    queryFn: () =>
+      get<ReportSummary>(
+        `/api/v1/reports/summary?from=${thirtyDaysAgo.toISOString()}&to=${now.toISOString()}`
+      ),
+  })
+
+  const { data: validation } = useQuery<ValidationSummary>({
+    queryKey: ['validation-summary'],
+    queryFn: () => get<ValidationSummary>('/api/v1/validation/summary'),
+  })
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiCard
+          label="Cost Saved (30d)"
+          value={report ? fmtUsd(report.total_cost_saved_usd) : '—'}
+          description="vs naive-default baseline"
+        />
+        <KpiCard
+          label="CO₂e Saved (30d)"
+          value={report ? report.total_co2e_saved_kg.toFixed(1) : '—'}
+          unit="kg"
+          description="vs naive-default baseline"
+        />
+        <KpiCard
+          label="Recs Applied (this week)"
+          value={report?.recommendations_applied_this_week ?? '—'}
+        />
+        <KpiCard
+          label="Current Variance (p50)"
+          value={validation ? fmtPct(validation.variance_p50) : '—'}
+          description={`p90: ${validation ? fmtPct(validation.variance_p90) : '—'}`}
+        />
+      </div>
+    </div>
+  )
+}

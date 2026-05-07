@@ -1,6 +1,6 @@
 # Build Progress
 
-Latest commit: feat: Step 11 — observability
+Latest commit: feat: Step 12-A — auth, layout, overview
 Current step: 12
 Blockers: none
 
