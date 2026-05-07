@@ -8,7 +8,9 @@ import WorkloadsPage from '@/components/workloads/WorkloadsPage'
 import WorkloadDetailPage from '@/components/workloads/WorkloadDetailPage'
 import RecommendationsPage from '@/components/recommendations/RecommendationsPage'
 import ValidationPage from '@/components/validation/ValidationPage'
-import PlaceholderPage from '@/components/shared/PlaceholderPage'
+import PoliciesPage from '@/components/policies/PoliciesPage'
+import ReportsPage from '@/components/reports/ReportsPage'
+import SettingsPage from '@/components/settings/SettingsPage'
 
 export const router = createBrowserRouter([
   {
@@ -30,9 +32,9 @@ export const router = createBrowserRouter([
           { path: 'workloads/:id', element: <WorkloadDetailPage /> },
           { path: 'recommendations', element: <RecommendationsPage /> },
           { path: 'validation', element: <ValidationPage /> },
-          { path: 'policies', element: <PlaceholderPage title="Policies" /> },
-          { path: 'reports', element: <PlaceholderPage title="Reports" /> },
-          { path: 'settings', element: <PlaceholderPage title="Settings" /> },
+          { path: 'policies', element: <PoliciesPage /> },
+          { path: 'reports', element: <ReportsPage /> },
+          { path: 'settings', element: <SettingsPage /> },
         ],
       },
     ],

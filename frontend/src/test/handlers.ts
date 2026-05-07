@@ -8,6 +8,13 @@ import type {
   VarianceByClass,
   VarianceByModel,
   VarianceHistogramBucket,
+  Policy,
+  DryRunResult,
+  ReportSummary,
+  ExportJob,
+  ApiKey,
+  ApiKeyCreated,
+  TenantMode,
 } from '@/types/api'
 
 const SEED_WORKLOADS: Workload[] = [
@@ -144,6 +151,78 @@ const SEED_VARIANCE_BY_MODEL: VarianceByModel[] = [
   { model: 'gpt-j-6b', variance_p50: 0.09, variance_p90: 0.22, sample_count: 56 },
 ]
 
+const SEED_POLICIES: Policy[] = [
+  {
+    id: 'pol-001',
+    name: 'max-carbon-per-request',
+    scope: 'inference',
+    yaml_content:
+      '- name: max_carbon_per_request\n  scope: inference\n  hard_limit:\n    metric: gco2e_per_request\n    operator: "<="\n    value: 80\n',
+    created_at: '2026-04-20T10:00:00Z',
+    updated_at: '2026-04-20T10:00:00Z',
+    tenant_id: 'tenant-uuid',
+  },
+  {
+    id: 'pol-002',
+    name: 'prefer-renewables',
+    scope: 'training',
+    yaml_content:
+      '- name: prefer_renewables\n  soft_preference:\n    weight: 0.3\n    expression: "grid_intensity < 200"\n',
+    created_at: '2026-04-22T14:00:00Z',
+    updated_at: '2026-04-22T14:00:00Z',
+    tenant_id: 'tenant-uuid',
+  },
+]
+
+const SEED_DRY_RUN: DryRunResult = {
+  matched_workloads: 14,
+  blocked_workloads: 3,
+  modified_workloads: 6,
+  sample_results: [
+    { workload_id: 'wl-001', action: 'modified', reason: 'Grid intensity 210 > 200; region reranked.' },
+    { workload_id: 'wl-002', action: 'blocked', reason: 'gco2e_per_request 95 > hard limit 80.' },
+    { workload_id: 'wl-003', action: 'allowed', reason: 'All constraints satisfied.' },
+  ],
+}
+
+const SEED_REPORT_SUMMARY: ReportSummary = {
+  total_cost_saved_usd: 1234.56,
+  total_co2e_saved_kg: 89.3,
+  recommendations_applied: 12,
+  workloads_processed: 47,
+}
+
+let exportCallCount = 0
+const SEED_EXPORT_JOB_PENDING: ExportJob = {
+  id: 'exp-001',
+  status: 'pending',
+  format: 'csv',
+  download_url: null,
+}
+const SEED_EXPORT_JOB_DONE: ExportJob = {
+  id: 'exp-001',
+  status: 'completed',
+  format: 'csv',
+  download_url: '/api/v1/reports/exports/exp-001/download',
+}
+
+const SEED_API_KEYS: ApiKey[] = [
+  {
+    id: 'key-001',
+    name: 'CI Pipeline',
+    prefix: 'ck_live_abc',
+    created_at: '2026-03-01T09:00:00Z',
+    last_used_at: '2026-05-06T12:00:00Z',
+  },
+  {
+    id: 'key-002',
+    name: 'Dev Laptop',
+    prefix: 'ck_live_def',
+    created_at: '2026-04-10T11:00:00Z',
+    last_used_at: null,
+  },
+]
+
 // 10-bucket distribution centred near 0. Endpoint not yet in §7 — tracked for backend addition.
 const SEED_HISTOGRAM_BUCKETS: VarianceHistogramBucket[] = [
   { bucket_start: -0.5, bucket_end: -0.4, count: 2 },
@@ -187,11 +266,7 @@ export const handlers = [
   ),
 
   http.get('/api/v1/reports/summary', () =>
-    HttpResponse.json({
-      total_cost_saved_usd: 1234.56,
-      total_co2e_saved_kg: 89.3,
-      recommendations_applied_this_week: 12,
-    })
+    HttpResponse.json(SEED_REPORT_SUMMARY)
   ),
 
   http.get('/api/v1/validation/summary', () =>
@@ -255,4 +330,74 @@ export const handlers = [
   http.get('/api/v1/validation/histogram', () =>
     HttpResponse.json(SEED_HISTOGRAM_BUCKETS)
   ),
+
+  // Policies
+  http.get('/api/v1/policies', () => HttpResponse.json(SEED_POLICIES)),
+
+  http.post('/api/v1/policies', async ({ request }) => {
+    const body = (await request.json()) as Partial<Policy>
+    const created: Policy = {
+      id: `pol-${Date.now()}`,
+      name: body.name ?? '',
+      scope: body.scope ?? 'all',
+      yaml_content: body.yaml_content ?? '',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      tenant_id: 'tenant-uuid',
+    }
+    return HttpResponse.json(created, { status: 201 })
+  }),
+
+  http.put('/api/v1/policies/:id', async ({ params, request }) => {
+    const body = (await request.json()) as Partial<Policy>
+    const updated: Policy = {
+      id: String(params['id']),
+      name: body.name ?? '',
+      scope: body.scope ?? 'all',
+      yaml_content: body.yaml_content ?? '',
+      created_at: '2026-04-20T10:00:00Z',
+      updated_at: new Date().toISOString(),
+      tenant_id: 'tenant-uuid',
+    }
+    return HttpResponse.json(updated)
+  }),
+
+  http.delete('/api/v1/policies/:id', () => new HttpResponse(null, { status: 204 })),
+
+  http.post('/api/v1/policies/:id/dry-run', () => HttpResponse.json(SEED_DRY_RUN)),
+
+  // Reports
+  http.post('/api/v1/reports/export', () =>
+    HttpResponse.json({ id: 'exp-001', status: 'pending', format: 'csv', download_url: null }, { status: 202 })
+  ),
+
+  http.get('/api/v1/reports/exports/:id', () => {
+    exportCallCount++
+    return HttpResponse.json(exportCallCount >= 2 ? SEED_EXPORT_JOB_DONE : SEED_EXPORT_JOB_PENDING)
+  }),
+
+  // API keys
+  http.get('/api/v1/auth/api-keys', () => HttpResponse.json(SEED_API_KEYS)),
+
+  http.post('/api/v1/auth/api-keys', async ({ request }) => {
+    const body = (await request.json()) as { name: string }
+    const created: ApiKeyCreated = {
+      id: `key-${Date.now()}`,
+      name: body.name,
+      prefix: 'ck_live_new',
+      key: 'ck_live_new_supersecretkey1234567890',
+      created_at: new Date().toISOString(),
+      last_used_at: null,
+    }
+    return HttpResponse.json(created, { status: 201 })
+  }),
+
+  http.delete('/api/v1/auth/api-keys/:id', () => new HttpResponse(null, { status: 204 })),
+
+  // Mode promotion
+  http.post('/api/v1/tenants/me/mode', async ({ request }) => {
+    const body = (await request.json()) as { mode: string }
+    const result: TenantMode = { mode: body.mode as TenantMode['mode'], policy_class_overrides: [] }
+    return HttpResponse.json(result)
+  }),
 ]

@@ -116,3 +116,61 @@ export interface VarianceHistogramBucket {
   bucket_end: number
   count: number
 }
+
+export interface Policy {
+  id: string
+  name: string
+  scope: string
+  yaml_content: string
+  created_at: string
+  updated_at: string
+  tenant_id: string
+}
+
+export interface DryRunSample {
+  workload_id: string
+  action: 'blocked' | 'modified' | 'allowed'
+  reason: string
+}
+
+export interface DryRunResult {
+  matched_workloads: number
+  blocked_workloads: number
+  modified_workloads: number
+  sample_results: DryRunSample[]
+}
+
+export interface ReportSummary {
+  total_cost_saved_usd: number
+  total_co2e_saved_kg: number
+  recommendations_applied: number
+  workloads_processed: number
+}
+
+export interface ExportJob {
+  id: string
+  status: 'pending' | 'processing' | 'completed' | 'failed'
+  format: 'pdf' | 'csv' | 'json'
+  download_url: string | null
+}
+
+export interface ApiKey {
+  id: string
+  name: string
+  prefix: string
+  created_at: string
+  last_used_at: string | null
+}
+
+export interface ApiKeyCreated extends ApiKey {
+  key: string
+}
+
+export interface ModeChange {
+  id: string
+  from_mode: OperationalMode
+  to_mode: OperationalMode
+  user_id: string
+  reason: string
+  changed_at: string
+}
