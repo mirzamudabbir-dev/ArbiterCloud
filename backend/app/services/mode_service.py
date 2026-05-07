@@ -59,5 +59,24 @@ async def demote(
     db: AsyncSession,
     user_id: uuid.UUID | None = None,
 ) -> ModeChange:
-    """Automatic demotion triggered by variance/SLA threshold — implemented in Step 9."""
-    raise NotImplementedError("Automatic demotion is implemented in Step 9")
+    """One-step demotion — mirrors promote() but enforces downward rank movement."""
+    result = await db.execute(select(Tenant).where(Tenant.id == tenant_id))
+    tenant = result.scalar_one()
+    from_mode = OperationalMode(tenant.operational_mode)
+
+    if _MODE_RANK[to_mode] >= _MODE_RANK[from_mode]:
+        raise AuthorizationError(
+            f"Cannot demote to {to_mode}: not lower than current mode {from_mode}"
+        )
+
+    tenant.operational_mode = to_mode
+    change = ModeChange(
+        tenant_id=tenant_id,
+        from_mode=from_mode,
+        to_mode=to_mode,
+        triggered_by=triggered_by,
+        user_id=user_id,
+        reason=reason,
+    )
+    db.add(change)
+    return change

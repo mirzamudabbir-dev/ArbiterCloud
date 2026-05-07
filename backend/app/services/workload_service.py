@@ -9,8 +9,8 @@ from app.core.enums import WorkloadClass, WorkloadStatus
 from app.core.exceptions import NotFoundError, TenantIsolationError
 from app.models.recommendation import DataRequest, Recommendation
 from app.models.tenant import Tenant
-from app.models.workload import Workload, WorkloadProfile
-from app.schemas.workload import WorkloadCreate
+from app.models.workload import Workload, WorkloadProfile, WorkloadRun
+from app.schemas.workload import WorkloadCreate, WorkloadRunCreate
 from app.services.profiler import profile_workload
 
 log = structlog.get_logger()
@@ -146,6 +146,74 @@ async def cancel_workload(
         )
     workload.status = WorkloadStatus.FAILED.value
     log.info("workload_cancelled", workload_id=workload_id, tenant_id=tenant_id)
+
+
+def _enqueue_validation(workload_run_id: uuid.UUID, tenant_id: uuid.UUID) -> None:
+    """Fire-and-forget: enqueue validation job on Redis. Logs and continues on failure."""
+    try:
+        import redis
+        from rq import Queue
+
+        from app.config import Settings
+
+        settings = Settings()
+        conn = redis.Redis.from_url(settings.redis_url)
+        q = Queue("validation", connection=conn)
+        q.enqueue(
+            "app.workers.validation_worker.validate_run_job",
+            str(workload_run_id),
+            str(tenant_id),
+        )
+        log.info(
+            "validation_job_enqueued",
+            workload_run_id=workload_run_id,
+            tenant_id=tenant_id,
+        )
+    except Exception:
+        log.warning(
+            "validation_enqueue_failed",
+            workload_run_id=workload_run_id,
+            tenant_id=tenant_id,
+        )
+
+
+async def create_run(
+    workload_id: uuid.UUID,
+    tenant_id: uuid.UUID,
+    data: WorkloadRunCreate,
+    db: AsyncSession,
+) -> WorkloadRun:
+    """Record a completed (or in-progress) run and enqueue validation if finished."""
+    workload = await get_workload(workload_id, tenant_id, db)
+
+    run = WorkloadRun(
+        tenant_id=tenant_id,
+        workload_id=workload.id,
+        started_at=data.started_at,
+        finished_at=data.finished_at,
+        actual_energy_kwh=data.actual_energy_kwh,
+        actual_co2e_kg=data.actual_co2e_kg,
+        actual_cost_usd=data.actual_cost_usd,
+        actual_egress_cost_usd=data.actual_egress_cost_usd,
+        actual_latency_ms=data.actual_latency_ms,
+        hardware_used=data.hardware_used,
+        region=data.region,
+    )
+    db.add(run)
+    await db.flush()
+
+    log.info(
+        "workload_run_created",
+        workload_run_id=run.id,
+        workload_id=workload_id,
+        tenant_id=tenant_id,
+        finished=data.finished_at is not None,
+    )
+
+    if data.finished_at is not None:
+        _enqueue_validation(run.id, tenant_id)
+
+    return run
 
 
 async def get_recommendation_response(

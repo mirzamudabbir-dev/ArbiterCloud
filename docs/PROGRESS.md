@@ -1,7 +1,7 @@
 # Build Progress
 
-Latest commit: feat: Step 8 — policy engine
-Current step: 9
+Latest commit: feat: Step 9 — validation service
+Current step: 10
 Blockers: none
 
 ## Steps
@@ -13,8 +13,7 @@ Blockers: none
 - [x] 6. Workload + classifier + profiler
 - [x] 7. Optimizer + suppression
 - [x] 8. Policy engine
-- [ ] 9. Validation service
-- [ ] 9. Validation service
+- [x] 9. Validation service
 - [ ] 10. Reporting
 - [ ] 11. Observability
 - [ ] 12. Frontend

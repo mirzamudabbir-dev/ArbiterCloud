@@ -15,3 +15,27 @@ class ValidationRecordRead(BaseModel):
     variance_cost: float
     variance_latency: float
     recorded_at: datetime
+
+
+class VarianceMetrics(BaseModel):
+    mean_co2e: float
+    mean_cost: float
+    mean_latency: float
+    record_count: int
+
+
+class ValidationSummary(BaseModel):
+    tenant_id: uuid.UUID
+    window_days: int
+    metrics: VarianceMetrics
+    sustained_variance: float
+
+
+class ValidationByClass(BaseModel):
+    workload_class: str
+    metrics: VarianceMetrics
+
+
+class ValidationByModel(BaseModel):
+    model_id: uuid.UUID
+    metrics: VarianceMetrics

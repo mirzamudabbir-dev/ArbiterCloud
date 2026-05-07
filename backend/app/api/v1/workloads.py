@@ -17,10 +17,11 @@ from app.deps import (
 from app.models.recommendation import DataRequest
 from app.models.tenant import Tenant
 from app.schemas.recommendation import DataRequestOut, RecommendationOut, RecommendationResponse
-from app.schemas.workload import WorkloadCreate, WorkloadRead
+from app.schemas.workload import WorkloadCreate, WorkloadRead, WorkloadRunCreate, WorkloadRunRead
 from app.services.carbon_service import CarbonService
 from app.services.workload_service import (
     cancel_workload,
+    create_run,
     get_recommendation_response,
     get_workload,
     list_workloads,
@@ -104,3 +105,15 @@ async def cancel_workload_endpoint(
 ) -> Response:
     await cancel_workload(workload_id, tenant.id, db)
     return Response(status_code=204)
+
+
+@router.post("/{workload_id}/runs", response_model=WorkloadRunRead, status_code=201)
+async def create_run_endpoint(
+    workload_id: uuid.UUID,
+    body: WorkloadRunCreate,
+    _user: CurrentUser = Depends(get_current_user),
+    tenant: Tenant = Depends(get_current_tenant),
+    db: AsyncSession = Depends(get_db),
+) -> WorkloadRunRead:
+    run = await create_run(workload_id, tenant.id, body, db)
+    return WorkloadRunRead.model_validate(run)

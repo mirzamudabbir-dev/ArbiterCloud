@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.v1 import auth, carbon, catalog, mode, policies, workloads
+from app.api.v1 import auth, carbon, catalog, mode, policies, validation, workloads
 
 router = APIRouter(prefix="/api/v1")
 router.include_router(auth.router)
@@ -9,3 +9,4 @@ router.include_router(catalog.router)
 router.include_router(carbon.router)
 router.include_router(workloads.router)
 router.include_router(policies.router)
+router.include_router(validation.router)
