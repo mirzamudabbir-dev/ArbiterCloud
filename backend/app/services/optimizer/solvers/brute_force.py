@@ -1,4 +1,5 @@
 """Brute-force solver: enumerate all (hardware, region) pairs, score, rank (§5.5 MVP solver)."""
+import time
 import uuid
 from dataclasses import dataclass, field
 
@@ -6,6 +7,7 @@ import structlog
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.metrics import solver_latency_seconds
 from app.models.carbon import Region
 from app.models.catalog import Hardware
 from app.models.workload import Workload
@@ -63,6 +65,7 @@ async def brute_force_solve(
     carbon_gco2_per_kwh: float = 380.0,
 ) -> list[CandidateSolution]:
     """Generate, filter, score, and rank all compliant (hardware, region) candidates."""
+    _t0 = time.perf_counter()
     hw_result = await db.execute(select(Hardware))
     all_hardware = list(hw_result.scalars().all())
 
@@ -145,6 +148,9 @@ async def brute_force_solve(
             )
 
     if not raw:
+        solver_latency_seconds.labels(workload_class=str(workload.workload_class)).observe(
+            time.perf_counter() - _t0
+        )
         return []
 
     scores = score_candidates(
@@ -158,4 +164,7 @@ async def brute_force_solve(
         candidate.score = s
 
     raw.sort(key=lambda c: c.score)
+    solver_latency_seconds.labels(workload_class=str(workload.workload_class)).observe(
+        time.perf_counter() - _t0
+    )
     return raw

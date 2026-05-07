@@ -22,3 +22,7 @@ class Settings(BaseSettings):
     s3_bucket: str = "reports"
     s3_access_key: str = "minio"
     s3_secret_key: str = "minio123"
+
+    sentry_dsn: str = ""
+    otel_exporter_otlp_endpoint: str = ""
+    otel_service_name: str = "carbon-platform"

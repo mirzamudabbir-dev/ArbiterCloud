@@ -5,6 +5,7 @@ import structlog
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.metrics import recommendations_generated_total, recommendations_suppressed_total
 from app.models.recommendation import DataRequest, Recommendation
 from app.models.tenant import Tenant
 from app.models.workload import Workload, WorkloadProfile
@@ -78,6 +79,10 @@ async def run_optimization(
                 blocking_recommendation=True,
             )
             db.add(data_req)
+            recommendations_suppressed_total.labels(
+                tenant_id=str(workload.tenant_id),
+                reason="policy_violation",
+            ).inc()
             log.warning(
                 "policy_hard_limit_blocked_all_candidates",
                 workload_id=workload.id,
@@ -97,6 +102,10 @@ async def run_optimization(
             tenant_id=workload.tenant_id,
             reason=suppression.reason,
         )
+        recommendations_suppressed_total.labels(
+            tenant_id=str(workload.tenant_id),
+            reason="low_confidence",
+        ).inc()
         data_req = DataRequest(
             tenant_id=workload.tenant_id,
             workload_id=workload.id,
@@ -162,6 +171,10 @@ async def run_optimization(
         generated_at=datetime.now(UTC),
     )
     db.add(rec)
+    recommendations_generated_total.labels(
+        tenant_id=str(workload.tenant_id),
+        workload_class=str(workload.workload_class),
+    ).inc()
 
     log.info(
         "optimizer_recommendation_created",

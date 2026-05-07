@@ -3,8 +3,9 @@ import asyncio
 import csv
 import io
 import uuid
+from collections.abc import Sequence
 from datetime import UTC, datetime
-from typing import Any, Sequence
+from typing import Any
 
 import structlog
 

@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import ModeChangeTrigger, OperationalMode
+from app.core.metrics import validation_variance as validation_variance_histogram
 from app.models.recommendation import Recommendation
 from app.models.tenant import Tenant
 from app.models.validation import ValidationRecord
@@ -93,6 +94,18 @@ async def record_validation(
         recorded_at=datetime.now(UTC),
     )
     db.add(record)
+
+    tid = str(run.tenant_id)
+    validation_variance_histogram.labels(tenant_id=tid, metric="co2e").observe(
+        abs(record.variance_co2e)
+    )
+    validation_variance_histogram.labels(tenant_id=tid, metric="cost").observe(
+        abs(record.variance_cost)
+    )
+    validation_variance_histogram.labels(tenant_id=tid, metric="latency").observe(
+        abs(record.variance_latency)
+    )
+
     log.info(
         "validation_recorded",
         workload_run_id=run.id,

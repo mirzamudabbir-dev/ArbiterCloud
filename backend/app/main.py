@@ -1,10 +1,13 @@
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
+import sentry_sdk
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+from starlette.responses import Response
 
 from app.api.router import router
 from app.config import Settings
@@ -16,16 +19,26 @@ from app.core.exceptions import (
     NotFoundError,
     TenantIsolationError,
 )
-from app.core.observability import configure_logging
+from app.core.observability import configure_logging, configure_otel
 from app.jobs.aging import degrade_aged_profiles
+from app.middleware.logging import RequestCorrelationMiddleware
+from app.middleware.sentry import SentryTenantMiddleware
 
 configure_logging()
 
 settings = Settings()
 
+if settings.sentry_dsn:
+    sentry_sdk.init(
+        dsn=settings.sentry_dsn,
+        traces_sample_rate=0.1,
+        environment=settings.app_env,
+    )
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    configure_otel(app, settings.otel_service_name, settings.otel_exporter_otlp_endpoint)
     scheduler = AsyncIOScheduler()
     scheduler.add_job(degrade_aged_profiles, "interval", days=1)
     scheduler.start()
@@ -49,8 +62,20 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(SentryTenantMiddleware)
+app.add_middleware(RequestCorrelationMiddleware)
 
 app.include_router(router)
+
+
+@app.get("/metrics", include_in_schema=False, tags=["ops"])
+async def prometheus_metrics() -> Response:
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
+
+@app.get("/healthz", tags=["ops"])
+async def health() -> dict[str, str]:
+    return {"status": "ok"}
 
 
 @app.exception_handler(AuthenticationError)
@@ -141,8 +166,3 @@ async def _handle_platform_error(request: Request, exc: CarbonPlatformError) -> 
         },
         media_type="application/problem+json",
     )
-
-
-@app.get("/healthz", tags=["ops"])
-async def health() -> dict[str, str]:
-    return {"status": "ok"}
