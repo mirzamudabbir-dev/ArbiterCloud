@@ -4,6 +4,10 @@ import AppLayout from '@/components/layout/AppLayout'
 import LoginPage from '@/components/auth/LoginPage'
 import SignupPage from '@/components/auth/SignupPage'
 import OverviewPage from '@/components/overview/OverviewPage'
+import WorkloadsPage from '@/components/workloads/WorkloadsPage'
+import WorkloadDetailPage from '@/components/workloads/WorkloadDetailPage'
+import RecommendationsPage from '@/components/recommendations/RecommendationsPage'
+import ValidationPage from '@/components/validation/ValidationPage'
 import PlaceholderPage from '@/components/shared/PlaceholderPage'
 
 export const router = createBrowserRouter([
@@ -22,9 +26,10 @@ export const router = createBrowserRouter([
         element: <AppLayout />,
         children: [
           { index: true, element: <OverviewPage /> },
-          { path: 'workloads', element: <PlaceholderPage title="Workloads" /> },
-          { path: 'recommendations', element: <PlaceholderPage title="Recommendations" /> },
-          { path: 'validation', element: <PlaceholderPage title="Validation" /> },
+          { path: 'workloads', element: <WorkloadsPage /> },
+          { path: 'workloads/:id', element: <WorkloadDetailPage /> },
+          { path: 'recommendations', element: <RecommendationsPage /> },
+          { path: 'validation', element: <ValidationPage /> },
           { path: 'policies', element: <PlaceholderPage title="Policies" /> },
           { path: 'reports', element: <PlaceholderPage title="Reports" /> },
           { path: 'settings', element: <PlaceholderPage title="Settings" /> },

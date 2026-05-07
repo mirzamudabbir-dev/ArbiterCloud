@@ -1,8 +1,15 @@
 # Build Progress
 
-Latest commit: feat: Step 12-A — auth, layout, overview
+Latest commit: feat: step 12-B — workloads, recommendations, validation
 Current step: 12
 Blockers: none
+
+### Step 12 sub-tasks
+- [x] 12-A: auth, layout, overview page
+- [x] 12-B: workloads list+detail, recommendations inbox, validation page
+- [ ] 12-C: policies page
+- [ ] 12-D: reports page
+- [ ] 12-E: settings page (mode promotion)
 
 ## Steps
 - [x] 1. Scaffolding
