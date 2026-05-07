@@ -1,7 +1,7 @@
 # Build Progress
 
-Latest commit: feat: Step 9 — validation service
-Current step: 10
+Latest commit: feat: Step 10 — reporting service
+Current step: 11
 Blockers: none
 
 ## Steps
@@ -14,7 +14,7 @@ Blockers: none
 - [x] 7. Optimizer + suppression
 - [x] 8. Policy engine
 - [x] 9. Validation service
-- [ ] 10. Reporting
+- [x] 10. Reporting
 - [ ] 11. Observability
 - [ ] 12. Frontend
 - [ ] 13. SDK + CLI

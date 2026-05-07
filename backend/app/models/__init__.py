@@ -6,6 +6,7 @@ from app.models.catalog import AIModel, EfficiencyProfile, Hardware
 from app.models.mode_change import ModeChange
 from app.models.policy import Policy, PolicyEvaluation
 from app.models.recommendation import DataRequest, Recommendation
+from app.models.report import ReportExport
 from app.models.tenant import Tenant
 from app.models.user import ApiKey, User
 from app.models.validation import ValidationRecord
@@ -34,4 +35,5 @@ __all__ = [
     "PolicyEvaluation",
     "ModeChange",
     "AuditLog",
+    "ReportExport",
 ]
