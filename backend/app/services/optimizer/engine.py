@@ -11,6 +11,11 @@ from app.models.workload import Workload, WorkloadProfile
 from app.services.optimizer.confidence import check_suppression
 from app.services.optimizer.scoring import ObjectiveWeights
 from app.services.optimizer.solvers.brute_force import CandidateSolution, brute_force_solve
+from app.services.policy.engine import (
+    apply_hard_limit_filter,
+    apply_soft_preference_scores,
+    load_active_policies,
+)
 
 log = structlog.get_logger()
 
@@ -58,6 +63,30 @@ async def run_optimization(
     weights = _load_weights(tenant.settings)
 
     candidates = await brute_force_solve(workload, db, weights, carbon_gco2_per_kwh)
+
+    active_policies = await load_active_policies(tenant, db)
+    if active_policies and candidates:
+        candidates, policy_violations = apply_hard_limit_filter(
+            candidates, active_policies, workload.workload_class
+        )
+        if not candidates:
+            data_req = DataRequest(
+                tenant_id=workload.tenant_id,
+                workload_id=workload.id,
+                reason="policy_hard_limit",
+                suggested_action="review_policies",
+                blocking_recommendation=True,
+            )
+            db.add(data_req)
+            log.warning(
+                "policy_hard_limit_blocked_all_candidates",
+                workload_id=workload.id,
+                violations=policy_violations,
+            )
+            return data_req
+        candidates = apply_soft_preference_scores(
+            candidates, active_policies, workload.workload_class
+        )
 
     suppression = check_suppression(candidates, float(tenant.confidence_threshold))
 

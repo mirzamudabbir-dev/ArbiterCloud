@@ -1,7 +1,7 @@
 # Build Progress
 
-Latest commit: feat: Step 7 — optimizer + suppression
-Current step: 8
+Latest commit: feat: Step 8 — policy engine
+Current step: 9
 Blockers: none
 
 ## Steps
@@ -12,7 +12,8 @@ Blockers: none
 - [x] 5. Carbon data service
 - [x] 6. Workload + classifier + profiler
 - [x] 7. Optimizer + suppression
-- [ ] 8. Policy engine
+- [x] 8. Policy engine
+- [ ] 9. Validation service
 - [ ] 9. Validation service
 - [ ] 10. Reporting
 - [ ] 11. Observability

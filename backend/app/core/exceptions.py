@@ -24,3 +24,7 @@ class TenantIsolationError(CarbonPlatformError):
 
 class ModeViolationError(CarbonPlatformError):
     """Action is not permitted in the tenant's current operational mode."""
+
+
+class PolicyViolationError(CarbonPlatformError):
+    """All optimizer candidates were eliminated by a policy hard limit."""
