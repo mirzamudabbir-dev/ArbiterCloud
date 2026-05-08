@@ -17,6 +17,7 @@ from app.schemas.validation import (
     ValidationByClass,
     ValidationByModel,
     ValidationSummary,
+    VarianceHistogramBucket,
     VarianceMetrics,
 )
 
@@ -326,4 +327,38 @@ async def get_by_model(
             ),
         )
         for row in rows
+    ]
+
+
+_BUCKET_WIDTH = 0.1
+
+
+async def get_histogram(
+    tenant_id: uuid.UUID,
+    db: AsyncSession,
+) -> list[VarianceHistogramBucket]:
+    """Distribution of CO₂e variance values in 0.1-wide buckets."""
+    result = await db.execute(
+        select(ValidationRecord.variance_co2e).where(
+            ValidationRecord.tenant_id == tenant_id,
+        )
+    )
+    values = [row[0] for row in result.all()]
+    if not values:
+        return []
+
+    counts: dict[int, int] = {}
+    for v in values:
+        bucket_idx = int(v / _BUCKET_WIDTH)
+        if v < 0 and v != bucket_idx * _BUCKET_WIDTH:
+            bucket_idx -= 1
+        counts[bucket_idx] = counts.get(bucket_idx, 0) + 1
+
+    return [
+        VarianceHistogramBucket(
+            bucket_start=round(idx * _BUCKET_WIDTH, 10),
+            bucket_end=round((idx + 1) * _BUCKET_WIDTH, 10),
+            count=count,
+        )
+        for idx, count in sorted(counts.items())
     ]

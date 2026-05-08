@@ -42,3 +42,9 @@ class ValidationByClass(BaseModel):
 class ValidationByModel(BaseModel):
     model_id: uuid.UUID
     metrics: VarianceMetrics
+
+
+class VarianceHistogramBucket(BaseModel):
+    bucket_start: float
+    bucket_end: float
+    count: int

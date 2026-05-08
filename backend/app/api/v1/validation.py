@@ -4,8 +4,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.deps import CurrentUser, get_current_tenant, get_current_user, get_db
 from app.models.tenant import Tenant
-from app.schemas.validation import ValidationByClass, ValidationByModel, ValidationSummary
-from app.services.validation_service import get_by_class, get_by_model, get_summary
+from app.schemas.validation import (
+    ValidationByClass,
+    ValidationByModel,
+    ValidationSummary,
+    VarianceHistogramBucket,
+)
+from app.services.validation_service import get_by_class, get_by_model, get_histogram, get_summary
 
 router = APIRouter(prefix="/validation", tags=["validation"])
 
@@ -35,3 +40,12 @@ async def get_by_model_endpoint(
     db: AsyncSession = Depends(get_db),
 ) -> list[ValidationByModel]:
     return await get_by_model(tenant.id, db)
+
+
+@router.get("/histogram", response_model=list[VarianceHistogramBucket])
+async def get_histogram_endpoint(
+    _user: CurrentUser = Depends(get_current_user),
+    tenant: Tenant = Depends(get_current_tenant),
+    db: AsyncSession = Depends(get_db),
+) -> list[VarianceHistogramBucket]:
+    return await get_histogram(tenant.id, db)
