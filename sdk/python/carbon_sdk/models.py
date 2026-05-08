@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import uuid
+from datetime import datetime
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field
@@ -21,16 +23,17 @@ class WorkloadSubmit(BaseModel):
         "fine_tuning",
         "eval_experiment",
     ]
-    model_id: str
+    model_id: uuid.UUID
+    framework: str
+    submitted_config: dict[str, Any]
+    data_location: str
+    data_size_gb: float
     hardware_id: str | None = None
-    framework: str | None = None
     batch_size: int | None = None
-    data_size_gb: float | None = None
-    data_location: str | None = None
     source_region: str | None = None
     expected_duration_s: float | None = None
     sla: SLAConfig = Field(default_factory=SLAConfig)
-    metadata: dict[str, Any] = Field(default_factory=dict)
+    meta: dict[str, Any] = Field(default_factory=dict)
 
 
 class WorkloadResponse(BaseModel):
@@ -90,22 +93,22 @@ OptimizerResult = Annotated[
 
 
 class RunReport(BaseModel):
-    actual_co2e_kg: float
-    actual_cost_usd: float
-    actual_duration_s: float
+    started_at: datetime
+    hardware_used: str
+    region: str
+    finished_at: datetime | None = None
+    actual_energy_kwh: float | None = None
+    actual_co2e_kg: float | None = None
+    actual_cost_usd: float | None = None
+    actual_egress_cost_usd: float | None = None
     actual_latency_ms: float | None = None
-    region: str | None = None
-    hardware_id: str | None = None
-    notes: str | None = None
 
 
 class ShadowSavingsReport(BaseModel):
-    period_from: str
-    period_to: str
-    total_workloads: int
-    workloads_with_recommendation: int
-    estimated_co2e_savings_kg: float
-    estimated_cost_savings_usd: float
+    shadow_period_from: datetime
+    shadow_period_to: datetime | None
+    total_cost_savings_usd: float
+    total_carbon_savings_kg: float
     by_class: list[dict[str, Any]] = Field(default_factory=list)
 
 

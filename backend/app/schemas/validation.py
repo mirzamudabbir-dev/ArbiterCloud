@@ -29,6 +29,9 @@ class ValidationSummary(BaseModel):
     window_days: int
     metrics: VarianceMetrics
     sustained_variance: float
+    variance_7d: VarianceMetrics
+    variance_30d: VarianceMetrics
+    variance_90d: VarianceMetrics
 
 
 class ValidationByClass(BaseModel):

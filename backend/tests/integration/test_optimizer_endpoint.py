@@ -7,7 +7,6 @@ from sqlalchemy import select
 
 from app.db.session import get_session
 from app.models.catalog import AIModel, Hardware
-from app.models.recommendation import DataRequest, Recommendation
 from app.models.tenant import Tenant
 from app.models.workload import Workload
 

@@ -1,12 +1,15 @@
 import uuid
+from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, status
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel, ConfigDict
+from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.enums import OperationalMode
 from app.core.exceptions import AuthorizationError
 from app.deps import CurrentUser, get_current_tenant, get_db, require_admin
+from app.models.mode_change import ModeChange
 from app.models.tenant import Tenant
 from app.services import mode_service
 
@@ -28,6 +31,18 @@ class ModeRead(BaseModel):
 class ModeChangeRequest(BaseModel):
     to_mode: OperationalMode
     reason: str
+
+
+class ModeChangeRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    from_mode: str
+    to_mode: str
+    triggered_by: str
+    user_id: uuid.UUID | None
+    reason: str
+    created_at: datetime
 
 
 @router.get("/me/mode", response_model=ModeRead)
@@ -66,3 +81,21 @@ async def change_mode(
     await mode_service.promote(tenant.id, body.to_mode, user.id, body.reason, db)
 
     return ModeRead(operational_mode=body.to_mode, tenant_id=tenant.id)
+
+
+@router.get("/me/mode-changes", response_model=list[ModeChangeRead])
+async def list_mode_changes(
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    tenant: Tenant = Depends(get_current_tenant),
+    db: AsyncSession = Depends(get_db),
+) -> list[ModeChangeRead]:
+    result = await db.execute(
+        select(ModeChange)
+        .where(ModeChange.tenant_id == tenant.id)
+        .order_by(desc(ModeChange.created_at))
+        .limit(limit)
+        .offset(offset)
+    )
+    changes = result.scalars().all()
+    return [ModeChangeRead.model_validate(c) for c in changes]

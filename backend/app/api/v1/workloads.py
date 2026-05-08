@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.enums import WorkloadClass, WorkloadStatus
+from app.core.enums import OperationalMode, WorkloadClass, WorkloadStatus
 from app.core.exceptions import NotFoundError
 from app.deps import (
     CurrentUser,
@@ -13,13 +13,22 @@ from app.deps import (
     get_current_tenant,
     get_current_user,
     get_db,
+    require_mode,
 )
 from app.models.recommendation import DataRequest
 from app.models.tenant import Tenant
 from app.schemas.recommendation import DataRequestOut, RecommendationOut, RecommendationResponse
-from app.schemas.workload import PaginatedWorkloadRead, WorkloadCreate, WorkloadRead, WorkloadRunCreate, WorkloadRunRead
+from app.schemas.workload import (
+    PaginatedWorkloadRead,
+    RecommendationApplyResponse,
+    WorkloadCreate,
+    WorkloadRead,
+    WorkloadRunCreate,
+    WorkloadRunRead,
+)
 from app.services.carbon_service import CarbonService
 from app.services.workload_service import (
+    apply_recommendation,
     cancel_workload,
     create_run,
     get_recommendation_response,
@@ -112,12 +121,22 @@ async def cancel_workload_endpoint(
     return Response(status_code=204)
 
 
+@router.post("/{workload_id}/recommendation/apply", response_model=RecommendationApplyResponse)
+async def apply_recommendation_endpoint(
+    workload_id: uuid.UUID,
+    _user: CurrentUser = Depends(get_current_user),
+    tenant: Tenant = Depends(require_mode(OperationalMode.ADVISORY)),
+    db: AsyncSession = Depends(get_db),
+) -> RecommendationApplyResponse:
+    return await apply_recommendation(workload_id, tenant, db)
+
+
 @router.post("/{workload_id}/runs", response_model=WorkloadRunRead, status_code=201)
 async def create_run_endpoint(
     workload_id: uuid.UUID,
     body: WorkloadRunCreate,
     _user: CurrentUser = Depends(get_current_user),
-    tenant: Tenant = Depends(get_current_tenant),
+    tenant: Tenant = Depends(require_mode(OperationalMode.ADVISORY)),
     db: AsyncSession = Depends(get_db),
 ) -> WorkloadRunRead:
     run = await create_run(workload_id, tenant.id, body, db)

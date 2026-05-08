@@ -8,7 +8,6 @@ from app.core.enums import PolicyResult
 from app.models.policy import Policy
 from app.services.policy.dsl import HardLimit, PolicyRule, SoftPreference
 from app.services.policy.evaluator import (
-    PolicyCheckResult,
     check_hard_limits,
     compute_soft_penalty,
     evaluate_policy_against_metrics,

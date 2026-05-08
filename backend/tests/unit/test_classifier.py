@@ -1,5 +1,4 @@
 """Unit tests for workload classifier — pure mapping, no I/O."""
-import pytest
 
 from app.core.enums import WorkloadClass
 from app.services.classifier import ClassConstraints, classify

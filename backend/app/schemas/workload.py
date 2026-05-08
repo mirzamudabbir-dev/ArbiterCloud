@@ -3,7 +3,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict
 
-from app.core.enums import ProfileSource, WorkloadClass, WorkloadStatus
+from app.core.enums import OperationalMode, ProfileSource, WorkloadClass, WorkloadStatus
 
 
 class WorkloadCreate(BaseModel):
@@ -97,3 +97,10 @@ class WorkloadRunRead(BaseModel):
     actual_latency_ms: float | None
     hardware_used: str
     region: str
+
+
+class RecommendationApplyResponse(BaseModel):
+    workload_id: uuid.UUID
+    recommendation_id: uuid.UUID
+    applied_at: datetime
+    mode: OperationalMode

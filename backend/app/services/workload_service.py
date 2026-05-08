@@ -1,16 +1,17 @@
 """Orchestrates workload submission, profiling, and DataRequest issuance."""
 import uuid
+from datetime import UTC, datetime
 
 import structlog
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.enums import WorkloadClass, WorkloadStatus
-from app.core.exceptions import NotFoundError, TenantIsolationError
+from app.core.enums import OperationalMode, WorkloadClass, WorkloadStatus
+from app.core.exceptions import ModeViolationError, NotFoundError, TenantIsolationError
 from app.models.recommendation import DataRequest, Recommendation
 from app.models.tenant import Tenant
 from app.models.workload import Workload, WorkloadProfile, WorkloadRun
-from app.schemas.workload import WorkloadCreate, WorkloadRunCreate
+from app.schemas.workload import RecommendationApplyResponse, WorkloadCreate, WorkloadRunCreate
 from app.services.profiler import profile_workload
 
 log = structlog.get_logger()
@@ -220,6 +221,49 @@ async def create_run(
         _enqueue_validation(run.id, tenant_id)
 
     return run
+
+
+async def apply_recommendation(
+    workload_id: uuid.UUID,
+    tenant: Tenant,
+    db: AsyncSession,
+) -> RecommendationApplyResponse:
+    """Apply the rank-1 Recommendation for a workload.
+
+    Blocks shadow mode (advisory or above required). Returns 404 if no recommendation exists.
+    """
+    workload = await get_workload(workload_id, tenant.id, db)
+
+    result = await db.execute(
+        select(Recommendation).where(
+            Recommendation.workload_id == workload_id,
+            Recommendation.rank == 1,
+        )
+    )
+    rec = result.scalar_one_or_none()
+    if rec is None:
+        raise NotFoundError(f"No active recommendation for workload {workload_id}")
+
+    if tenant.operational_mode == OperationalMode.SHADOW.value:
+        raise ModeViolationError("shadow mode: apply is read-only")
+
+    workload.status = WorkloadStatus.RUNNING.value
+    applied_at = datetime.now(UTC)
+
+    log.info(
+        "recommendation_applied",
+        workload_id=workload_id,
+        recommendation_id=rec.id,
+        tenant_id=tenant.id,
+        mode=tenant.operational_mode,
+    )
+
+    return RecommendationApplyResponse(
+        workload_id=workload.id,
+        recommendation_id=rec.id,
+        applied_at=applied_at,
+        mode=OperationalMode(tenant.operational_mode),
+    )
 
 
 async def get_recommendation_response(

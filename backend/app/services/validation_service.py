@@ -6,6 +6,7 @@ import structlog
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.constants import SYSTEM_AGENT_ID
 from app.core.enums import ModeChangeTrigger, OperationalMode
 from app.core.metrics import validation_variance as validation_variance_histogram
 from app.models.recommendation import Recommendation
@@ -22,8 +23,10 @@ from app.schemas.validation import (
 log = structlog.get_logger()
 
 _SUSTAINED_THRESHOLD = 0.25
-_ROLLING_WINDOW_DAYS = 7
 _MIN_RECORDS_FOR_DEMOTION = 3
+_WINDOW_7 = 7
+_WINDOW_30 = 30
+_WINDOW_90 = 90
 
 _DEMOTION_MAP: dict[OperationalMode, OperationalMode] = {
     OperationalMode.AUTONOMOUS: OperationalMode.GATED,
@@ -116,16 +119,17 @@ async def record_validation(
     return record
 
 
-async def compute_rolling_7d(
+async def compute_rolling(
+    window_days: int,
     tenant_id: uuid.UUID,
     db: AsyncSession,
 ) -> tuple[float, int]:
-    """Return (mean_combined_variance, record_count) over the last 7 days.
+    """Return (mean_combined_variance, record_count) over the last `window_days` days.
 
     Combined variance = avg of |co2e variance| and |cost variance|.
     Latency is excluded — batch workloads routinely accept high latency variance.
     """
-    cutoff = datetime.now(UTC) - timedelta(days=_ROLLING_WINDOW_DAYS)
+    cutoff = datetime.now(UTC) - timedelta(days=window_days)
     combined = (
         func.abs(ValidationRecord.variance_co2e) + func.abs(ValidationRecord.variance_cost)
     ) / 2
@@ -142,6 +146,44 @@ async def compute_rolling_7d(
     mean_variance = float(row[0]) if row[0] is not None else 0.0
     count = int(row[1])
     return mean_variance, count
+
+
+async def compute_rolling_7d(tenant_id: uuid.UUID, db: AsyncSession) -> tuple[float, int]:
+    return await compute_rolling(_WINDOW_7, tenant_id, db)
+
+
+async def compute_rolling_30d(tenant_id: uuid.UUID, db: AsyncSession) -> tuple[float, int]:
+    return await compute_rolling(_WINDOW_30, tenant_id, db)
+
+
+async def compute_rolling_90d(tenant_id: uuid.UUID, db: AsyncSession) -> tuple[float, int]:
+    return await compute_rolling(_WINDOW_90, tenant_id, db)
+
+
+async def _compute_variance_metrics(
+    tenant_id: uuid.UUID,
+    window_days: int,
+    db: AsyncSession,
+) -> VarianceMetrics:
+    cutoff = datetime.now(UTC) - timedelta(days=window_days)
+    result = await db.execute(
+        select(
+            func.avg(ValidationRecord.variance_co2e),
+            func.avg(ValidationRecord.variance_cost),
+            func.avg(ValidationRecord.variance_latency),
+            func.count(),
+        ).where(
+            ValidationRecord.tenant_id == tenant_id,
+            ValidationRecord.recorded_at >= cutoff,
+        )
+    )
+    row = result.one()
+    return VarianceMetrics(
+        mean_co2e=float(row[0]) if row[0] is not None else 0.0,
+        mean_cost=float(row[1]) if row[1] is not None else 0.0,
+        mean_latency=float(row[2]) if row[2] is not None else 0.0,
+        record_count=int(row[3]) if row[3] else 0,
+    )
 
 
 async def check_and_demote_if_needed(
@@ -179,6 +221,7 @@ async def check_and_demote_if_needed(
             f"threshold {_SUSTAINED_THRESHOLD}"
         ),
         triggered_by=ModeChangeTrigger.AUTO_DEMOTION_VARIANCE,
+        user_id=SYSTEM_AGENT_ID,
         db=db,
     )
     log.info(
@@ -196,32 +239,19 @@ async def get_summary(
     tenant_id: uuid.UUID,
     db: AsyncSession,
 ) -> ValidationSummary:
-    """Aggregate variance metrics over the last 7 days for the tenant."""
-    cutoff = datetime.now(UTC) - timedelta(days=_ROLLING_WINDOW_DAYS)
-    result = await db.execute(
-        select(
-            func.avg(ValidationRecord.variance_co2e),
-            func.avg(ValidationRecord.variance_cost),
-            func.avg(ValidationRecord.variance_latency),
-            func.count(),
-        ).where(
-            ValidationRecord.tenant_id == tenant_id,
-            ValidationRecord.recorded_at >= cutoff,
-        )
-    )
-    row = result.one()
-    count = int(row[3]) if row[3] else 0
+    """Aggregate variance metrics over 7, 30, and 90-day windows for the tenant."""
     mean_variance, _ = await compute_rolling_7d(tenant_id, db)
+    metrics_7d = await _compute_variance_metrics(tenant_id, _WINDOW_7, db)
+    metrics_30d = await _compute_variance_metrics(tenant_id, _WINDOW_30, db)
+    metrics_90d = await _compute_variance_metrics(tenant_id, _WINDOW_90, db)
     return ValidationSummary(
         tenant_id=tenant_id,
-        window_days=_ROLLING_WINDOW_DAYS,
-        metrics=VarianceMetrics(
-            mean_co2e=float(row[0]) if row[0] is not None else 0.0,
-            mean_cost=float(row[1]) if row[1] is not None else 0.0,
-            mean_latency=float(row[2]) if row[2] is not None else 0.0,
-            record_count=count,
-        ),
+        window_days=_WINDOW_7,
+        metrics=metrics_7d,
         sustained_variance=mean_variance,
+        variance_7d=metrics_7d,
+        variance_30d=metrics_30d,
+        variance_90d=metrics_90d,
     )
 
 
@@ -230,7 +260,7 @@ async def get_by_class(
     db: AsyncSession,
 ) -> list[ValidationByClass]:
     """Variance breakdown by workload class over the last 7 days."""
-    cutoff = datetime.now(UTC) - timedelta(days=_ROLLING_WINDOW_DAYS)
+    cutoff = datetime.now(UTC) - timedelta(days=_WINDOW_7)
     result = await db.execute(
         select(
             Workload.workload_class,
@@ -267,7 +297,7 @@ async def get_by_model(
     db: AsyncSession,
 ) -> list[ValidationByModel]:
     """Variance breakdown by AI model over the last 7 days."""
-    cutoff = datetime.now(UTC) - timedelta(days=_ROLLING_WINDOW_DAYS)
+    cutoff = datetime.now(UTC) - timedelta(days=_WINDOW_7)
     result = await db.execute(
         select(
             Workload.model_id,

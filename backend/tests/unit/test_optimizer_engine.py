@@ -1,6 +1,6 @@
 """Unit tests for the optimizer engine — mocks brute_force_solve and DB."""
 import uuid
-from datetime import UTC, datetime
+from datetime import datetime
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest

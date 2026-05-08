@@ -6,7 +6,7 @@ import pytest
 
 from app.core.enums import ProfileSource
 from app.models.catalog import EfficiencyProfile, Hardware
-from app.models.workload import Workload, WorkloadProfile
+from app.models.workload import Workload
 from app.services.profiler import profile_workload
 
 _TENANT_ID = uuid.uuid4()

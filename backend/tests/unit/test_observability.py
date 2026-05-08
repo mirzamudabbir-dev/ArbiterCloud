@@ -3,7 +3,6 @@ import uuid
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-import sentry_sdk
 from httpx import ASGITransport, AsyncClient
 from prometheus_client import REGISTRY
 
@@ -14,7 +13,6 @@ from app.core.metrics import (
     validation_variance,  # noqa: F401
 )
 from app.main import app
-
 
 # ── /metrics endpoint ──────────────────────────────────────────────────────────
 
@@ -215,12 +213,13 @@ async def test_validation_variance_histogram_observed_for_all_metrics() -> None:
 @pytest.mark.asyncio
 async def test_sentry_tenant_middleware_sets_tag() -> None:
     """Verify SentryTenantMiddleware injects tenant_id into the Sentry scope."""
-    from app.middleware.sentry import SentryTenantMiddleware
     from starlette.applications import Starlette
     from starlette.requests import Request
     from starlette.responses import PlainTextResponse
     from starlette.routing import Route
     from starlette.testclient import TestClient
+
+    from app.middleware.sentry import SentryTenantMiddleware
 
     tenant_id = str(uuid.uuid4())
     captured_tags: dict[str, str] = {}

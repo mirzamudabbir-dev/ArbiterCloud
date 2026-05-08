@@ -3,6 +3,7 @@ from __future__ import annotations
 import typer
 
 from carbonctl.commands.report import report
+from carbonctl.commands.run_report import run_report
 from carbonctl.commands.shadow_report import shadow_report
 from carbonctl.commands.status import status
 from carbonctl.commands.submit import submit
@@ -16,6 +17,7 @@ app = typer.Typer(
 app.command("submit")(submit)
 app.command("status")(status)
 app.command("shadow-report")(shadow_report)
+app.command("run-report")(run_report)
 app.command("report")(report)
 
 

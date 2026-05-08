@@ -6,10 +6,11 @@ import pytest
 
 from app.services.validation_service import (
     check_and_demote_if_needed,
+    compute_rolling_30d,
+    compute_rolling_90d,
     compute_variance,
     record_validation,
 )
-
 
 # ---------------------------------------------------------------------------
 # compute_variance
@@ -130,6 +131,38 @@ async def test_record_validation_latency_none_defaults_to_zero() -> None:
 
 
 # ---------------------------------------------------------------------------
+# compute_rolling_30d / compute_rolling_90d
+# ---------------------------------------------------------------------------
+
+@pytest.mark.asyncio
+async def test_compute_rolling_30d_delegates_to_compute_rolling() -> None:
+    db = AsyncMock()
+    with patch(
+        "app.services.validation_service.compute_rolling",
+        new_callable=AsyncMock,
+        return_value=(0.12, 15),
+    ) as mock_rolling:
+        result = await compute_rolling_30d(uuid.uuid4(), db)
+    assert result == (0.12, 15)
+    mock_rolling.assert_called_once()
+    assert mock_rolling.call_args.args[0] == 30
+
+
+@pytest.mark.asyncio
+async def test_compute_rolling_90d_delegates_to_compute_rolling() -> None:
+    db = AsyncMock()
+    with patch(
+        "app.services.validation_service.compute_rolling",
+        new_callable=AsyncMock,
+        return_value=(0.08, 45),
+    ) as mock_rolling:
+        result = await compute_rolling_90d(uuid.uuid4(), db)
+    assert result == (0.08, 45)
+    mock_rolling.assert_called_once()
+    assert mock_rolling.call_args.args[0] == 90
+
+
+# ---------------------------------------------------------------------------
 # check_and_demote_if_needed
 # ---------------------------------------------------------------------------
 
@@ -187,6 +220,8 @@ async def test_check_and_demote_triggers_demotion() -> None:
     call_kwargs = mock_demote.call_args.kwargs
     assert call_kwargs["to_mode"] == OperationalMode.GATED
     assert call_kwargs["triggered_by"] == ModeChangeTrigger.AUTO_DEMOTION_VARIANCE
+    from app.core.constants import SYSTEM_AGENT_ID
+    assert call_kwargs["user_id"] == SYSTEM_AGENT_ID
 
 
 @pytest.mark.asyncio

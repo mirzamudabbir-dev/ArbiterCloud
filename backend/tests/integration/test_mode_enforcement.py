@@ -139,6 +139,33 @@ async def test_shadow_mode_blocks_execute_endpoint(client: httpx.AsyncClient) ->
     )
 
 
+async def test_mode_changes_empty_for_new_tenant(client: httpx.AsyncClient) -> None:
+    reg = await _register(client, "history-empty")
+    headers = {"Authorization": f"Bearer {reg['access_token']}"}
+    resp = await client.get("/api/v1/tenants/me/mode-changes", headers=headers)
+    assert resp.status_code == 200
+    assert resp.json() == []
+
+
+async def test_mode_changes_returns_history_after_promote(client: httpx.AsyncClient) -> None:
+    reg = await _register(client, "history-after-promote")
+    headers = {"Authorization": f"Bearer {reg['access_token']}"}
+
+    await client.post(
+        "/api/v1/tenants/me/mode",
+        json={"to_mode": "advisory", "reason": "POC done"},
+        headers=headers,
+    )
+
+    resp = await client.get("/api/v1/tenants/me/mode-changes", headers=headers)
+    assert resp.status_code == 200
+    records = resp.json()
+    assert len(records) == 1
+    assert records[0]["from_mode"] == "shadow"
+    assert records[0]["to_mode"] == "advisory"
+    assert records[0]["reason"] == "POC done"
+
+
 async def test_demotion_returns_501(client: httpx.AsyncClient) -> None:
     reg = await _register(client, "demote-test")
     token = reg["access_token"]
@@ -157,6 +184,73 @@ async def test_demotion_returns_501(client: httpx.AsyncClient) -> None:
         headers={"Authorization": f"Bearer {token}"},
     )
     assert resp.status_code == 501
+
+
+def _run_workload_payload(model_id: uuid.UUID) -> dict[str, object]:
+    import uuid as _uuid
+    return {
+        "name": f"run-test-{_uuid.uuid4().hex[:6]}",
+        "workload_class": "training",
+        "model_id": str(model_id),
+        "framework": "pytorch",
+        "submitted_config": {
+            "hardware_id": str(_uuid.uuid4()),
+            "region": "us-east-1",
+            "precision": "bf16",
+            "estimated_duration_hours": 1.0,
+        },
+        "sla": {"max_cost_usd": 50.0},
+        "data_location": "us-east-1",
+        "data_size_gb": 10.0,
+    }
+
+
+_RUN_BODY: dict[str, object] = {
+    "started_at": "2026-01-01T00:00:00Z",
+    "hardware_used": "h100",
+    "region": "us-east-1",
+}
+
+
+async def test_shadow_mode_blocks_post_runs(
+    client: httpx.AsyncClient,
+    tmp_model_id: uuid.UUID,
+) -> None:
+    reg = await _register(client, "shadow-blocks-runs")
+    headers = {"Authorization": f"Bearer {reg['access_token']}"}
+
+    submit = await client.post(
+        "/api/v1/workloads", json=_run_workload_payload(tmp_model_id), headers=headers
+    )
+    assert submit.status_code == 201, submit.text
+    wid = submit.json()["id"]
+
+    resp = await client.post(f"/api/v1/workloads/{wid}/runs", json=_RUN_BODY, headers=headers)
+    assert resp.status_code == 403
+    assert resp.json()["code"] == "shadow_mode_restriction"
+
+
+async def test_advisory_mode_allows_post_runs(
+    client: httpx.AsyncClient,
+    tmp_model_id: uuid.UUID,
+) -> None:
+    reg = await _register(client, "advisory-allows-runs")
+    headers = {"Authorization": f"Bearer {reg['access_token']}"}
+
+    await client.post(
+        "/api/v1/tenants/me/mode",
+        json={"to_mode": "advisory", "reason": "test"},
+        headers=headers,
+    )
+
+    submit = await client.post(
+        "/api/v1/workloads", json=_run_workload_payload(tmp_model_id), headers=headers
+    )
+    assert submit.status_code == 201, submit.text
+    wid = submit.json()["id"]
+
+    resp = await client.post(f"/api/v1/workloads/{wid}/runs", json=_RUN_BODY, headers=headers)
+    assert resp.status_code == 201, resp.text
 
 
 async def test_duplicate_promotion_same_mode_is_noop(client: httpx.AsyncClient) -> None:

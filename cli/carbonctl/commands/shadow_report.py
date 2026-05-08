@@ -37,11 +37,10 @@ def shadow_report(
     st = Table(title="Shadow Savings Report", show_header=True)
     st.add_column("Field", style="bold")
     st.add_column("Value")
-    st.add_row("Period", f"{report.period_from}  →  {report.period_to}")
-    st.add_row("Total workloads", str(report.total_workloads))
-    st.add_row("Workloads with recommendation", str(report.workloads_with_recommendation))
-    st.add_row("Estimated CO₂e saved (kg)", f"{report.estimated_co2e_savings_kg:.4f}")
-    st.add_row("Estimated cost saved (USD)", f"${report.estimated_cost_savings_usd:.2f}")
+    period_to = report.shadow_period_to or "ongoing"
+    st.add_row("Period", f"{report.shadow_period_from}  →  {period_to}")
+    st.add_row("Total CO₂e saved (kg)", f"{report.total_carbon_savings_kg:.4f}")
+    st.add_row("Total cost saved (USD)", f"${report.total_cost_savings_usd:.2f}")
     console.print(st)
 
     if report.by_class:
