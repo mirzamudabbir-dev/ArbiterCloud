@@ -1,0 +1,23 @@
+from __future__ import annotations
+
+import typer
+
+from carbonctl.commands.report import report
+from carbonctl.commands.shadow_report import shadow_report
+from carbonctl.commands.status import status
+from carbonctl.commands.submit import submit
+
+app = typer.Typer(
+    name="carbonctl",
+    help="Carbon optimization CLI — submit workloads, check status, view shadow savings.",
+    no_args_is_help=True,
+)
+
+app.command("submit")(submit)
+app.command("status")(status)
+app.command("shadow-report")(shadow_report)
+app.command("report")(report)
+
+
+if __name__ == "__main__":
+    app()

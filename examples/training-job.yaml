@@ -1,0 +1,18 @@
+name: llama3-8b-fine-tune
+workload_class: fine_tuning
+model_id: meta-llama/Meta-Llama-3-8B
+framework: pytorch
+batch_size: 16
+data_size_gb: 40.0
+data_location: us-east-1
+source_region: us-east-1
+expected_duration_s: 7200
+sla:
+  max_cost_usd: 50.0
+  allowed_regions:
+    - us-east-1
+    - us-west-2
+    - eu-west-1
+metadata:
+  project: my-project
+  owner: platform-team

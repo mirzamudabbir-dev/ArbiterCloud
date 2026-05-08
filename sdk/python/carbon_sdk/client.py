@@ -1,0 +1,86 @@
+from __future__ import annotations
+
+from typing import Any
+
+import httpx
+from pydantic import TypeAdapter
+
+from carbon_sdk.models import (
+    CarbonSDKError,
+    DataRequestResponse,
+    OptimizerResult,
+    RecommendationResponse,
+    RunReport,
+    ShadowSavingsReport,
+    WorkloadResponse,
+    WorkloadSubmit,
+)
+
+_optimizer_result_adapter: TypeAdapter[RecommendationResponse | DataRequestResponse] = TypeAdapter(
+    RecommendationResponse | DataRequestResponse
+)
+
+
+class CarbonClient:
+    def __init__(self, api_key: str, base_url: str = "http://localhost:8000") -> None:
+        self._base_url = base_url.rstrip("/")
+        self._client = httpx.Client(
+            base_url=f"{self._base_url}/api/v1",
+            headers={"X-API-Key": api_key},
+            timeout=30.0,
+        )
+
+    def _raise_for_error(self, response: httpx.Response) -> None:
+        if response.is_success:
+            return
+        try:
+            body = response.json()
+            raise CarbonSDKError(
+                status=response.status_code,
+                title=body.get("title", response.reason_phrase),
+                detail=body.get("detail", ""),
+                code=body.get("code", ""),
+            )
+        except (ValueError, KeyError):
+            raise CarbonSDKError(
+                status=response.status_code,
+                title=response.reason_phrase,
+                detail=response.text,
+            )
+
+    def submit_workload(self, workload: WorkloadSubmit) -> WorkloadResponse:
+        resp = self._client.post("/workloads", json=workload.model_dump(exclude_none=True))
+        self._raise_for_error(resp)
+        return WorkloadResponse.model_validate(resp.json())
+
+    def get_workload(self, workload_id: str) -> WorkloadResponse:
+        resp = self._client.get(f"/workloads/{workload_id}")
+        self._raise_for_error(resp)
+        return WorkloadResponse.model_validate(resp.json())
+
+    def get_recommendation(self, workload_id: str) -> OptimizerResult:
+        resp = self._client.get(f"/workloads/{workload_id}/recommendation")
+        self._raise_for_error(resp)
+        return _optimizer_result_adapter.validate_python(resp.json())
+
+    def report_run(self, workload_id: str, run: RunReport) -> dict[str, Any]:
+        resp = self._client.post(
+            f"/workloads/{workload_id}/runs",
+            json=run.model_dump(exclude_none=True),
+        )
+        self._raise_for_error(resp)
+        return resp.json()  # type: ignore[no-any-return]
+
+    def shadow_savings_report(self) -> ShadowSavingsReport:
+        resp = self._client.get("/reports/shadow-savings")
+        self._raise_for_error(resp)
+        return ShadowSavingsReport.model_validate(resp.json())
+
+    def close(self) -> None:
+        self._client.close()
+
+    def __enter__(self) -> "CarbonClient":
+        return self
+
+    def __exit__(self, *_: Any) -> None:
+        self.close()
