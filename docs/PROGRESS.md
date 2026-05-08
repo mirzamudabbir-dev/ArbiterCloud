@@ -1,8 +1,15 @@
 # Build Progress
 
-Latest commit: feat: step 13 complete — Python SDK and carbonctl CLI
-Current step: 14
+Latest commit: feat: step 14 complete — GitHub Action carbon gate and Airflow operator
+Current step: 15
 Blockers: none
+
+### Step 14 sub-tasks
+- [x] 14-A: integrations/github-action/action.yml — composite action; inputs: workload_file, carbon_threshold_gco2e, api_key, base_url; outputs: predicted_gco2e, check_passed
+- [x] 14-B: integrations/github-action/entrypoint.py — run_carbon_gate() + main(); polls recommendation, DataRequest always passes (principle #2), exits 1 on threshold breach
+- [x] 14-C: integrations/github-action/tests/ — 4 tests (pass, fail, DataRequest, API error); fixture-workload.yaml; carbon-check-act.yml for local act dry-run
+- [x] 14-D: integrations/airflow-provider/carbon_aware_operator.py — CarbonAwareOperator(BaseOperator); on_exceed=fail/skip/warn; polls recommendation with 404 retry; DataRequest always passes
+- [x] 14-E: integrations/airflow-provider/tests/ — 5 unit tests with stubbed Airflow + mocked SDK; all 5 passing
 
 ### Step 13 sub-tasks
 - [x] 13-A: sdk/python/carbon_sdk/models.py — hand-written Pydantic v2 models (WorkloadSubmit, WorkloadResponse, RecommendationResponse, DataRequestResponse, OptimizerResult discriminated union, RunReport, ShadowSavingsReport, CarbonSDKError)
@@ -31,5 +38,5 @@ Blockers: none
 - [x] 11. Observability
 - [x] 12. Frontend
 - [x] 13. SDK + CLI
-- [ ] 14. Integrations
+- [x] 14. Integrations
 - [ ] 15. E2E + bug bash

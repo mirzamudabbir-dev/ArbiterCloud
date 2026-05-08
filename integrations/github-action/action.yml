@@ -1,0 +1,52 @@
+name: 'Carbon Gate'
+description: >
+  Fail a PR if the optimizer's predicted carbon for a GPU workload exceeds a threshold.
+  Returns a DataRequest warning (never fails) when confidence is below the tenant threshold —
+  consistent with platform principle #2.
+
+inputs:
+  workload_file:
+    description: 'Path to the workload YAML file (relative to repo root).'
+    required: true
+  carbon_threshold_gco2e:
+    description: 'Maximum allowed predicted carbon in gCO2e. PR fails if prediction exceeds this.'
+    required: true
+  api_key:
+    description: 'Carbon Platform API key. Pass as a GitHub secret.'
+    required: true
+  base_url:
+    description: 'Carbon Platform API base URL.'
+    required: false
+    default: 'http://localhost:8000'
+
+outputs:
+  predicted_gco2e:
+    description: 'Predicted carbon for this workload in gCO2e (empty if DataRequest).'
+    value: ${{ steps.gate.outputs.predicted_gco2e }}
+  check_passed:
+    description: 'true if the carbon check passed, false if it failed.'
+    value: ${{ steps.gate.outputs.check_passed }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Install SDK and dependencies
+      shell: bash
+      run: |
+        pip install --quiet pyyaml httpx pydantic
+        pip install --quiet "${{ github.action_path }}/../../sdk/python"
+
+    - name: Run carbon gate
+      id: gate
+      shell: bash
+      env:
+        INPUT_WORKLOAD_FILE: ${{ inputs.workload_file }}
+        INPUT_CARBON_THRESHOLD_GCO2E: ${{ inputs.carbon_threshold_gco2e }}
+        INPUT_API_KEY: ${{ inputs.api_key }}
+        INPUT_BASE_URL: ${{ inputs.base_url }}
+      run: python "${{ github.action_path }}/entrypoint.py"

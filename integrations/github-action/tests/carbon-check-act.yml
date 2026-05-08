@@ -1,0 +1,19 @@
+name: Carbon Gate Smoke (act local dry-run)
+# Run locally: act -W integrations/github-action/tests/carbon-check-act.yml --secret API_KEY=test
+on:
+  push:
+    branches: ['**']
+
+jobs:
+  carbon-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Carbon gate (fixture — expect pass at 5000 gCO2e)
+        uses: ./integrations/github-action
+        with:
+          workload_file: integrations/github-action/tests/fixtures/fixture-workload.yaml
+          carbon_threshold_gco2e: '5000'
+          api_key: ${{ secrets.API_KEY }}
+          base_url: ${{ vars.CARBON_BASE_URL || 'http://localhost:8000' }}

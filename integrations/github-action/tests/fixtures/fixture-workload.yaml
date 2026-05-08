@@ -1,0 +1,17 @@
+name: gpt2-eval-fixture
+workload_class: eval_experiment
+model_id: openai-community/gpt2
+framework: pytorch
+batch_size: 32
+data_size_gb: 2.0
+data_location: us-east-1
+source_region: us-east-1
+expected_duration_s: 600
+sla:
+  max_cost_usd: 10.0
+  allowed_regions:
+    - us-east-1
+    - us-west-2
+metadata:
+  project: ci-fixture
+  owner: github-action-test
