@@ -18,6 +18,7 @@ from app.deps import (
 from app.models.recommendation import DataRequest
 from app.models.tenant import Tenant
 from app.schemas.recommendation import DataRequestOut, RecommendationOut, RecommendationResponse
+from app.schemas.routing import RoutingDecision
 from app.schemas.workload import (
     PaginatedWorkloadRead,
     RecommendationApplyResponse,
@@ -27,6 +28,9 @@ from app.schemas.workload import (
     WorkloadRunRead,
 )
 from app.services.carbon_service import CarbonService
+from app.services.routing.intent_scorer import IntentScorer
+from app.services.routing.model_router import ModelRouter
+from app.services.routing.tier_config import load_tiers
 from app.services.workload_service import (
     apply_recommendation,
     cancel_workload,
@@ -141,3 +145,23 @@ async def create_run_endpoint(
 ) -> WorkloadRunRead:
     run = await create_run(workload_id, tenant.id, body, db)
     return WorkloadRunRead.model_validate(run)
+
+
+@router.post("/{workload_id}/route", response_model=RoutingDecision)
+async def route_workload_endpoint(
+    workload_id: uuid.UUID,
+    _user: CurrentUser = Depends(get_current_user),
+    tenant: Tenant = Depends(get_current_tenant),
+    db: AsyncSession = Depends(get_db),
+) -> RoutingDecision:
+    """Score workload complexity and return the cheapest capable model tier (Feature 2)."""
+    workload = await get_workload(workload_id, tenant.id, db)
+
+    tenant_settings: dict[str, object] = getattr(tenant, "settings", None) or {}
+    tiers = load_tiers(tenant_settings)
+
+    scorer = IntentScorer()
+    router_svc = ModelRouter(tiers=tiers)
+
+    intent = scorer.score(workload)
+    return router_svc.route(workload, intent)
