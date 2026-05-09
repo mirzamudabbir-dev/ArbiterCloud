@@ -5,6 +5,7 @@ import structlog
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.adapters.hardware.registry import HardwareRegistry
 from app.core.metrics import recommendations_generated_total, recommendations_suppressed_total
 from app.models.recommendation import DataRequest, Recommendation
 from app.models.tenant import Tenant
@@ -56,6 +57,7 @@ async def run_optimization(
     tenant: Tenant,
     db: AsyncSession,
     carbon_gco2_per_kwh: float = 380.0,
+    registry: HardwareRegistry | None = None,
 ) -> Recommendation | DataRequest:
     """Run the optimizer for a workload and persist the result.
 
@@ -63,7 +65,9 @@ async def run_optimization(
     """
     weights = _load_weights(tenant.settings)
 
-    candidates = await brute_force_solve(workload, db, weights, carbon_gco2_per_kwh)
+    candidates = await brute_force_solve(
+        workload, db, weights, carbon_gco2_per_kwh, registry=registry
+    )
 
     active_policies = await load_active_policies(tenant, db)
     if active_policies and candidates:

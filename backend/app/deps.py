@@ -13,6 +13,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapters.carbon.base import AbstractCarbonAdapter
 from app.adapters.carbon.static import StaticCsvAdapter
+from app.adapters.hardware.amd import AmdAdapter
+from app.adapters.hardware.nvidia import NvidiaAdapter
+from app.adapters.hardware.registry import HardwareRegistry
+from app.adapters.hardware.tpu import TpuAdapter
 from app.config import Settings
 from app.core.auth import decode_token
 from app.core.enums import OperationalMode, UserRole
@@ -159,3 +163,16 @@ async def get_carbon_service(
     redis: Redis = Depends(get_redis),  # type: ignore[type-arg]
 ) -> CarbonService:
     return CarbonService(adapter, redis)
+
+
+@lru_cache(maxsize=1)
+def _build_hardware_registry() -> HardwareRegistry:
+    registry = HardwareRegistry()
+    registry.register(NvidiaAdapter())
+    registry.register(AmdAdapter())
+    registry.register(TpuAdapter())
+    return registry
+
+
+def get_hardware_registry() -> HardwareRegistry:
+    return _build_hardware_registry()

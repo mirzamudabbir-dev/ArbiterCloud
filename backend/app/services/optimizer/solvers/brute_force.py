@@ -7,6 +7,7 @@ import structlog
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.adapters.hardware.registry import HardwareRegistry
 from app.core.metrics import solver_latency_seconds
 from app.models.carbon import Region
 from app.models.catalog import Hardware
@@ -63,6 +64,7 @@ async def brute_force_solve(
     db: AsyncSession,
     weights: ObjectiveWeights,
     carbon_gco2_per_kwh: float = 380.0,
+    registry: HardwareRegistry | None = None,
 ) -> list[CandidateSolution]:
     """Generate, filter, score, and rank all compliant (hardware, region) candidates."""
     _t0 = time.perf_counter()
@@ -146,6 +148,49 @@ async def brute_force_solve(
                     locality_penalty=locality_pen,
                 )
             )
+
+    # Registry pass: cloud hardware not in the DB catalog.
+    # Registry units are already region-specific; confidence is always 0.3
+    # (no EfficiencyProfile exists → §5.1 fallback tier).
+    if registry is not None:
+        for region in compliant_regions:
+            units = await registry.get_all_units(region.code)
+            for unit in units:
+                if not unit.available:
+                    continue
+                # price_per_hour already reflects full spot/on-demand cost
+                _dur_raw = workload.submitted_config.get("estimated_duration_hours") or 1.0
+                duration_h_reg = float(_dur_raw)  # type: ignore[arg-type]
+                energy_kwh_reg = (unit.tdp_watts * _UTIL_HEURISTIC * duration_h_reg) / 1000.0
+                co2e_kg_reg = energy_kwh_reg * carbon_gco2_per_kwh / 1000.0
+                cost_usd_reg = unit.price_per_hour * duration_h_reg
+                egress_cost_reg = compute_egress_cost(
+                    workload.data_location,
+                    region.code,
+                    workload.data_size_gb,
+                    source_egress_rates,
+                )
+                locality_pen_reg = compute_locality_penalty(workload.data_location, region.code)
+
+                if max_cost_sla is not None and (cost_usd_reg + egress_cost_reg) > max_cost_sla:
+                    continue
+                if max_latency_sla is not None and latency_ms > max_latency_sla:
+                    continue
+
+                raw.append(
+                    CandidateSolution(
+                        hardware_id=uuid.uuid5(uuid.NAMESPACE_URL, unit.id),
+                        hardware_model=f"{unit.vendor} {unit.model}",
+                        region_code=region.code,
+                        energy_kwh=energy_kwh_reg,
+                        co2e_kg=co2e_kg_reg,
+                        cost_usd=cost_usd_reg,
+                        egress_cost_usd=egress_cost_reg,
+                        latency_ms=latency_ms,
+                        confidence=0.3,
+                        locality_penalty=locality_pen_reg,
+                    )
+                )
 
     if not raw:
         solver_latency_seconds.labels(workload_class=str(workload.workload_class)).observe(
