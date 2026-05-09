@@ -13,6 +13,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/policies', label: 'Policies' },
   { to: '/reports', label: 'Reports' },
   { to: '/settings', label: 'Settings' },
+  { to: '/green-compute', label: 'Green Compute' },
 ]
 
 export default function Sidebar() {

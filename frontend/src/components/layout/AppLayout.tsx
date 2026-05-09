@@ -11,6 +11,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/policies': 'Policies',
   '/reports': 'Reports',
   '/settings': 'Settings',
+  '/green-compute': 'Green Compute',
 }
 
 export default function AppLayout() {

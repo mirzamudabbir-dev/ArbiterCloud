@@ -11,6 +11,7 @@ import ValidationPage from '@/components/validation/ValidationPage'
 import PoliciesPage from '@/components/policies/PoliciesPage'
 import ReportsPage from '@/components/reports/ReportsPage'
 import SettingsPage from '@/components/settings/SettingsPage'
+import GreenComputePage from '@/routes/green-compute'
 
 export const router = createBrowserRouter([
   {
@@ -35,6 +36,7 @@ export const router = createBrowserRouter([
           { path: 'policies', element: <PoliciesPage /> },
           { path: 'reports', element: <ReportsPage /> },
           { path: 'settings', element: <SettingsPage /> },
+          { path: 'green-compute', element: <GreenComputePage /> },
         ],
       },
     ],

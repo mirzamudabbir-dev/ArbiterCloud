@@ -43,7 +43,7 @@ Blockers: none
 
 ## Stakes Features
 - [x] Feature 1 — Cross-Hardware Abstraction
-- [ ] Feature 2 — Intent-Aware Request Routing
-- [ ] Feature 3 — Green Compute Dashboard
+- [x] Feature 2 — Intent-Aware Request Routing
+- [x] Feature 3 — Green Compute Dashboard
 - [ ] Feature 4 — Automated Unit Economics Attribution
 - [ ] Feature 5 — Edge-to-Cloud Orchestration
