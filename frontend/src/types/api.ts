@@ -95,6 +95,21 @@ export interface DataRequest {
 
 export type RecommendationOrDataRequest = Recommendation | DataRequest
 
+export type RoutingTier = 'simple' | 'moderate' | 'complex'
+
+export interface RoutingAlternative {
+  model_id: string
+  cost_weight: number
+}
+
+export interface RoutingDecision {
+  recommended_model_id: string
+  tier: RoutingTier
+  score: number
+  rationale: string
+  alternatives: RoutingAlternative[]
+}
+
 export interface PaginatedWorkloads {
   items: Workload[]
   total: number

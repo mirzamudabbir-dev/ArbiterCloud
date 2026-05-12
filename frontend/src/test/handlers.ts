@@ -15,6 +15,7 @@ import type {
   ApiKey,
   ApiKeyCreated,
   TenantMode,
+  RoutingDecision,
 } from '@/types/api'
 
 const SEED_WORKLOADS: Workload[] = [
@@ -344,6 +345,20 @@ export const handlers = [
     const lastChar = id.at(-1) ?? '0'
     const isEven = Number.isNaN(parseInt(lastChar)) ? false : parseInt(lastChar) % 2 === 0
     return HttpResponse.json(isEven ? SEED_DATA_REQUEST : SEED_RECOMMENDATION)
+  }),
+
+  http.post('/api/v1/workloads/:id/route', () => {
+    const decision: RoutingDecision = {
+      recommended_model_id: 'llama-3-8b',
+      tier: 'moderate',
+      score: 0.52,
+      rationale: 'Moderate complexity — mid-tier model balances cost and capability.',
+      alternatives: [
+        { model_id: 'llama-3-70b', cost_weight: 1.8 },
+        { model_id: 'mistral-7b', cost_weight: 0.6 },
+      ],
+    }
+    return HttpResponse.json(decision)
   }),
 
   http.post('/api/v1/workloads/:id/execute', () =>

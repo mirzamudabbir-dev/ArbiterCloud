@@ -4,6 +4,7 @@ import { get } from '@/lib/api'
 import type { Workload, WorkloadProfile, RecommendationOrDataRequest } from '@/types/api'
 import StatusBadge from '@/components/shared/StatusBadge'
 import RecommendationPanel from './RecommendationPanel'
+import RoutingDecisionPanel from '@/routes/workloads/RoutingDecisionPanel'
 
 function fmtUsd(n: number): string {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2 }).format(n)
@@ -167,6 +168,8 @@ export default function WorkloadDetailPage() {
           {recData && <RecommendationPanel data={recData} />}
         </section>
       )}
+
+      <RoutingDecisionPanel workloadId={workload.id} workloadStatus={workload.status} />
     </div>
   )
 }
