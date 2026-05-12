@@ -32,6 +32,7 @@ async def create_metric(
         description=body.description,
     )
     db.add(metric)
+    await db.flush()  # populate metric.id before using it in AuditLog
     db.add(AuditLog(
         tenant_id=tenant_id,
         user_id=None,
@@ -41,7 +42,6 @@ async def create_metric(
         payload={"name": body.name, "unit": body.unit},
         created_at=datetime.now(UTC),
     ))
-    await db.flush()
     return metric
 
 
@@ -223,6 +223,7 @@ async def compute_and_persist_attribution(
             computed_at=now,
         )
         db.add(attribution)
+        await db.flush()  # populate attribution.id before AuditLog
     else:
         attribution.period_end = period_end
         attribution.total_cost_usd = total_cost_usd

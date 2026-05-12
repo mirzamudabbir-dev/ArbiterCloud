@@ -212,11 +212,17 @@ _RUN_BODY: dict[str, object] = {
 }
 
 
-async def test_shadow_mode_blocks_post_runs(
+async def test_shadow_mode_allows_post_runs(
     client: httpx.AsyncClient,
     tmp_model_id: uuid.UUID,
 ) -> None:
-    reg = await _register(client, "shadow-blocks-runs")
+    """Shadow-mode tenants must be able to report actual run outcomes.
+
+    Run reporting is how variance is tracked — blocking it in shadow mode would
+    break the core shadow-mode value proposition (predict without acting, then
+    compare actuals to predictions). No mode gate on this endpoint.
+    """
+    reg = await _register(client, "shadow-allows-runs")
     headers = {"Authorization": f"Bearer {reg['access_token']}"}
 
     submit = await client.post(
@@ -226,8 +232,7 @@ async def test_shadow_mode_blocks_post_runs(
     wid = submit.json()["id"]
 
     resp = await client.post(f"/api/v1/workloads/{wid}/runs", json=_RUN_BODY, headers=headers)
-    assert resp.status_code == 403
-    assert resp.json()["code"] == "shadow_mode_restriction"
+    assert resp.status_code == 201, resp.text
 
 
 async def test_advisory_mode_allows_post_runs(

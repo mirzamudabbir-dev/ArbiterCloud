@@ -101,6 +101,25 @@ async def _submit_workload(
     return str(resp.json()["id"])
 
 
+async def _run_optimizer_inline(
+    workload_id: uuid.UUID,
+    registry: HardwareRegistry | None = None,
+) -> None:
+    """Bypass RQ — run the optimizer directly so recommendation is immediately available."""
+    from sqlalchemy import select
+
+    from app.models.tenant import Tenant
+    from app.models.workload import Workload
+    from app.services.optimizer.engine import run_optimization
+
+    async with get_session(tenant_id=None) as db:
+        wl = (await db.execute(select(Workload).where(Workload.id == workload_id))).scalar_one()
+        tenant = (await db.execute(select(Tenant).where(Tenant.id == wl.tenant_id))).scalar_one()
+
+    async with get_session(tenant_id=wl.tenant_id) as db:
+        await run_optimization(wl, tenant, db, registry=registry)
+
+
 async def _get_recommendation(
     client: httpx.AsyncClient,
     headers: dict[str, str],
@@ -131,6 +150,7 @@ async def test_optimizer_works_without_registry(
     try:
         model_id, hw_id = model_and_hw_ids
         wl_id = await _submit_workload(client, auth_headers, model_id, hw_id)
+        await _run_optimizer_inline(uuid.UUID(wl_id), registry=empty_registry)
         result = await _get_recommendation(client, auth_headers, wl_id)
         # Either a recommendation or a DataRequest — both are valid
         assert result.get("id") is not None
@@ -155,6 +175,7 @@ async def test_optimizer_includes_registry_candidates(
     try:
         model_id, hw_id = model_and_hw_ids
         wl_id = await _submit_workload(client, auth_headers, model_id, hw_id)
+        await _run_optimizer_inline(uuid.UUID(wl_id), registry=registry_with_mock)
         result = await _get_recommendation(client, auth_headers, wl_id)
         # Either a Recommendation (registry unit selected) or DataRequest (confidence too low)
         # Both are valid outcomes per design principle #2

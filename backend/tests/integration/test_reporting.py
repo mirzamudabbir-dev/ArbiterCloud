@@ -236,6 +236,9 @@ async def test_export_csv_flow(client: httpx.AsyncClient) -> None:
         "carbon_savings_kg",
         "confidence",
         "generated_at",
+        "variance_co2e_pct",
+        "variance_cost_pct",
+        "variance_latency_pct",
     ]
     assert len(rows) == 6  # header + 5 data rows
 

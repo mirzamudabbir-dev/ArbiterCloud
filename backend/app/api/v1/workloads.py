@@ -140,7 +140,7 @@ async def create_run_endpoint(
     workload_id: uuid.UUID,
     body: WorkloadRunCreate,
     _user: CurrentUser = Depends(get_current_user),
-    tenant: Tenant = Depends(require_mode(OperationalMode.ADVISORY)),
+    tenant: Tenant = Depends(get_current_tenant),
     db: AsyncSession = Depends(get_db),
 ) -> WorkloadRunRead:
     run = await create_run(workload_id, tenant.id, body, db)
