@@ -4,6 +4,7 @@ from app.api.v1 import (
     auth,
     carbon,
     catalog,
+    edge,
     mode,
     policies,
     reporting,
@@ -24,3 +25,4 @@ router.include_router(validation.router)
 router.include_router(reporting.router)
 router.include_router(sse.router)
 router.include_router(unit_economics.router)
+router.include_router(edge.router)

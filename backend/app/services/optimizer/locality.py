@@ -34,3 +34,12 @@ def is_region_compliant(region_code: str, allowed_regions: list[str]) -> bool:
     if not allowed_regions:
         return True
     return region_code in allowed_regions
+
+
+def compute_edge_locality_bonus(data_location: str, node_region_code: str) -> float:
+    """Return a negative locality penalty (0.0 to -0.5) when edge node is co-located with data.
+
+    Subtracting 0.5 from the locality term makes same-region edge nodes
+    attractive to the optimizer beyond the standard zero-egress benefit.
+    """
+    return -0.5 if data_location == node_region_code else 0.0

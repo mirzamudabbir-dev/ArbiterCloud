@@ -39,6 +39,8 @@ def _candidate_config(c: CandidateSolution) -> dict[str, object]:
         "hardware_id": str(c.hardware_id),
         "region": c.region_code,
         "hardware_model": c.hardware_model,
+        "node_type": c.node_type,
+        "edge_node_id": c.edge_node_id,
     }
 
 

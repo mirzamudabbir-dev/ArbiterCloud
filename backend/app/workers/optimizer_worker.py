@@ -20,6 +20,11 @@ async def _run(workload_id: uuid.UUID, tenant_id: uuid.UUID) -> None:
         async with get_session(tenant_id=tenant_id) as db:
             from sqlalchemy import select
 
+            from app.adapters.hardware.amd import AmdAdapter
+            from app.adapters.hardware.edge import EdgeHardwareAdapter
+            from app.adapters.hardware.nvidia import NvidiaAdapter
+            from app.adapters.hardware.registry import HardwareRegistry
+            from app.adapters.hardware.tpu import TpuAdapter
             from app.models.tenant import Tenant
             from app.models.workload import Workload
             from app.services.optimizer.engine import run_optimization
@@ -36,6 +41,12 @@ async def _run(workload_id: uuid.UUID, tenant_id: uuid.UUID) -> None:
                 log.warning("optimizer_worker_tenant_not_found", tenant_id=tenant_id)
                 return
 
-            await run_optimization(workload, tenant, db)
+            registry = HardwareRegistry()
+            registry.register(NvidiaAdapter())
+            registry.register(AmdAdapter())
+            registry.register(TpuAdapter())
+            registry.register(EdgeHardwareAdapter(db))
+
+            await run_optimization(workload, tenant, db, registry=registry)
     except Exception:
         log.exception("optimizer_worker_error", workload_id=workload_id, tenant_id=tenant_id)

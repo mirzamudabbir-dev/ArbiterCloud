@@ -46,4 +46,4 @@ Blockers: none
 - [x] Feature 2 — Intent-Aware Request Routing
 - [x] Feature 3 — Green Compute Dashboard
 - [x] Feature 4 — Automated Unit Economics Attribution
-- [ ] Feature 5 — Edge-to-Cloud Orchestration
+- [x] Feature 5 — Edge-to-Cloud Orchestration

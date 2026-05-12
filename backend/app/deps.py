@@ -14,6 +14,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.adapters.carbon.base import AbstractCarbonAdapter
 from app.adapters.carbon.static import StaticCsvAdapter
 from app.adapters.hardware.amd import AmdAdapter
+from app.adapters.hardware.base import HardwareAdapter
+from app.adapters.hardware.edge import EdgeHardwareAdapter
 from app.adapters.hardware.nvidia import NvidiaAdapter
 from app.adapters.hardware.registry import HardwareRegistry
 from app.adapters.hardware.tpu import TpuAdapter
@@ -165,14 +167,15 @@ async def get_carbon_service(
     return CarbonService(adapter, redis)
 
 
-@lru_cache(maxsize=1)
-def _build_hardware_registry() -> HardwareRegistry:
+_CLOUD_ADAPTERS: list[HardwareAdapter] = [NvidiaAdapter(), AmdAdapter(), TpuAdapter()]
+
+
+async def get_hardware_registry(
+    db: AsyncSession = Depends(get_db),
+) -> HardwareRegistry:
+    """Per-request registry: stateless cloud adapters + tenant-scoped EdgeHardwareAdapter."""
     registry = HardwareRegistry()
-    registry.register(NvidiaAdapter())
-    registry.register(AmdAdapter())
-    registry.register(TpuAdapter())
+    for adapter in _CLOUD_ADAPTERS:
+        registry.register(adapter)
+    registry.register(EdgeHardwareAdapter(db))
     return registry
-
-
-def get_hardware_registry() -> HardwareRegistry:
-    return _build_hardware_registry()

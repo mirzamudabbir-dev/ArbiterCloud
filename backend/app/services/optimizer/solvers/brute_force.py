@@ -13,6 +13,7 @@ from app.models.carbon import Region
 from app.models.catalog import Hardware
 from app.models.workload import Workload
 from app.services.optimizer.locality import (
+    compute_edge_locality_bonus,
     compute_egress_cost,
     compute_locality_penalty,
     is_region_compliant,
@@ -39,6 +40,8 @@ class CandidateSolution:
     confidence: float
     locality_penalty: float
     score: float = field(default=0.0)
+    node_type: str = field(default="cloud")
+    edge_node_id: str | None = field(default=None)
 
 
 def _estimate_confidence(delta: float) -> float:
@@ -149,7 +152,7 @@ async def brute_force_solve(
                 )
             )
 
-    # Registry pass: cloud hardware not in the DB catalog.
+    # Registry pass: cloud hardware not in the DB catalog, plus on-prem edge nodes.
     # Registry units are already region-specific; confidence is always 0.3
     # (no EfficiencyProfile exists → §5.1 fallback tier).
     if registry is not None:
@@ -158,7 +161,7 @@ async def brute_force_solve(
             for unit in units:
                 if not unit.available:
                     continue
-                # price_per_hour already reflects full spot/on-demand cost
+                # Edge units have price_per_hour=0.0 (sunk cost); cloud uses spot/on-demand.
                 _dur_raw = workload.submitted_config.get("estimated_duration_hours") or 1.0
                 duration_h_reg = float(_dur_raw)  # type: ignore[arg-type]
                 energy_kwh_reg = (unit.tdp_watts * _UTIL_HEURISTIC * duration_h_reg) / 1000.0
@@ -172,10 +175,21 @@ async def brute_force_solve(
                 )
                 locality_pen_reg = compute_locality_penalty(workload.data_location, region.code)
 
+                is_edge = unit.vendor == "edge"
+                if is_edge:
+                    locality_pen_reg += compute_edge_locality_bonus(
+                        workload.data_location, region.code
+                    )
+
                 if max_cost_sla is not None and (cost_usd_reg + egress_cost_reg) > max_cost_sla:
                     continue
                 if max_latency_sla is not None and latency_ms > max_latency_sla:
                     continue
+
+                edge_node_id: str | None = None
+                if is_edge and unit.id.startswith("edge:"):
+                    parts = unit.id.split(":")
+                    edge_node_id = parts[1] if len(parts) > 1 else None
 
                 raw.append(
                     CandidateSolution(
@@ -189,6 +203,8 @@ async def brute_force_solve(
                         latency_ms=latency_ms,
                         confidence=0.3,
                         locality_penalty=locality_pen_reg,
+                        node_type="edge" if is_edge else "cloud",
+                        edge_node_id=edge_node_id,
                     )
                 )
 
