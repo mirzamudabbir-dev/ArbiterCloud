@@ -192,6 +192,35 @@ export interface ApiKeyCreated extends ApiKey {
   key: string
 }
 
+export interface BusinessMetric {
+  id: string
+  tenant_id: string
+  name: string
+  unit: string
+  description: string
+}
+
+export interface CostAttribution {
+  id: string
+  tenant_id: string
+  metric_id: string
+  period_start: string
+  period_end: string
+  total_cost_usd: number
+  total_co2e_kg: number
+  total_outcome_value: number
+  cost_per_unit: number
+  co2e_per_unit: number
+  workload_count: number
+  computed_at: string
+}
+
+export interface AttributionTrendPoint {
+  week: string
+  cost_per_unit: number
+  co2e_per_unit: number
+}
+
 export interface ModeChange {
   id: string
   from_mode: OperationalMode

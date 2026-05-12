@@ -16,6 +16,9 @@ import type {
   ApiKeyCreated,
   TenantMode,
   RoutingDecision,
+  BusinessMetric,
+  CostAttribution,
+  AttributionTrendPoint,
 } from '@/types/api'
 
 const SEED_WORKLOADS: Workload[] = [
@@ -445,5 +448,61 @@ export const handlers = [
     const body = (await request.json()) as { mode: string }
     const result: TenantMode = { mode: body.mode as TenantMode['mode'], policy_class_overrides: [] }
     return HttpResponse.json(result)
+  }),
+
+  // Unit economics
+  http.get('/api/v1/unit-economics/metrics', () => {
+    const metrics: BusinessMetric[] = [
+      { id: 'metric-001', tenant_id: 'tenant-uuid', name: 'successful_interaction', unit: 'interaction', description: 'Successful customer interaction' },
+      { id: 'metric-002', tenant_id: 'tenant-uuid', name: 'document_processed', unit: 'document', description: 'Document processed successfully' },
+    ]
+    return HttpResponse.json(metrics)
+  }),
+
+  http.post('/api/v1/unit-economics/metrics', async ({ request }) => {
+    const body = (await request.json()) as Partial<BusinessMetric>
+    const created: BusinessMetric = {
+      id: `metric-${Date.now()}`,
+      tenant_id: 'tenant-uuid',
+      name: body.name ?? '',
+      unit: body.unit ?? '',
+      description: body.description ?? '',
+    }
+    return HttpResponse.json(created, { status: 201 })
+  }),
+
+  http.get('/api/v1/unit-economics/attribution', ({ request }) => {
+    const url = new URL(request.url)
+    const metricId = url.searchParams.get('metric_id')
+    if (!metricId) return HttpResponse.json([])
+    const rows: CostAttribution[] = [
+      {
+        id: 'attr-001',
+        tenant_id: 'tenant-uuid',
+        metric_id: metricId,
+        period_start: '2026-05-01T00:00:00Z',
+        period_end: '2026-05-01T23:59:59Z',
+        total_cost_usd: 12.5,
+        total_co2e_kg: 0.34,
+        total_outcome_value: 500,
+        cost_per_unit: 0.025,
+        co2e_per_unit: 0.00068,
+        workload_count: 5,
+        computed_at: '2026-05-02T01:00:00Z',
+      },
+    ]
+    return HttpResponse.json(rows)
+  }),
+
+  http.get('/api/v1/unit-economics/attribution/trend', ({ request }) => {
+    const url = new URL(request.url)
+    const metricId = url.searchParams.get('metric_id')
+    if (!metricId) return HttpResponse.json([])
+    const trend: AttributionTrendPoint[] = [
+      { week: '2026-W17', cost_per_unit: 0.028, co2e_per_unit: 0.00072 },
+      { week: '2026-W18', cost_per_unit: 0.025, co2e_per_unit: 0.00068 },
+      { week: '2026-W19', cost_per_unit: 0.022, co2e_per_unit: 0.00061 },
+    ]
+    return HttpResponse.json(trend)
   }),
 ]

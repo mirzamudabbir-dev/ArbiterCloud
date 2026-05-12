@@ -15,3 +15,11 @@ const buildLocalStorageMock = () => {
 }
 
 Object.defineProperty(window, 'localStorage', { value: buildLocalStorageMock(), writable: true })
+
+// Recharts' ResponsiveContainer uses ResizeObserver which jsdom does not implement.
+class ResizeObserverMock {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+window.ResizeObserver = ResizeObserverMock
