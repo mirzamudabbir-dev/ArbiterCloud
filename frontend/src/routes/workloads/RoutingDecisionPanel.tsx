@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { get, post } from '@/lib/api'
 import type { ApiError } from '@/lib/api'
-import type { RoutingDecision, RoutingTier, TenantMode, WorkloadStatus } from '@/types/api'
+import type { RoutingDecision, RoutingTier, TenantMode, WorkloadStatus, RecommendationConfig, EdgeNode } from '@/types/api'
 
 const ELIGIBLE_STATUSES: WorkloadStatus[] = [
   'recommendation_ready',
@@ -21,9 +21,10 @@ const TIER_STYLES: Record<RoutingTier, string> = {
 export interface RoutingDecisionPanelProps {
   workloadId: string
   workloadStatus: WorkloadStatus
+  recommendationConfig?: RecommendationConfig
 }
 
-export default function RoutingDecisionPanel({ workloadId, workloadStatus }: RoutingDecisionPanelProps) {
+export default function RoutingDecisionPanel({ workloadId, workloadStatus, recommendationConfig }: RoutingDecisionPanelProps) {
   const eligible = ELIGIBLE_STATUSES.includes(workloadStatus)
 
   const { data: modeData } = useQuery<TenantMode>({
@@ -32,6 +33,15 @@ export default function RoutingDecisionPanel({ workloadId, workloadStatus }: Rou
   })
 
   const isShadow = modeData?.mode === 'shadow'
+
+  const isEdge = recommendationConfig?.node_type === 'edge'
+  const edgeNodeId = recommendationConfig?.edge_node_id ?? null
+
+  const { data: edgeNode } = useQuery<EdgeNode>({
+    queryKey: ['edge', 'nodes', edgeNodeId],
+    queryFn: () => get<EdgeNode>(`/api/v1/edge/nodes/${edgeNodeId}`),
+    enabled: isEdge && Boolean(edgeNodeId),
+  })
 
   const { data, isPending, isError, error, mutate } = useMutation<RoutingDecision, ApiError>({
     mutationFn: () => post<RoutingDecision>(`/api/v1/workloads/${workloadId}/route`, {}),
@@ -81,6 +91,14 @@ export default function RoutingDecisionPanel({ workloadId, workloadStatus }: Rou
             >
               {tierLabel(data.tier)}
             </span>
+            {isEdge && (
+              <span
+                className="inline-flex items-center rounded px-2 py-0.5 text-xs font-medium bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300"
+                aria-label={edgeNode ? `Edge node: ${edgeNode.name}` : 'Edge node'}
+              >
+                Edge{edgeNode ? `: ${edgeNode.name}` : ''}
+              </span>
+            )}
             <div className="flex items-center gap-2">
               <div
                 className="h-2 w-32 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700"

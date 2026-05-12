@@ -169,7 +169,11 @@ export default function WorkloadDetailPage() {
         </section>
       )}
 
-      <RoutingDecisionPanel workloadId={workload.id} workloadStatus={workload.status} />
+      <RoutingDecisionPanel
+        workloadId={workload.id}
+        workloadStatus={workload.status}
+        recommendationConfig={recData?.type === 'recommendation' ? recData.config : undefined}
+      />
     </div>
   )
 }

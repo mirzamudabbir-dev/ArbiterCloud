@@ -19,6 +19,9 @@ import type {
   BusinessMetric,
   CostAttribution,
   AttributionTrendPoint,
+  EdgeNode,
+  EdgeNodeDetail,
+  EdgeWorkloadAssignment,
 } from '@/types/api'
 
 const SEED_WORKLOADS: Workload[] = [
@@ -504,5 +507,86 @@ export const handlers = [
       { week: '2026-W19', cost_per_unit: 0.022, co2e_per_unit: 0.00061 },
     ]
     return HttpResponse.json(trend)
+  }),
+
+  // Edge nodes
+  http.get('/api/v1/edge/nodes', () => {
+    const nodes: EdgeNode[] = [
+      {
+        id: 'node-001',
+        tenant_id: 'tenant-uuid',
+        name: 'edge-us-east-1a',
+        location: 'New York DC',
+        region_code: 'us-east-1',
+        status: 'online',
+        hardware_profile: [],
+        last_heartbeat_at: new Date(Date.now() - 12_000).toISOString(),
+        registered_at: '2026-04-01T10:00:00Z',
+      },
+      {
+        id: 'node-002',
+        tenant_id: 'tenant-uuid',
+        name: 'edge-eu-west-1a',
+        location: 'Dublin DC',
+        region_code: 'eu-west-1',
+        status: 'degraded',
+        hardware_profile: [],
+        last_heartbeat_at: new Date(Date.now() - 90_000).toISOString(),
+        registered_at: '2026-04-05T08:00:00Z',
+      },
+      {
+        id: 'node-003',
+        tenant_id: 'tenant-uuid',
+        name: 'edge-ap-south-1a',
+        location: 'Mumbai DC',
+        region_code: 'ap-south-1',
+        status: 'offline',
+        hardware_profile: [],
+        last_heartbeat_at: new Date(Date.now() - 3_600_000).toISOString(),
+        registered_at: '2026-04-10T06:00:00Z',
+      },
+    ]
+    return HttpResponse.json(nodes)
+  }),
+
+  http.get('/api/v1/edge/nodes/:node_id', ({ params }) => {
+    const detail: EdgeNodeDetail = {
+      id: String(params['node_id']),
+      tenant_id: 'tenant-uuid',
+      name: 'edge-us-east-1a',
+      location: 'New York DC',
+      region_code: 'us-east-1',
+      status: 'online',
+      hardware_profile: [],
+      last_heartbeat_at: new Date(Date.now() - 12_000).toISOString(),
+      registered_at: '2026-04-01T10:00:00Z',
+      recent_heartbeats: [
+        {
+          id: 'hb-001',
+          node_id: String(params['node_id']),
+          received_at: new Date(Date.now() - 12_000).toISOString(),
+          available_capacity_pct: 72,
+          current_load_pct: 28,
+          active_workload_ids: ['wl-001'],
+          metrics: { power_draw_w: 320, memory_used_gb: 18.4, temp_c: 62 },
+        },
+      ],
+    }
+    return HttpResponse.json(detail)
+  }),
+
+  http.get('/api/v1/edge/assignments', () => {
+    const assignments: EdgeWorkloadAssignment[] = [
+      {
+        id: 'asgn-001',
+        tenant_id: 'tenant-uuid',
+        workload_id: 'wl-001',
+        node_id: 'node-001',
+        assigned_at: new Date(Date.now() - 600_000).toISOString(),
+        status: 'running',
+        result_reported_at: null,
+      },
+    ]
+    return HttpResponse.json(assignments)
   }),
 ]

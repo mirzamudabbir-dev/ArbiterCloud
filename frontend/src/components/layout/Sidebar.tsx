@@ -15,6 +15,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/settings', label: 'Settings' },
   { to: '/green-compute', label: 'Green Compute' },
   { to: '/unit-economics', label: 'Unit Economics' },
+  { to: '/edge', label: 'Edge Nodes' },
 ]
 
 export default function Sidebar() {

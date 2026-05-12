@@ -13,6 +13,8 @@ import ReportsPage from '@/components/reports/ReportsPage'
 import SettingsPage from '@/components/settings/SettingsPage'
 import GreenComputePage from '@/routes/green-compute'
 import UnitEconomicsPage from '@/routes/unit-economics'
+import EdgeNodesPage from '@/routes/edge'
+import EdgeNodeDetailPage from '@/routes/edge/EdgeNodeDetail'
 
 export const router = createBrowserRouter([
   {
@@ -39,6 +41,8 @@ export const router = createBrowserRouter([
           { path: 'settings', element: <SettingsPage /> },
           { path: 'green-compute', element: <GreenComputePage /> },
           { path: 'unit-economics', element: <UnitEconomicsPage /> },
+          { path: 'edge', element: <EdgeNodesPage /> },
+          { path: 'edge/:id', element: <EdgeNodeDetailPage /> },
         ],
       },
     ],

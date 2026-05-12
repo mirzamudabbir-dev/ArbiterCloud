@@ -53,6 +53,8 @@ export interface RecommendationConfig {
   region: string
   scheduled_at: string | null
   precision: string
+  node_type?: 'cloud' | 'edge'
+  edge_node_id?: string | null
 }
 
 export interface NaiveDefaultBaseline {
@@ -228,4 +230,42 @@ export interface ModeChange {
   user_id: string
   reason: string
   changed_at: string
+}
+
+export type EdgeNodeStatus = 'online' | 'degraded' | 'offline'
+
+export interface EdgeHeartbeat {
+  id: string
+  node_id: string
+  received_at: string
+  available_capacity_pct: number
+  current_load_pct: number
+  active_workload_ids: string[]
+  metrics: Record<string, unknown>
+}
+
+export interface EdgeNode {
+  id: string
+  tenant_id: string
+  name: string
+  location: string
+  region_code: string
+  status: EdgeNodeStatus
+  hardware_profile: unknown[]
+  last_heartbeat_at: string | null
+  registered_at: string
+}
+
+export interface EdgeNodeDetail extends EdgeNode {
+  recent_heartbeats: EdgeHeartbeat[]
+}
+
+export interface EdgeWorkloadAssignment {
+  id: string
+  tenant_id: string
+  workload_id: string
+  node_id: string
+  assigned_at: string
+  status: string
+  result_reported_at: string | null
 }
