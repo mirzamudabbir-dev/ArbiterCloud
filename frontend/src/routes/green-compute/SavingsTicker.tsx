@@ -23,7 +23,6 @@ export default function SavingsTicker({ totalSavedKg }: Props) {
       if (startRef.current === null) startRef.current = timestamp
       const elapsed = timestamp - startRef.current
       const progress = Math.min(elapsed / DURATION_MS, 1)
-      // ease-out cubic
       const eased = 1 - Math.pow(1 - progress, 3)
       setDisplayed(from + (to - from) * eased)
       if (progress < 1) {
@@ -40,14 +39,14 @@ export default function SavingsTicker({ totalSavedKg }: Props) {
   }, [totalSavedKg])
 
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-surface-border bg-surface-raised p-6">
-      <p className="mb-1 text-xs font-medium uppercase tracking-widest text-content-muted">
+    <div className="flex flex-col items-center justify-center rounded border border-line bg-bg-2 p-6">
+      <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-3">
         Cumulative CO₂e Saved
       </p>
-      <p className="tabular-nums text-4xl font-bold text-green-400">
+      <p className="tabular-nums font-serif text-[42px] font-light leading-none" style={{ color: 'var(--accent)' }}>
         {displayed.toLocaleString('en-US', { maximumFractionDigits: 1 })}
-        <span className="ml-1 text-xl font-normal text-content-muted">kg</span>
       </p>
+      <p className="mt-1 font-mono text-[11px] text-ink-3">kg</p>
     </div>
   )
 }

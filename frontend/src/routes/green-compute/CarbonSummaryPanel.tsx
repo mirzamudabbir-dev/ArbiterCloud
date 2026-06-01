@@ -46,7 +46,6 @@ export default function CarbonSummaryPanel({ onSavingsKg }: Props) {
     staleTime: 5 * 60 * 1000,
   })
 
-  // Surface total savings to parent for the SavingsTicker
   const savedKg = summary90?.total_carbon_savings_kg ?? 0
   if (savedKg > 0) onSavingsKg(savedKg)
 
@@ -56,8 +55,10 @@ export default function CarbonSummaryPanel({ onSavingsKg }: Props) {
   ]
 
   return (
-    <div className="rounded-xl border border-surface-border bg-surface-raised p-6">
-      <h2 className="mb-4 text-sm font-semibold text-content-primary">Carbon Savings Summary</h2>
+    <div className="rounded border border-line bg-bg-2 p-5">
+      <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+        [ carbon · savings summary ]
+      </p>
       <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
         <Stat
           label="CO₂e Saved (30d)"
@@ -80,8 +81,8 @@ export default function CarbonSummaryPanel({ onSavingsKg }: Props) {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-xs text-content-muted">{label}</p>
-      <p className="text-xl font-semibold tabular-nums text-content-primary">{value}</p>
+      <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">{label}</p>
+      <p className="font-serif text-[22px] font-light tabular-nums text-ink leading-none">{value}</p>
     </div>
   )
 }

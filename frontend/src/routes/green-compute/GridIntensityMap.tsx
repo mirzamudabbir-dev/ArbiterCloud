@@ -13,10 +13,10 @@ interface Props {
   liveUpdates: Map<string, CarbonSSEEvent>
 }
 
-function intensityBg(v: number): string {
-  if (v < 100) return 'bg-green-800 text-green-100'
-  if (v <= 300) return 'bg-yellow-700 text-yellow-100'
-  return 'bg-red-700 text-red-100'
+function intensityColor(v: number): string {
+  if (v < 100) return 'var(--accent)'
+  if (v <= 300) return 'var(--warn)'
+  return 'var(--danger)'
 }
 
 function intensityText(v: number): string {
@@ -34,48 +34,55 @@ export default function GridIntensityMap({ liveUpdates }: Props) {
 
   if (isLoading) {
     return (
-      <div className="rounded-xl border border-surface-border bg-surface-raised p-6">
-        <p className="text-sm text-content-muted">Loading regions…</p>
+      <div className="rounded border border-line bg-bg-2 p-5">
+        <p className="font-mono text-[11px] text-ink-4">Loading regions…</p>
       </div>
     )
   }
 
   return (
-    <div className="rounded-xl border border-surface-border bg-surface-raised p-6">
-      <h2 className="mb-4 text-sm font-semibold text-content-primary">
-        Grid Intensity by Region
-        <span className="ml-2 inline-block h-2 w-2 animate-pulse rounded-full bg-green-400" />
-      </h2>
+    <div className="rounded border border-line bg-bg-2 p-5">
+      <div className="mb-4 flex items-center gap-2">
+        <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+          [ grid · intensity by region ]
+        </p>
+        <span
+          className="inline-block h-1 w-1 rounded-full"
+          style={{ backgroundColor: 'var(--accent)', animation: 'pulse 1.6s ease-in-out infinite' }}
+          aria-label="Live"
+        />
+      </div>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full">
           <thead>
-            <tr className="text-left text-xs text-content-muted">
-              <th className="pb-2 pr-4 font-medium">Region</th>
-              <th className="pb-2 pr-4 font-medium">Country</th>
-              <th className="pb-2 pr-4 font-medium">Intensity (gCO₂/kWh)</th>
-              <th className="pb-2 font-medium">Band</th>
+            <tr className="border-b border-line">
+              <th className="pb-3 pr-4 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Region</th>
+              <th className="pb-3 pr-4 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Country</th>
+              <th className="pb-3 pr-4 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Intensity (gCO₂/kWh)</th>
+              <th className="pb-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Band</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-surface-border">
+          <tbody>
             {(regions ?? []).map((r) => {
               const live = liveUpdates.get(r.code)
               const value = live?.gco2_per_kwh ?? null
               return (
-                <tr key={r.id} className="text-content-primary">
-                  <td className="py-1.5 pr-4 font-mono text-xs">{r.code}</td>
-                  <td className="py-1.5 pr-4 text-content-muted">{r.country}</td>
-                  <td className="py-1.5 pr-4 tabular-nums">
+                <tr key={r.id} className="border-b border-line hover:bg-bg-3 transition-colors duration-[80ms]">
+                  <td className="py-3 pr-4 font-mono text-[13px] text-ink">{r.code}</td>
+                  <td className="py-3 pr-4 font-mono text-[13px] text-ink-3">{r.country}</td>
+                  <td className="py-3 pr-4 text-right font-mono text-[13px] tabular-nums text-ink">
                     {value !== null ? value.toFixed(1) : '—'}
                   </td>
-                  <td className="py-1.5">
+                  <td className="py-3">
                     {value !== null ? (
                       <span
-                        className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${intensityBg(value)}`}
+                        className="font-mono text-[11px]"
+                        style={{ color: intensityColor(value) }}
                       >
                         {intensityText(value)}
                       </span>
                     ) : (
-                      <span className="text-content-muted">—</span>
+                      <span className="font-mono text-[11px] text-ink-4">—</span>
                     )}
                   </td>
                 </tr>

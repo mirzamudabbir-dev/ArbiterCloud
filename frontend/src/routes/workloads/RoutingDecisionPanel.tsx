@@ -12,10 +12,16 @@ const ELIGIBLE_STATUSES: WorkloadStatus[] = [
   'failed',
 ]
 
-const TIER_STYLES: Record<RoutingTier, string> = {
-  simple: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300',
-  moderate: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300',
-  complex: 'bg-orange-100 text-orange-700 dark:bg-orange-900 dark:text-orange-300',
+const TIER_DOT: Record<RoutingTier, string> = {
+  simple:   'var(--accent)',
+  moderate: 'var(--warn)',
+  complex:  'var(--danger)',
+}
+
+const TIER_TEXT: Record<RoutingTier, string> = {
+  simple:   'var(--accent)',
+  moderate: 'var(--warn)',
+  complex:  'var(--danger)',
 }
 
 export interface RoutingDecisionPanelProps {
@@ -59,25 +65,25 @@ export default function RoutingDecisionPanel({ workloadId, workloadStatus, recom
   return (
     <section
       aria-labelledby="routing-heading"
-      className="rounded-lg border border-gray-200 p-5 dark:border-gray-700"
+      className="rounded border border-line bg-bg-2 p-5"
     >
-      <h3
+      <p
         id="routing-heading"
-        className="mb-4 text-sm font-semibold text-gray-900 dark:text-gray-100"
+        className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3"
       >
-        Routing decision
-      </h3>
+        [ routing · decision ]
+      </p>
 
       {isPending && (
-        <div role="status" aria-label="Loading routing decision" className="animate-pulse space-y-3">
-          <div className="h-5 w-24 rounded bg-gray-200 dark:bg-gray-700" />
-          <div className="h-2 w-48 rounded-full bg-gray-200 dark:bg-gray-700" />
-          <div className="h-4 w-full rounded bg-gray-200 dark:bg-gray-700" />
+        <div role="status" aria-label="Loading routing decision" className="space-y-3">
+          <div className="h-4 w-24 rounded-[2px] bg-bg-3 animate-pulse" />
+          <div className="h-1.5 w-48 rounded-full bg-bg-3 animate-pulse" />
+          <div className="h-4 w-full rounded-[2px] bg-bg-3 animate-pulse" />
         </div>
       )}
 
       {isError && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="font-mono text-[11px] text-danger">
           {error.detail ?? 'Failed to load routing decision.'}
         </p>
       )}
@@ -86,22 +92,35 @@ export default function RoutingDecisionPanel({ workloadId, workloadStatus, recom
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
             <span
-              className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-medium ${TIER_STYLES[data.tier]}`}
+              className="inline-flex items-center gap-1.5"
               aria-label={`Tier: ${tierLabel(data.tier)}`}
             >
-              {tierLabel(data.tier)}
+              <span
+                className="inline-block h-1 w-1 rounded-full"
+                style={{ backgroundColor: TIER_DOT[data.tier] }}
+                aria-hidden="true"
+              />
+              <span
+                className="font-mono text-[12px]"
+                style={{ color: TIER_TEXT[data.tier] }}
+              >
+                {tierLabel(data.tier)}
+              </span>
             </span>
+
             {isEdge && (
               <span
-                className="inline-flex items-center rounded px-2 py-0.5 text-xs font-medium bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300"
+                className="rounded-[3px] border border-line px-1.5 py-0.5 font-mono text-[11px] text-ink-3"
                 aria-label={edgeNode ? `Edge node: ${edgeNode.name}` : 'Edge node'}
               >
-                Edge{edgeNode ? `: ${edgeNode.name}` : ''}
+                edge{edgeNode ? `: ${edgeNode.name}` : ''}
               </span>
             )}
+
             <div className="flex items-center gap-2">
               <div
-                className="h-2 w-32 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700"
+                className="h-1.5 w-32 overflow-hidden rounded-full"
+                style={{ backgroundColor: 'var(--line-2)' }}
                 role="meter"
                 aria-valuenow={Math.round(data.score * 100)}
                 aria-valuemin={0}
@@ -109,37 +128,35 @@ export default function RoutingDecisionPanel({ workloadId, workloadStatus, recom
                 aria-label="Complexity score"
               >
                 <div
-                  className="h-full rounded-full bg-blue-500"
-                  style={{ width: `${Math.round(data.score * 100)}%` }}
+                  className="h-full rounded-full"
+                  style={{ width: `${Math.round(data.score * 100)}%`, backgroundColor: 'var(--ink-3)' }}
                   aria-hidden="true"
                 />
               </div>
-              <span className="tabular-nums text-sm text-gray-700 dark:text-gray-300">
+              <span className="font-mono text-[13px] tabular-nums text-ink-3">
                 {data.score.toFixed(2)}
               </span>
             </div>
           </div>
 
           <div>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Recommended model</p>
-            <p className="mt-0.5 font-mono text-sm text-gray-800 dark:text-gray-200">
-              {data.recommended_model_id}
-            </p>
+            <p className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Recommended model</p>
+            <p className="font-mono text-[13px] text-ink">{data.recommended_model_id}</p>
           </div>
 
           <div>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Rationale</p>
-            <p className="mt-0.5 text-sm text-gray-700 dark:text-gray-300">{data.rationale}</p>
+            <p className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Rationale</p>
+            <p className="font-mono text-[12px] text-ink-2">{data.rationale}</p>
           </div>
 
           {data.alternatives.length > 0 && (
             <div>
-              <p className="mb-1 text-xs text-gray-500 dark:text-gray-400">Alternatives</p>
+              <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Alternatives</p>
               <ul className="space-y-1">
                 {data.alternatives.map((alt) => (
-                  <li key={alt.model_id} className="flex items-center gap-2 text-sm">
-                    <span className="font-mono text-gray-800 dark:text-gray-200">{alt.model_id}</span>
-                    <span className="text-gray-500 dark:text-gray-400">
+                  <li key={alt.model_id} className="flex items-center gap-3">
+                    <span className="font-mono text-[13px] text-ink">{alt.model_id}</span>
+                    <span className="font-mono text-[11px] text-ink-3">
                       cost weight {alt.cost_weight.toFixed(2)}
                     </span>
                   </li>
@@ -156,10 +173,7 @@ export default function RoutingDecisionPanel({ workloadId, workloadStatus, recom
           onClick={() => mutate()}
           disabled={isShadow || isPending}
           title={isShadow ? 'Re-routing is disabled in shadow mode' : undefined}
-          className="rounded px-3 py-1.5 text-xs font-medium transition-colors
-            enabled:bg-gray-100 enabled:text-gray-700 enabled:hover:bg-gray-200
-            enabled:dark:bg-gray-800 enabled:dark:text-gray-300 enabled:dark:hover:bg-gray-700
-            disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-[2px] border border-line-2 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3 transition-colors duration-[120ms] hover:text-ink hover:border-line disabled:cursor-not-allowed disabled:opacity-40"
         >
           Re-route
         </button>

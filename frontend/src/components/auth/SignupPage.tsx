@@ -23,6 +23,9 @@ interface TokenResponse {
   role: string
 }
 
+const INPUT_CLS = 'w-full h-10 rounded-[2px] border border-line-2 bg-bg-2 px-3 font-mono text-[13px] text-ink placeholder:text-ink-4 focus:border-ink-3 focus:outline-none transition-colors duration-[120ms]'
+const LABEL_CLS = 'block font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3'
+
 export default function SignupPage() {
   const navigate = useNavigate()
   const setAuth = useAuthStore((s) => s.setAuth)
@@ -53,71 +56,69 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-surface-base px-4">
-      <div className="w-full max-w-sm space-y-6">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-content-primary">Create account</h1>
-          <p className="text-sm text-content-muted">
+    <div className="flex min-h-screen items-center justify-center bg-bg px-4">
+      <div className="w-full max-w-sm space-y-8">
+        <div className="space-y-2">
+          <div className="flex items-center gap-2.5 mb-6">
+            <img src="/logo-mark.svg" alt="Arbiter" className="h-6 w-6 opacity-90" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-3">Arbiter Cloud</span>
+          </div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">[ create · account ]</p>
+          <p className="font-mono text-[12px] text-ink-4">
             Already have one?{' '}
-            <Link to="/login" className="text-accent hover:text-accent-hover underline-offset-2 hover:underline">
+            <Link to="/login" className="text-ink-3 underline underline-offset-2 hover:text-ink transition-colors duration-[120ms]">
               Sign in
             </Link>
           </p>
         </div>
 
         {apiError && (
-          <div role="alert" className="rounded-md bg-status-error/10 px-4 py-3 text-sm text-status-error">
+          <div role="alert" className="rounded-[2px] border border-danger/30 bg-danger/5 px-4 py-3 font-mono text-[12px] text-danger">
             {apiError}
           </div>
         )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="space-y-1">
-            <label htmlFor="tenant_name" className="block text-sm font-medium text-content-primary">
-              Organisation name
-            </label>
+          <div className="space-y-1.5">
+            <label htmlFor="tenant_name" className={LABEL_CLS}>Organisation name</label>
             <input
               id="tenant_name"
               type="text"
               autoComplete="organization"
               {...register('tenant_name')}
-              className="w-full rounded-md border border-surface-border bg-surface-raised px-3 py-2 text-sm text-content-primary placeholder:text-content-muted focus:outline-none focus:ring-2 focus:ring-accent"
+              className={INPUT_CLS}
             />
-            {errors.tenant_name && <p className="text-xs text-status-error">{errors.tenant_name.message}</p>}
+            {errors.tenant_name && <p className="font-mono text-[11px] text-danger">{errors.tenant_name.message}</p>}
           </div>
 
-          <div className="space-y-1">
-            <label htmlFor="email" className="block text-sm font-medium text-content-primary">
-              Email
-            </label>
+          <div className="space-y-1.5">
+            <label htmlFor="email" className={LABEL_CLS}>Email</label>
             <input
               id="email"
               type="email"
               autoComplete="email"
               {...register('email')}
-              className="w-full rounded-md border border-surface-border bg-surface-raised px-3 py-2 text-sm text-content-primary placeholder:text-content-muted focus:outline-none focus:ring-2 focus:ring-accent"
+              className={INPUT_CLS}
             />
-            {errors.email && <p className="text-xs text-status-error">{errors.email.message}</p>}
+            {errors.email && <p className="font-mono text-[11px] text-danger">{errors.email.message}</p>}
           </div>
 
-          <div className="space-y-1">
-            <label htmlFor="password" className="block text-sm font-medium text-content-primary">
-              Password
-            </label>
+          <div className="space-y-1.5">
+            <label htmlFor="password" className={LABEL_CLS}>Password</label>
             <input
               id="password"
               type="password"
               autoComplete="new-password"
               {...register('password')}
-              className="w-full rounded-md border border-surface-border bg-surface-raised px-3 py-2 text-sm text-content-primary placeholder:text-content-muted focus:outline-none focus:ring-2 focus:ring-accent"
+              className={INPUT_CLS}
             />
-            {errors.password && <p className="text-xs text-status-error">{errors.password.message}</p>}
+            {errors.password && <p className="font-mono text-[11px] text-danger">{errors.password.message}</p>}
           </div>
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-50"
+            className="w-full rounded-[6px] bg-accent px-4 py-2.5 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] disabled:opacity-50"
           >
             {isSubmitting ? 'Creating account…' : 'Create account'}
           </button>

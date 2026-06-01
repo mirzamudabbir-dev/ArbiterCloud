@@ -13,62 +13,56 @@ function DryRunPanel({ result, onClose }: DryRunPanelProps) {
   return (
     <section
       aria-label="Dry-run results"
-      className="mt-4 rounded-lg border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-800 dark:bg-indigo-950/40"
+      className="mt-4 rounded border border-line-2 bg-bg-2 p-4"
     >
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-indigo-900 dark:text-indigo-200">Dry-run results</h3>
+        <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+          [ dry-run · results ]
+        </p>
         <button
           onClick={onClose}
           aria-label="Close dry-run results"
-          className="text-xs text-indigo-600 hover:underline dark:text-indigo-400"
+          className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-4 hover:text-ink-3 transition-colors duration-[120ms]"
         >
-          Close
+          close
         </button>
       </div>
 
-      <div className="mb-4 flex gap-6 text-sm">
-        <span>
-          <strong className="text-gray-900 dark:text-gray-100">Matched:</strong>{' '}
-          <span className="tabular-nums">{result.matched_workloads}</span>
+      <div className="mb-4 flex gap-6">
+        <span className="font-mono text-[12px]">
+          <span className="text-ink-3">matched: </span>
+          <span className="tabular-nums text-ink">{result.matched_workloads}</span>
         </span>
-        <span>
-          <strong className="text-red-700 dark:text-red-400">Blocked:</strong>{' '}
-          <span className="tabular-nums text-red-700 dark:text-red-400">{result.blocked_workloads}</span>
+        <span className="font-mono text-[12px]">
+          <span className="text-danger">blocked: </span>
+          <span className="tabular-nums text-danger">{result.blocked_workloads}</span>
         </span>
-        <span>
-          <strong className="text-amber-700 dark:text-amber-400">Modified:</strong>{' '}
-          <span className="tabular-nums text-amber-700 dark:text-amber-400">{result.modified_workloads}</span>
+        <span className="font-mono text-[12px]">
+          <span className="text-warn">modified: </span>
+          <span className="tabular-nums text-warn">{result.modified_workloads}</span>
         </span>
       </div>
 
       {result.sample_results.length > 0 && (
-        <div className="overflow-x-auto rounded border border-indigo-200 dark:border-indigo-700">
-          <table className="w-full text-xs" aria-label="Dry-run samples">
-            <thead className="bg-indigo-100 dark:bg-indigo-900/50">
-              <tr className="text-left font-medium uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-                <th className="px-3 py-2">Workload</th>
-                <th className="px-3 py-2">Action</th>
-                <th className="px-3 py-2">Reason</th>
+        <div className="overflow-x-auto rounded border border-line">
+          <table className="w-full" aria-label="Dry-run samples">
+            <thead>
+              <tr className="border-b border-line">
+                <th className="px-3 py-2 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Workload</th>
+                <th className="px-3 py-2 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Action</th>
+                <th className="px-3 py-2 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Reason</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-indigo-100 dark:divide-indigo-800">
+            <tbody>
               {result.sample_results.map((s) => (
-                <tr key={s.workload_id}>
-                  <td className="px-3 py-2 font-mono text-gray-700 dark:text-gray-300">{s.workload_id}</td>
-                  <td className="px-3 py-2">
-                    <span
-                      className={
-                        s.action === 'blocked'
-                          ? 'font-semibold text-red-600 dark:text-red-400'
-                          : s.action === 'modified'
-                            ? 'font-semibold text-amber-600 dark:text-amber-400'
-                            : 'text-green-600 dark:text-green-400'
-                      }
-                    >
-                      {s.action}
-                    </span>
+                <tr key={s.workload_id} className="border-b border-line hover:bg-bg-3 transition-colors duration-[80ms]">
+                  <td className="px-3 py-2 font-mono text-[13px] text-ink">{s.workload_id}</td>
+                  <td className="px-3 py-2 font-mono text-[12px]" style={{
+                    color: s.action === 'blocked' ? 'var(--danger)' : s.action === 'modified' ? 'var(--warn)' : 'var(--accent)'
+                  }}>
+                    {s.action}
                   </td>
-                  <td className="px-3 py-2 text-gray-600 dark:text-gray-400">{s.reason}</td>
+                  <td className="px-3 py-2 font-mono text-[12px] text-ink-3">{s.reason}</td>
                 </tr>
               ))}
             </tbody>
@@ -150,61 +144,63 @@ export default function PoliciesPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-gray-500 dark:text-gray-400">
+        <p className="font-mono text-[12px] text-ink-3 max-w-prose">
           Declarative rules applied before the optimizer scores candidates. Hard limits block; soft preferences reweight.
         </p>
         <button
           onClick={openCreate}
-          className="rounded-md bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+          className="rounded-[6px] bg-accent px-3 py-2 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
         >
           + New Policy
         </button>
       </div>
 
-      {isLoading && <p className="text-sm text-gray-400">Loading…</p>}
+      {isLoading && <p className="font-mono text-[11px] text-ink-4">Loading…</p>}
       {isError && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="font-mono text-[11px] text-danger">
           Failed to load policies.
         </p>
       )}
 
       {policies && policies.length === 0 && (
-        <div className="rounded-lg border border-gray-200 px-6 py-10 text-center text-sm text-gray-400 dark:border-gray-700">
-          No policies yet. Create one to start enforcing carbon and cost constraints.
+        <div className="rounded border border-line px-6 py-10 text-center">
+          <p className="font-mono text-[11px] text-ink-4">
+            No policies yet. Create one to start enforcing carbon and cost constraints.
+          </p>
         </div>
       )}
 
       {policies && policies.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
-          <table className="w-full text-sm" aria-label="Policies">
-            <thead className="bg-gray-50 dark:bg-gray-800">
-              <tr className="text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Scope</th>
-                <th className="px-4 py-3">Last updated</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+        <div className="overflow-x-auto rounded border border-line">
+          <table className="w-full" aria-label="Policies">
+            <thead>
+              <tr className="border-b border-line">
+                <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Name</th>
+                <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Scope</th>
+                <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Last updated</th>
+                <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+            <tbody>
               {policies.map((p) => (
-                <tr key={p.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
-                  <td className="px-4 py-3 font-medium text-gray-900 dark:text-gray-100">{p.name}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-gray-500 dark:text-gray-400">{p.scope}</td>
-                  <td className="px-4 py-3 tabular-nums text-gray-500 dark:text-gray-400">
+                <tr key={p.id} className="border-b border-line hover:bg-bg-3 transition-colors duration-[80ms]">
+                  <td className="px-4 py-3 font-mono text-[13px] text-ink">{p.name}</td>
+                  <td className="px-4 py-3 font-mono text-[11px] text-ink-3">{p.scope}</td>
+                  <td className="px-4 py-3 text-right font-mono text-[13px] tabular-nums text-ink-3">
                     {new Date(p.updated_at).toLocaleDateString()}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-2">
                       <button
                         onClick={() => openEdit(p)}
-                        className="rounded px-2 py-1 text-xs font-medium text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950"
+                        className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3 hover:text-ink transition-colors duration-[120ms]"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => dryRunMutation.mutate(p.id)}
                         disabled={dryRunMutation.isPending && dryRunMutation.variables === p.id}
-                        className="rounded px-2 py-1 text-xs font-medium text-violet-600 hover:bg-violet-50 disabled:opacity-60 dark:text-violet-400 dark:hover:bg-violet-950"
+                        className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3 hover:text-ink transition-colors duration-[120ms] disabled:opacity-50"
                       >
                         {dryRunMutation.isPending && dryRunMutation.variables === p.id ? 'Running…' : 'Dry Run'}
                       </button>
@@ -213,13 +209,13 @@ export default function PoliciesPage() {
                           <button
                             onClick={() => deleteMutation.mutate(p.id)}
                             disabled={deleteMutation.isPending}
-                            className="rounded px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50 dark:text-red-400"
+                            className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-danger hover:opacity-80 transition-opacity duration-[120ms]"
                           >
                             Confirm
                           </button>
                           <button
                             onClick={() => setConfirmDeleteId(null)}
-                            className="rounded px-2 py-1 text-xs text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700"
+                            className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-4 hover:text-ink-3 transition-colors duration-[120ms]"
                           >
                             Cancel
                           </button>
@@ -227,7 +223,7 @@ export default function PoliciesPage() {
                       ) : (
                         <button
                           onClick={() => setConfirmDeleteId(p.id)}
-                          className="rounded px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950"
+                          className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-danger/60 hover:text-danger transition-colors duration-[120ms]"
                         >
                           Delete
                         </button>

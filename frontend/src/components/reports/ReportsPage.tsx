@@ -7,8 +7,8 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
   ResponsiveContainer,
+  Cell,
 } from 'recharts'
 import { get, post } from '@/lib/api'
 import type { ReportSummary, ExportJob } from '@/types/api'
@@ -23,6 +23,23 @@ function thirtyDaysAgoISO() {
   return d.toISOString().slice(0, 10)
 }
 
+const INPUT_CLS = 'h-9 rounded-[2px] border border-line-2 bg-bg px-3 font-mono text-[13px] text-ink focus:border-ink-3 focus:outline-none transition-colors duration-[120ms]'
+
+const TICK_STYLE = {
+  fontSize: 10,
+  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+  fill: '#6b736d',
+}
+
+const TOOLTIP_STYLE = {
+  backgroundColor: 'var(--bg-3)',
+  border: '1px solid var(--line-2)',
+  borderRadius: '2px',
+  fontFamily: "'JetBrains Mono', ui-monospace, monospace",
+  fontSize: 11,
+  color: 'var(--ink)',
+}
+
 interface KpiCardProps {
   label: string
   value: string
@@ -31,10 +48,10 @@ interface KpiCardProps {
 
 function KpiCard({ label, value, sub }: KpiCardProps) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-5 dark:border-gray-700 dark:bg-gray-900">
-      <p className="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">{label}</p>
-      <p className="mt-1 text-2xl font-bold tabular-nums text-gray-900 dark:text-gray-100">{value}</p>
-      {sub && <p className="mt-0.5 text-xs text-gray-400">{sub}</p>}
+    <div className="rounded border border-line bg-bg-2 px-5 py-4 space-y-2">
+      <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">{label}</p>
+      <p className="font-serif text-[28px] font-light tabular-nums text-ink leading-none">{value}</p>
+      {sub && <p className="font-mono text-[10px] text-ink-4">{sub}</p>}
     </div>
   )
 }
@@ -66,7 +83,7 @@ function ExportButton({ format, from, to }: ExportButtonProps) {
       <a
         href={job.download_url}
         download
-        className="rounded-md border border-green-500 bg-green-50 px-4 py-2 text-sm font-medium text-green-700 hover:bg-green-100 dark:border-green-700 dark:bg-green-950 dark:text-green-300"
+        className="inline-flex items-center rounded-[6px] border border-accent px-4 py-2 font-mono text-[12px] uppercase tracking-[0.04em] text-accent hover:bg-accent/5 transition-colors duration-[180ms]"
       >
         Download {format.toUpperCase()} ↓
       </a>
@@ -77,12 +94,8 @@ function ExportButton({ format, from, to }: ExportButtonProps) {
     return (
       <button
         disabled
-        className="inline-flex items-center gap-2 rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-500 opacity-70"
+        className="inline-flex items-center gap-2 rounded-[2px] border border-line-2 px-4 py-2 font-mono text-[12px] uppercase tracking-[0.04em] text-ink-4 opacity-70"
       >
-        <span
-          aria-hidden="true"
-          className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent"
-        />
         Generating {format.toUpperCase()}…
       </button>
     )
@@ -92,7 +105,7 @@ function ExportButton({ format, from, to }: ExportButtonProps) {
     <button
       onClick={() => startExport.mutate()}
       disabled={startExport.isPending}
-      className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
+      className="rounded-[2px] border border-line-2 px-4 py-2 font-mono text-[12px] uppercase tracking-[0.04em] text-ink-3 hover:text-ink hover:border-line transition-colors duration-[180ms] disabled:opacity-50"
     >
       Export {format.toUpperCase()}
     </button>
@@ -112,17 +125,16 @@ export default function ReportsPage() {
 
   const chartData = summary
     ? [
-        { name: 'Cost Saved', value: Number(summary.total_cost_savings_usd.toFixed(2)), fill: '#6366f1' },
-        { name: 'CO₂e Saved (kg)', value: Number(summary.total_carbon_savings_kg.toFixed(1)), fill: '#10b981' },
+        { name: 'Cost Saved ($)', value: Number(summary.total_cost_savings_usd.toFixed(2)) },
+        { name: 'CO₂e Saved (kg)', value: Number(summary.total_carbon_savings_kg.toFixed(1)) },
       ]
     : []
 
   return (
     <div className="space-y-6">
-      {/* Date range */}
       <div className="flex flex-wrap items-end gap-4">
         <div>
-          <label htmlFor="report-from" className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+          <label htmlFor="report-from" className="mb-1 block font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3">
             From
           </label>
           <input
@@ -131,11 +143,11 @@ export default function ReportsPage() {
             value={from}
             max={to}
             onChange={(e) => setFrom(e.target.value)}
-            className="rounded-md border border-gray-300 px-3 py-1.5 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+            className={INPUT_CLS}
           />
         </div>
         <div>
-          <label htmlFor="report-to" className="mb-1 block text-xs font-medium text-gray-600 dark:text-gray-400">
+          <label htmlFor="report-to" className="mb-1 block font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3">
             To
           </label>
           <input
@@ -144,7 +156,7 @@ export default function ReportsPage() {
             value={to}
             min={from}
             onChange={(e) => setTo(e.target.value)}
-            className="rounded-md border border-gray-300 px-3 py-1.5 text-sm dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+            className={INPUT_CLS}
           />
         </div>
         <button
@@ -152,22 +164,21 @@ export default function ReportsPage() {
             setAppliedFrom(from)
             setAppliedTo(to)
           }}
-          className="rounded-md bg-indigo-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-indigo-700"
+          className="rounded-[6px] bg-accent px-4 py-2 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] focus-visible:outline-none"
         >
           Apply
         </button>
       </div>
 
-      {isLoading && <p className="text-sm text-gray-400">Loading…</p>}
+      {isLoading && <p className="font-mono text-[11px] text-ink-4">Loading…</p>}
       {isError && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="font-mono text-[11px] text-danger">
           Failed to load report data.
         </p>
       )}
 
       {summary && (
         <>
-          {/* KPI cards */}
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             <KpiCard
               label="Cost Saved"
@@ -189,25 +200,23 @@ export default function ReportsPage() {
             />
           </div>
 
-          {/* Chart */}
           <section aria-labelledby="savings-chart-heading">
-            <h3
-              id="savings-chart-heading"
-              className="mb-3 text-sm font-medium text-gray-700 dark:text-gray-300"
-            >
+            <p id="savings-chart-heading" className="mb-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
               Period savings summary
-            </h3>
-            <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+            </p>
+            <div className="rounded border border-line bg-bg-2 p-4">
               <ResponsiveContainer width="100%" height={240}>
                 <BarChart data={chartData} margin={{ top: 8, right: 16, left: 8, bottom: 8 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-                  <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                  <YAxis tick={{ fontSize: 12 }} />
-                  <Tooltip formatter={(v: number) => v.toLocaleString()} />
-                  <Legend />
-                  <Bar dataKey="value" name="Amount" radius={[4, 4, 0, 0]}>
-                    {chartData.map((entry) => (
-                      <rect key={entry.name} fill={entry.fill} />
+                  <CartesianGrid horizontal vertical={false} stroke="var(--line)" />
+                  <XAxis dataKey="name" tick={TICK_STYLE} axisLine={false} tickLine={false} />
+                  <YAxis tick={TICK_STYLE} axisLine={false} tickLine={false} />
+                  <Tooltip
+                    contentStyle={TOOLTIP_STYLE}
+                    formatter={(v: number) => v.toLocaleString()}
+                  />
+                  <Bar dataKey="value" name="Amount" radius={0}>
+                    {chartData.map((_entry, index) => (
+                      <Cell key={`cell-${index}`} fill={index === 0 ? 'var(--ink-3)' : 'var(--accent)'} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -215,19 +224,15 @@ export default function ReportsPage() {
             </div>
           </section>
 
-          {/* Export */}
           <section aria-labelledby="export-heading">
-            <h3
-              id="export-heading"
-              className="mb-3 text-sm font-medium text-gray-700 dark:text-gray-300"
-            >
+            <p id="export-heading" className="mb-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
               Export audit report
-            </h3>
+            </p>
             <div className="flex gap-3">
               <ExportButton format="csv" from={appliedFrom} to={appliedTo} />
               <ExportButton format="pdf" from={appliedFrom} to={appliedTo} />
             </div>
-            <p className="mt-2 text-xs text-gray-400">
+            <p className="mt-2 font-mono text-[10px] text-ink-4">
               Exports include all workloads, recommendations, actuals, and variance data for the selected period.
               CDP, TCFD, and EU CSRD aligned.
             </p>

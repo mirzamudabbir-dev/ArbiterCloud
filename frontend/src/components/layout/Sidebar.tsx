@@ -20,22 +20,24 @@ const NAV_ITEMS: NavItem[] = [
 
 export default function Sidebar() {
   return (
-    <nav className="flex w-56 flex-shrink-0 flex-col border-r border-surface-border bg-surface-raised px-3 py-4">
-      <div className="mb-6 px-2">
-        <span className="text-sm font-semibold tracking-tight text-content-primary">CarbonOpt</span>
+    <nav
+      className="flex w-[180px] flex-shrink-0 flex-col border-r border-line bg-bg py-4"
+    >
+      <div className="mb-6 px-4 pb-5 border-b border-line">
+        <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-3">
+          Arbiter Cloud
+        </span>
       </div>
-      <ul className="space-y-0.5">
+      <ul>
         {NAV_ITEMS.map(({ to, label }) => (
           <li key={to}>
             <NavLink
               to={to}
               end={to === '/'}
               className={({ isActive }) =>
-                `block rounded-md px-2 py-1.5 text-sm transition-colors ${
-                  isActive
-                    ? 'bg-accent-subtle font-medium text-accent'
-                    : 'text-content-muted hover:bg-surface-base hover:text-content-primary'
-                }`
+                isActive
+                  ? 'flex items-center border-l-2 border-accent py-2 pl-[14px] pr-4 font-mono text-[11px] uppercase tracking-[0.18em] text-ink transition-colors duration-[120ms]'
+                  : 'flex items-center border-l-2 border-transparent py-2 pl-[14px] pr-4 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-3 transition-colors duration-[120ms] hover:text-ink-2'
               }
             >
               {label}

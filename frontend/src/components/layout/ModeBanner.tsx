@@ -13,11 +13,11 @@ const MODE_LABELS: Record<ModeResponse['mode'], string> = {
   autonomous: 'Autonomous mode — recommendations apply automatically',
 }
 
-const MODE_COLORS: Record<ModeResponse['mode'], string> = {
-  shadow: 'bg-mode-shadow/10 text-mode-shadow border-mode-shadow/20',
-  advisory: 'bg-mode-advisory/10 text-mode-advisory border-mode-advisory/20',
-  gated: 'bg-mode-gated/10 text-mode-gated border-mode-gated/20',
-  autonomous: 'bg-mode-autonomous/10 text-mode-autonomous border-mode-autonomous/20',
+const MODE_STYLES: Record<ModeResponse['mode'], { dot: string; text: string }> = {
+  shadow:     { dot: '#3d433f', text: '#6b736d' },
+  advisory:   { dot: '#6b736d', text: '#6b736d' },
+  gated:      { dot: '#ffb86b', text: '#ffb86b' },
+  autonomous: { dot: '#7cffb2', text: '#7cffb2' },
 }
 
 export default function ModeBanner() {
@@ -27,14 +27,23 @@ export default function ModeBanner() {
   })
 
   const mode = data?.mode ?? 'shadow'
+  const styles = MODE_STYLES[mode]
 
   return (
     <div
       data-testid="mode-banner"
-      className={`flex items-center justify-center border-b px-4 py-1.5 text-xs font-medium ${MODE_COLORS[mode]}`}
+      className="flex h-9 flex-shrink-0 items-center justify-center border-b border-line bg-bg-2 px-4"
     >
-      <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-current" />
-      {MODE_LABELS[mode]}
+      <span
+        className="mr-2 inline-block h-1 w-1 rounded-full"
+        style={{ backgroundColor: styles.dot }}
+      />
+      <span
+        className="font-mono text-[11px] uppercase tracking-[0.1em]"
+        style={{ color: styles.text }}
+      >
+        {MODE_LABELS[mode]}
+      </span>
     </div>
   )
 }

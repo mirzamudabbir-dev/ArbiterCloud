@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { get } from '@/lib/api'
 import type { PaginatedWorkloads, WorkloadClass, WorkloadStatus } from '@/types/api'
 import StatusBadge from '@/components/shared/StatusBadge'
+import Select from '@/components/shared/Select'
 
 const WORKLOAD_CLASSES: WorkloadClass[] = [
   'latency_critical_inference',
@@ -25,6 +26,8 @@ const WORKLOAD_STATUSES: WorkloadStatus[] = [
 ]
 
 const PAGE_SIZE = 20
+
+const INPUT_CLS = 'h-9 rounded-[2px] border border-line-2 bg-bg px-3 font-mono text-[13px] text-ink placeholder:text-ink-4 focus:border-ink-3 focus:outline-none transition-colors duration-[120ms]'
 
 export default function WorkloadsPage() {
   const navigate = useNavigate()
@@ -58,68 +61,66 @@ export default function WorkloadsPage() {
           placeholder="Search by model or ID…"
           value={search}
           onChange={(e) => { setSearch(e.target.value); handleFilterChange() }}
-          className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+          className={INPUT_CLS}
         />
 
-        <select
+        <Select
           aria-label="Filter by class"
           value={classFilter}
-          onChange={(e) => { setClassFilter(e.target.value as WorkloadClass | ''); handleFilterChange() }}
-          className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
-        >
-          <option value="">All classes</option>
-          {WORKLOAD_CLASSES.map((c) => (
-            <option key={c} value={c}>{c.replace(/_/g, ' ')}</option>
-          ))}
-        </select>
+          onChange={(v) => { setClassFilter(v as WorkloadClass | ''); handleFilterChange() }}
+          options={[
+            { value: '', label: 'All classes' },
+            ...WORKLOAD_CLASSES.map((c) => ({ value: c, label: c.replace(/_/g, ' ') })),
+          ]}
+          className={INPUT_CLS}
+        />
 
-        <select
+        <Select
           aria-label="Filter by status"
           value={statusFilter}
-          onChange={(e) => { setStatusFilter(e.target.value as WorkloadStatus | ''); handleFilterChange() }}
-          className="rounded-md border border-gray-300 bg-white px-3 py-1.5 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
-        >
-          <option value="">All statuses</option>
-          {WORKLOAD_STATUSES.map((s) => (
-            <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>
-          ))}
-        </select>
+          onChange={(v) => { setStatusFilter(v as WorkloadStatus | ''); handleFilterChange() }}
+          options={[
+            { value: '', label: 'All statuses' },
+            ...WORKLOAD_STATUSES.map((s) => ({ value: s, label: s.replace(/_/g, ' ') })),
+          ]}
+          className={INPUT_CLS}
+        />
 
         {data && (
-          <span className="ml-auto text-sm text-gray-500 dark:text-gray-400">
+          <span className="ml-auto font-mono text-[11px] text-ink-3">
             {data.total} workload{data.total !== 1 ? 's' : ''}
           </span>
         )}
       </div>
 
       {isLoading && (
-        <p className="text-sm text-gray-500 dark:text-gray-400">Loading…</p>
+        <p className="font-mono text-[11px] text-ink-4">Loading…</p>
       )}
 
       {isError && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="font-mono text-[11px] text-danger">
           Failed to load workloads.
         </p>
       )}
 
       {data && (
         <>
-          <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 dark:bg-gray-800">
-                <tr className="text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                  <th className="px-4 py-3">ID</th>
-                  <th className="px-4 py-3">Class</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Name</th>
-                  <th className="px-4 py-3">Regions</th>
-                  <th className="px-4 py-3">Submitted</th>
+          <div className="overflow-x-auto rounded border border-line">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-line">
+                  <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">ID</th>
+                  <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Class</th>
+                  <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Status</th>
+                  <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Name</th>
+                  <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Regions</th>
+                  <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Submitted</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+              <tbody>
                 {data.items.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-gray-400">
+                    <td colSpan={6} className="px-4 py-8 text-center font-mono text-[11px] text-ink-4">
                       No workloads found.
                     </td>
                   </tr>
@@ -128,26 +129,20 @@ export default function WorkloadsPage() {
                   <tr
                     key={w.id}
                     onClick={() => navigate(`/workloads/${w.id}`)}
-                    className="cursor-pointer hover:bg-gray-50 focus-visible:bg-gray-50 dark:hover:bg-gray-800/50"
+                    className="cursor-pointer border-b border-line hover:bg-bg-3 transition-colors duration-[80ms]"
                     tabIndex={0}
                     role="link"
                     aria-label={`View workload ${w.id}`}
                     onKeyDown={(e) => { if (e.key === 'Enter') navigate(`/workloads/${w.id}`) }}
                   >
-                    <td className="px-4 py-3 font-mono text-gray-700 dark:text-gray-300">
-                      {w.id}
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge value={w.workload_class} variant="class" />
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge value={w.status} variant="status" />
-                    </td>
-                    <td className="px-4 py-3 text-gray-700 dark:text-gray-300">{w.name}</td>
-                    <td className="px-4 py-3 font-mono text-gray-500 dark:text-gray-400">
+                    <td className="px-4 py-3 font-mono text-[13px] text-ink">{w.id}</td>
+                    <td className="px-4 py-3"><StatusBadge value={w.workload_class} variant="class" /></td>
+                    <td className="px-4 py-3"><StatusBadge value={w.status} variant="status" /></td>
+                    <td className="px-4 py-3 font-mono text-[13px] text-ink">{w.name}</td>
+                    <td className="px-4 py-3 font-mono text-[13px] text-ink-3">
                       {w.allowed_regions.length > 0 ? w.allowed_regions.join(', ') : '—'}
                     </td>
-                    <td className="px-4 py-3 tabular-nums text-gray-500 dark:text-gray-400">
+                    <td className="px-4 py-3 text-right font-mono text-[13px] tabular-nums text-ink-3">
                       {new Date(w.created_at).toLocaleDateString()}
                     </td>
                   </tr>
@@ -161,19 +156,19 @@ export default function WorkloadsPage() {
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="rounded-md border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-40 dark:border-gray-600"
+                className="rounded-[2px] border border-line-2 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3 hover:text-ink hover:border-line transition-colors duration-[120ms] disabled:opacity-40"
               >
-                Previous
+                ← prev
               </button>
-              <span className="text-sm text-gray-500 dark:text-gray-400">
-                Page {page} of {totalPages}
+              <span className="font-mono text-[11px] text-ink-3">
+                {page} of {totalPages}
               </span>
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page === totalPages}
-                className="rounded-md border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-40 dark:border-gray-600"
+                className="rounded-[2px] border border-line-2 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3 hover:text-ink hover:border-line transition-colors duration-[120ms] disabled:opacity-40"
               >
-                Next
+                next →
               </button>
             </div>
           )}

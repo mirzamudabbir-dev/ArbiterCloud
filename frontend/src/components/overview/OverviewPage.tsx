@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { get } from '@/lib/api'
 import KpiCard from './KpiCard'
+import PipelineDiagram from './PipelineDiagram'
 
 interface ReportSummary {
   total_cost_savings_usd: number
@@ -63,6 +64,8 @@ export default function OverviewPage() {
           description={`p90: ${validation ? fmtPct(validation.variance_p90) : '—'}`}
         />
       </div>
+
+      <PipelineDiagram />
     </div>
   )
 }

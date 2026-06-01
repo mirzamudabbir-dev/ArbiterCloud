@@ -8,7 +8,7 @@ export default function UnitEconomicsPage() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Unit Economics</h2>
+      <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">[ unit · economics ]</p>
 
       <MetricManager />
 

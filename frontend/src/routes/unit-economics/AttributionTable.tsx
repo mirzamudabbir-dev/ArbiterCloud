@@ -54,6 +54,8 @@ const COL_HEADERS = [
   'Workloads',
 ]
 
+const DATE_INPUT_CLS = 'h-9 rounded-[2px] border border-line-2 bg-bg px-2 font-mono text-[12px] text-ink focus:border-ink-3 focus:outline-none transition-colors duration-[120ms]'
+
 export default function AttributionTable({ metricId }: AttributionTableProps) {
   const today = isoDate(new Date())
   const thirtyDaysAgo = isoDate(new Date(Date.now() - 30 * 24 * 60 * 60 * 1000))
@@ -71,46 +73,39 @@ export default function AttributionTable({ metricId }: AttributionTableProps) {
   })
 
   return (
-    <section aria-labelledby="attribution-table-heading" className="rounded-lg border border-gray-200 p-5 dark:border-gray-700">
+    <section aria-labelledby="attribution-table-heading" className="rounded border border-line bg-bg-2 p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h3 id="attribution-table-heading" className="text-sm font-semibold text-gray-900 dark:text-gray-100">
-          Attribution by period
-        </h3>
-        <div className="flex items-center gap-2">
+        <p id="attribution-table-heading" className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+          [ attribution · by · period ]
+        </p>
+        <div className="flex items-center gap-3">
           <div className="flex items-center gap-1.5">
-            <label htmlFor="attr-from" className="text-xs text-gray-500 dark:text-gray-400">From</label>
+            <label htmlFor="attr-from" className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3">From</label>
             <input
               id="attr-from"
               type="date"
               value={from}
               max={to}
               onChange={(e) => setFrom(e.target.value)}
-              className="rounded border border-gray-300 bg-white px-2 py-1 text-xs text-gray-900
-                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500
-                dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100"
+              className={DATE_INPUT_CLS}
             />
           </div>
           <div className="flex items-center gap-1.5">
-            <label htmlFor="attr-to" className="text-xs text-gray-500 dark:text-gray-400">To</label>
+            <label htmlFor="attr-to" className="font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3">To</label>
             <input
               id="attr-to"
               type="date"
               value={to}
               min={from}
               onChange={(e) => setTo(e.target.value)}
-              className="rounded border border-gray-300 bg-white px-2 py-1 text-xs text-gray-900
-                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500
-                dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100"
+              className={DATE_INPUT_CLS}
             />
           </div>
           <button
             type="button"
             onClick={() => rows.length > 0 && exportToCsv(rows)}
             disabled={rows.length === 0}
-            className="rounded px-2.5 py-1 text-xs font-medium transition-colors
-              enabled:bg-gray-100 enabled:text-gray-700 enabled:hover:bg-gray-200
-              enabled:dark:bg-gray-800 enabled:dark:text-gray-300 enabled:dark:hover:bg-gray-700
-              disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-[2px] border border-line-2 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3 hover:text-ink hover:border-line transition-colors duration-[120ms] disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Export CSV
           </button>
@@ -118,49 +113,49 @@ export default function AttributionTable({ metricId }: AttributionTableProps) {
       </div>
 
       {!metricId && (
-        <p className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">
+        <p className="py-6 text-center font-mono text-[11px] text-ink-4">
           Select a metric above to view attribution data.
         </p>
       )}
 
       {metricId && isLoading && (
-        <p className="py-6 text-center text-sm text-gray-400">Loading…</p>
+        <p className="py-6 text-center font-mono text-[11px] text-ink-4">Loading…</p>
       )}
 
       {metricId && !isLoading && rows.length === 0 && (
-        <p className="py-6 text-center text-sm text-gray-500 dark:text-gray-400">
+        <p className="py-6 text-center font-mono text-[11px] text-ink-4">
           No attribution computed for this period yet.
         </p>
       )}
 
       {rows.length > 0 && (
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-sm">
+        <div className="overflow-x-auto rounded border border-line">
+          <table className="w-full" aria-label="Cost attribution by period">
             <thead>
-              <tr className="border-b border-gray-200 dark:border-gray-700">
-                {COL_HEADERS.map((h) => (
+              <tr className="border-b border-line">
+                {COL_HEADERS.map((h, i) => (
                   <th
                     key={h}
                     scope="col"
-                    className="pb-2 pr-4 text-left text-xs font-medium text-gray-500 dark:text-gray-400"
+                    className={`px-4 py-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3 ${i > 0 ? 'text-right' : 'text-left'}`}
                   >
                     {h}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+            <tbody>
               {rows.map((r) => (
-                <tr key={r.id}>
-                  <td className="py-2 pr-4 tabular-nums text-gray-700 dark:text-gray-300">
+                <tr key={r.id} className="border-b border-line hover:bg-bg-3 transition-colors duration-[80ms]">
+                  <td className="px-4 py-3 font-mono text-[13px] tabular-nums text-ink">
                     {r.period_start.split('T')[0]}
                   </td>
-                  <td className="py-2 pr-4 tabular-nums">${r.total_cost_usd.toFixed(2)}</td>
-                  <td className="py-2 pr-4 tabular-nums">{r.total_co2e_kg.toFixed(3)} kg</td>
-                  <td className="py-2 pr-4 tabular-nums">{r.total_outcome_value.toFixed(0)}</td>
-                  <td className="py-2 pr-4 tabular-nums">${r.cost_per_unit.toFixed(4)}</td>
-                  <td className="py-2 pr-4 tabular-nums">{r.co2e_per_unit.toFixed(6)} kg</td>
-                  <td className="py-2 tabular-nums">{r.workload_count}</td>
+                  <td className="px-4 py-3 text-right font-mono text-[13px] tabular-nums text-ink-3">${r.total_cost_usd.toFixed(2)}</td>
+                  <td className="px-4 py-3 text-right font-mono text-[13px] tabular-nums text-ink-3">{r.total_co2e_kg.toFixed(3)} kg</td>
+                  <td className="px-4 py-3 text-right font-mono text-[13px] tabular-nums text-ink-3">{r.total_outcome_value.toFixed(0)}</td>
+                  <td className="px-4 py-3 text-right font-mono text-[13px] tabular-nums text-ink-3">${r.cost_per_unit.toFixed(4)}</td>
+                  <td className="px-4 py-3 text-right font-mono text-[13px] tabular-nums text-ink-3">{r.co2e_per_unit.toFixed(6)} kg</td>
+                  <td className="px-4 py-3 text-right font-mono text-[13px] tabular-nums text-ink-3">{r.workload_count}</td>
                 </tr>
               ))}
             </tbody>

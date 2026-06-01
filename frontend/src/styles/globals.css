@@ -1,0 +1,104 @@
+/* Arbiter Design Tokens — v1.0 */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg:         #070908;
+  --bg-2:       #0d1110;
+  --bg-3:       #141917;
+
+  /* Lines */
+  --line:       #1f2622;
+  --line-2:     #2a332e;
+
+  /* Ink */
+  --ink:        #e8eee9;
+  --ink-2:      #b6bdb7;
+  --ink-3:      #6b736d;
+  --ink-4:      #3d433f;
+
+  /* Signal */
+  --accent:     #7cffb2;
+  --accent-dim: #4ea878;
+  --warn:       #ffb86b;
+  --danger:     #ff7a6b;
+
+  /* Legacy token remaps — keep existing Tailwind classes working */
+  --color-surface-base:    #070908;
+  --color-surface-raised:  #0d1110;
+  --color-surface-border:  #1f2622;
+  --color-content-primary: #e8eee9;
+  --color-content-muted:   #6b736d;
+  --color-accent:          #7cffb2;
+  --color-accent-hover:    #4ea878;
+  --color-accent-subtle:   rgba(124, 255, 178, 0.08);
+  --color-mode-shadow:     #3d433f;
+  --color-mode-advisory:   #6b736d;
+  --color-mode-gated:      #ffb86b;
+  --color-mode-autonomous: #7cffb2;
+  --color-status-ok:       #7cffb2;
+  --color-status-warn:     #ffb86b;
+  --color-status-error:    #ff7a6b;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Scrollbars ── */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-2) transparent;
+}
+::-webkit-scrollbar        { width: 5px; height: 5px; }
+::-webkit-scrollbar-track  { background: transparent; }
+::-webkit-scrollbar-thumb  { background: var(--line-2); border-radius: 0; }
+::-webkit-scrollbar-thumb:hover { background: var(--ink-4); }
+
+/* ── Autofill — force Arbiter dark bg, prevent yellow/blue flash ── */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-2) inset !important;
+  -webkit-text-fill-color: var(--ink) !important;
+  caret-color: var(--ink);
+}
+
+/* ── Date input — tint the native calendar icon to match theme ── */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: brightness(0) saturate(100%) invert(60%) sepia(20%) saturate(400%) hue-rotate(100deg);
+  opacity: 0.5;
+  cursor: pointer;
+}
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+input[type="time"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 0.9;
+}
+
+/* ── Date input text parts ── */
+input[type="date"]::-webkit-datetime-edit-fields-wrapper { color: var(--ink); }
+input[type="date"]::-webkit-datetime-edit-text          { color: var(--ink-4); }
+input[type="date"]::-webkit-datetime-edit-month-field,
+input[type="date"]::-webkit-datetime-edit-day-field,
+input[type="date"]::-webkit-datetime-edit-year-field    { color: var(--ink); }
+input[type="date"]::-webkit-datetime-edit-month-field:focus,
+input[type="date"]::-webkit-datetime-edit-day-field:focus,
+input[type="date"]::-webkit-datetime-edit-year-field:focus {
+  background: var(--accent);
+  color: #062014;
+  border-radius: 2px;
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

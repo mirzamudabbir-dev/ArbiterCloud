@@ -9,6 +9,12 @@ interface WorkloadRead {
   status: string
 }
 
+interface PaginatedWorkloadRead {
+  items: WorkloadRead[]
+  total: number
+  page: number
+}
+
 interface ValidationByClass {
   workload_class: string
   mean_co2e: number
@@ -19,11 +25,12 @@ interface ValidationByClass {
 const VARIANCE_WARN_THRESHOLD = 0.25
 
 export default function WorkloadCarbonTable() {
-  const { data: workloads } = useQuery<WorkloadRead[]>({
+  const { data } = useQuery<PaginatedWorkloadRead>({
     queryKey: ['workloads', 'completed'],
-    queryFn: () => get<WorkloadRead[]>('/api/v1/workloads?status=completed'),
+    queryFn: () => get<PaginatedWorkloadRead>('/api/v1/workloads?status=completed'),
     staleTime: 2 * 60 * 1000,
   })
+  const workloads = data?.items ?? []
 
   const { data: byClass } = useQuery<ValidationByClass[]>({
     queryKey: ['validation-by-class'],
@@ -36,41 +43,41 @@ export default function WorkloadCarbonTable() {
   )
 
   return (
-    <div className="rounded-xl border border-surface-border bg-surface-raised p-6">
-      <h2 className="mb-4 text-sm font-semibold text-content-primary">
-        Workload Carbon Variance
-      </h2>
+    <div className="rounded border border-line bg-bg-2 p-5">
+      <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+        [ workloads · carbon variance ]
+      </p>
       <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full">
           <thead>
-            <tr className="text-left text-xs text-content-muted">
-              <th className="pb-2 pr-4 font-medium">Workload</th>
-              <th className="pb-2 pr-4 font-medium">Class</th>
-              <th className="pb-2 pr-4 font-medium">Data Size</th>
-              <th className="pb-2 font-medium">CO₂e Variance</th>
+            <tr className="border-b border-line">
+              <th className="pb-3 pr-4 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Workload</th>
+              <th className="pb-3 pr-4 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Class</th>
+              <th className="pb-3 pr-4 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Data Size</th>
+              <th className="pb-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">CO₂e Variance</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-surface-border">
-            {(workloads ?? []).slice(0, 20).map((w) => {
+          <tbody>
+            {workloads.slice(0, 20).map((w) => {
               const variance = varianceByClass.get(w.workload_class) ?? null
               const isHigh = variance !== null && Math.abs(variance) > VARIANCE_WARN_THRESHOLD
               return (
-                <tr key={w.id} className="text-content-primary">
-                  <td className="py-1.5 pr-4 font-medium">{w.name}</td>
-                  <td className="py-1.5 pr-4 text-xs text-content-muted">{w.workload_class}</td>
-                  <td className="py-1.5 pr-4 tabular-nums text-content-muted">
+                <tr key={w.id} className="border-b border-line hover:bg-bg-3 transition-colors duration-[80ms]">
+                  <td className="py-3 pr-4 font-mono text-[13px] text-ink">{w.name}</td>
+                  <td className="py-3 pr-4 font-mono text-[11px] text-ink-3">{w.workload_class}</td>
+                  <td className="py-3 pr-4 text-right font-mono text-[13px] tabular-nums text-ink-3">
                     {w.data_size_gb.toFixed(1)} GB
                   </td>
-                  <td className={`py-1.5 tabular-nums ${isHigh ? 'font-semibold text-red-400' : 'text-content-muted'}`}>
+                  <td className="py-3 text-right font-mono text-[13px] tabular-nums" style={{ color: isHigh ? 'var(--danger)' : 'var(--ink-3)' }}>
                     {variance !== null ? `${(variance * 100).toFixed(1)}%` : '—'}
                   </td>
                 </tr>
               )
             })}
-            {(workloads ?? []).length === 0 && (
+            {workloads.length === 0 && (
               <tr>
-                <td colSpan={4} className="py-4 text-center text-content-muted">
-                  No completed workloads yet
+                <td colSpan={4} className="py-8 text-center font-mono text-[11px] text-ink-4">
+                  No completed workloads yet.
                 </td>
               </tr>
             )}

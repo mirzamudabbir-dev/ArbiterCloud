@@ -17,11 +17,11 @@ const MODE_DESCRIPTIONS: Record<OperationalMode, string> = {
     'Fully automated within policy guardrails. Decision log only; alerts on anomalies.',
 }
 
-const MODE_COLORS: Record<OperationalMode, string> = {
-  shadow: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300',
-  advisory: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300',
-  gated: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-300',
-  autonomous: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300',
+const MODE_DOT: Record<OperationalMode, string> = {
+  shadow:     '#3d433f',
+  advisory:   '#6b736d',
+  gated:      '#ffb86b',
+  autonomous: '#7cffb2',
 }
 
 function ModeLadder({
@@ -42,34 +42,38 @@ function ModeLadder({
       <div className="flex items-center gap-2 flex-wrap">
         {MODE_ORDER.map((m, i) => (
           <div key={m} className="flex items-center gap-2">
-            <div
-              className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                m === current
-                  ? MODE_COLORS[m] + ' ring-2 ring-indigo-500 ring-offset-1'
-                  : 'bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-600'
-              }`}
-            >
-              {m}
-            </div>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block h-1.5 w-1.5 rounded-full"
+                style={{ backgroundColor: m === current ? MODE_DOT[m] : 'var(--ink-4)' }}
+                aria-hidden="true"
+              />
+              <span
+                className="font-mono text-[11px] uppercase tracking-[0.1em]"
+                style={{ color: m === current ? MODE_DOT[m] : 'var(--ink-4)' }}
+              >
+                {m}
+              </span>
+            </span>
             {i < MODE_ORDER.length - 1 && (
-              <span className="text-gray-300 dark:text-gray-600">→</span>
+              <span className="font-mono text-[10px] text-ink-4">→</span>
             )}
           </div>
         ))}
       </div>
 
-      <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800">
-        <p className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1">
+      <div className="rounded border border-line bg-bg-3 p-4">
+        <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
           {current}
         </p>
-        <p className="text-sm text-gray-700 dark:text-gray-300">{MODE_DESCRIPTIONS[current]}</p>
+        <p className="font-mono text-[12px] text-ink-2">{MODE_DESCRIPTIONS[current]}</p>
       </div>
 
       <div className="flex gap-3">
         {canPromote && (
           <button
             onClick={onPromote}
-            className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="rounded-[6px] bg-accent px-4 py-2 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
           >
             Promote to {MODE_ORDER[idx + 1]} →
           </button>
@@ -77,7 +81,7 @@ function ModeLadder({
         {canDemote && (
           <button
             onClick={onDemote}
-            className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800"
+            className="rounded-[2px] border border-line-2 px-4 py-2 font-mono text-[12px] uppercase tracking-[0.04em] text-ink-3 hover:text-ink hover:border-line transition-colors duration-[180ms]"
           >
             ← Demote to {MODE_ORDER[idx - 1]}
           </button>
@@ -129,38 +133,38 @@ function ApiKeysSection() {
   return (
     <section aria-labelledby="api-keys-heading" className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 id="api-keys-heading" className="text-base font-semibold text-gray-900 dark:text-gray-100">
-          API Keys
-        </h2>
+        <p id="api-keys-heading" className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+          [ api · keys ]
+        </p>
         <button
           onClick={() => setCreateOpen(true)}
-          className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700"
+          className="rounded-[6px] bg-accent px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms]"
         >
-          + Create API Key
+          + Create Key
         </button>
       </div>
 
       {newKeyValue && (
         <div
           role="alert"
-          className="rounded-lg border border-green-300 bg-green-50 p-4 dark:border-green-700 dark:bg-green-950"
+          className="rounded border border-accent/40 bg-accent/5 p-4"
         >
-          <p className="mb-2 text-sm font-medium text-green-800 dark:text-green-200">
+          <p className="mb-2 font-mono text-[12px]" style={{ color: 'var(--accent)' }}>
             Copy your new API key now — it will not be shown again.
           </p>
           <div className="flex items-center gap-2">
-            <code className="flex-1 overflow-x-auto rounded bg-white px-3 py-2 text-xs font-mono text-gray-800 dark:bg-gray-800 dark:text-gray-200">
+            <code className="flex-1 overflow-x-auto rounded-[2px] border border-line bg-bg px-3 py-2 font-mono text-[12px] text-ink">
               {newKeyValue}
             </code>
             <button
               onClick={copyKey}
-              className="shrink-0 rounded-md border border-green-400 px-3 py-1.5 text-xs font-medium text-green-700 hover:bg-green-100 dark:border-green-600 dark:text-green-300"
+              className="shrink-0 rounded-[2px] border border-line-2 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3 hover:text-ink hover:border-line transition-colors duration-[120ms]"
             >
-              {copied ? 'Copied!' : 'Copy'}
+              {copied ? 'Copied' : 'Copy'}
             </button>
             <button
               onClick={() => setNewKeyValue(null)}
-              className="shrink-0 text-xs text-gray-400 hover:text-gray-600"
+              className="shrink-0 font-mono text-[12px] text-ink-4 hover:text-ink-3 transition-colors duration-[120ms]"
               aria-label="Dismiss"
             >
               ✕
@@ -170,54 +174,54 @@ function ApiKeysSection() {
       )}
 
       {createOpen && (
-        <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 p-4 dark:border-gray-700 dark:bg-gray-800">
+        <div className="flex items-center gap-3 rounded border border-line bg-bg-3 p-4">
           <input
             type="text"
             placeholder="Key name (e.g. CI Pipeline)"
             value={creatingName}
             onChange={(e) => setCreatingName(e.target.value)}
             autoFocus
-            className="flex-1 rounded-md border border-gray-300 px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100"
+            className="flex-1 h-9 rounded-[2px] border border-line-2 bg-bg px-3 font-mono text-[13px] text-ink placeholder:text-ink-4 focus:border-ink-3 focus:outline-none transition-colors duration-[120ms]"
           />
           <button
             onClick={() => createMutation.mutate(creatingName)}
             disabled={!creatingName.trim() || createMutation.isPending}
-            className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+            className="rounded-[6px] bg-accent px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] disabled:opacity-50"
           >
             {createMutation.isPending ? 'Creating…' : 'Create'}
           </button>
           <button
             onClick={() => { setCreateOpen(false); setCreatingName('') }}
-            className="text-sm text-gray-400 hover:text-gray-600"
+            className="font-mono text-[12px] text-ink-4 hover:text-ink-3 transition-colors duration-[120ms]"
           >
             Cancel
           </button>
         </div>
       )}
 
-      {isLoading && <p className="text-sm text-gray-400">Loading…</p>}
+      {isLoading && <p className="font-mono text-[11px] text-ink-4">Loading…</p>}
 
       {keys && keys.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
-          <table className="w-full text-sm" aria-label="API keys">
-            <thead className="bg-gray-50 dark:bg-gray-800">
-              <tr className="text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">Prefix</th>
-                <th className="px-4 py-3">Created</th>
-                <th className="px-4 py-3">Last used</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+        <div className="overflow-x-auto rounded border border-line">
+          <table className="w-full" aria-label="API keys">
+            <thead>
+              <tr className="border-b border-line">
+                <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Name</th>
+                <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Prefix</th>
+                <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Created</th>
+                <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Last used</th>
+                <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+            <tbody>
               {keys.map((k) => (
-                <tr key={k.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
-                  <td className="px-4 py-3 font-medium text-gray-900 dark:text-gray-100">{k.name}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-gray-500 dark:text-gray-400">{k.prefix}…</td>
-                  <td className="px-4 py-3 tabular-nums text-gray-500 dark:text-gray-400">
+                <tr key={k.id} className="border-b border-line hover:bg-bg-3 transition-colors duration-[80ms]">
+                  <td className="px-4 py-3 font-mono text-[13px] text-ink">{k.name}</td>
+                  <td className="px-4 py-3 font-mono text-[11px] text-ink-3">{k.prefix}…</td>
+                  <td className="px-4 py-3 text-right font-mono text-[13px] tabular-nums text-ink-3">
                     {new Date(k.created_at).toLocaleDateString()}
                   </td>
-                  <td className="px-4 py-3 tabular-nums text-gray-500 dark:text-gray-400">
+                  <td className="px-4 py-3 text-right font-mono text-[13px] tabular-nums text-ink-3">
                     {k.last_used_at ? new Date(k.last_used_at).toLocaleDateString() : '—'}
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -226,13 +230,13 @@ function ApiKeysSection() {
                         <button
                           onClick={() => deleteMutation.mutate(k.id)}
                           disabled={deleteMutation.isPending}
-                          className="rounded px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50"
+                          className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-danger hover:opacity-80 transition-opacity duration-[120ms]"
                         >
                           Confirm
                         </button>
                         <button
                           onClick={() => setConfirmDeleteId(null)}
-                          className="rounded px-2 py-1 text-xs text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700"
+                          className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-4 hover:text-ink-3 transition-colors duration-[120ms]"
                         >
                           Cancel
                         </button>
@@ -240,7 +244,7 @@ function ApiKeysSection() {
                     ) : (
                       <button
                         onClick={() => setConfirmDeleteId(k.id)}
-                        className="rounded px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950"
+                        className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-danger/60 hover:text-danger transition-colors duration-[120ms]"
                       >
                         Revoke
                       </button>
@@ -254,7 +258,7 @@ function ApiKeysSection() {
       )}
 
       {keys && keys.length === 0 && !createOpen && (
-        <p className="text-sm text-gray-400">No API keys. Create one to use the REST API or SDK.</p>
+        <p className="font-mono text-[11px] text-ink-4">No API keys. Create one to use the REST API or SDK.</p>
       )}
     </section>
   )
@@ -285,23 +289,23 @@ export default function SettingsPage() {
   })
 
   return (
-    <div className="space-y-8 max-w-3xl">
+    <div className="space-y-8">
       {successMessage && (
         <div
           role="status"
           aria-live="polite"
-          className="rounded-lg border border-green-300 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-700 dark:bg-green-950 dark:text-green-200"
+          className="rounded border border-accent/40 bg-accent/5 px-4 py-3"
         >
-          {successMessage}
+          <p className="font-mono text-[12px]" style={{ color: 'var(--accent)' }}>{successMessage}</p>
         </div>
       )}
 
       <section aria-labelledby="mode-heading" className="space-y-4">
         <div>
-          <h2 id="mode-heading" className="text-base font-semibold text-gray-900 dark:text-gray-100">
-            Operational Mode
-          </h2>
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+          <p id="mode-heading" className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+            [ operational · mode ]
+          </p>
+          <p className="font-mono text-[12px] text-ink-3">
             All new tenants start in shadow mode. Promotion is explicit, audited, and reversible.
           </p>
         </div>
@@ -313,7 +317,7 @@ export default function SettingsPage() {
         />
       </section>
 
-      <hr className="border-gray-200 dark:border-gray-700" />
+      <hr className="border-line" />
 
       <ApiKeysSection />
 

@@ -10,7 +10,10 @@ function fmtPct(n: number): string {
 function VarianceCell({ value }: { value: number }) {
   const isHigh = value > 0.25
   return (
-    <span className={isHigh ? 'font-semibold text-red-600 dark:text-red-400' : ''}>
+    <span
+      className="font-mono text-[13px] tabular-nums"
+      style={{ color: isHigh ? 'var(--danger)' : 'var(--ink)' }}
+    >
       {fmtPct(value)}
     </span>
   )
@@ -35,17 +38,17 @@ export default function ValidationPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100">
-          30-Day Prediction Accuracy
-        </h2>
-        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+        <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3 mb-2">
+          30-day prediction accuracy
+        </p>
+        <p className="font-mono text-[12px] text-ink-3 max-w-prose">
           Distribution of (actual − predicted) / predicted across all completed runs.
           Zero variance is ideal; above 25% triggers automatic mode demotion.{' '}
           <a
             href="/docs/METHODOLOGY.md"
             target="_blank"
             rel="noreferrer"
-            className="text-indigo-600 underline hover:text-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-400"
+            className="text-ink-2 underline hover:text-ink transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             aria-label="Methodology documentation (opens in new tab)"
           >
             Methodology
@@ -54,42 +57,40 @@ export default function ValidationPage() {
       </div>
 
       <section aria-labelledby="histogram-heading">
-        <h3 id="histogram-heading" className="mb-3 text-sm font-medium text-gray-700 dark:text-gray-300">
+        <h3 id="histogram-heading" className="mb-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
           Variance distribution
         </h3>
-        {hLoading && <p className="text-sm text-gray-400">Loading…</p>}
-        {histogram && <VarianceHistogram buckets={histogram} />}
+        {hLoading && <p className="font-mono text-[11px] text-ink-4">Loading…</p>}
+        {histogram && (
+          <div className="rounded border border-line bg-bg-2 p-4">
+            <VarianceHistogram buckets={histogram} />
+          </div>
+        )}
       </section>
 
       <section aria-labelledby="by-class-heading">
-        <h3 id="by-class-heading" className="mb-3 text-sm font-medium text-gray-700 dark:text-gray-300">
+        <h3 id="by-class-heading" className="mb-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
           By workload class
         </h3>
-        {cLoading && <p className="text-sm text-gray-400">Loading…</p>}
+        {cLoading && <p className="font-mono text-[11px] text-ink-4">Loading…</p>}
         {byClass && (
-          <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
-            <table className="w-full text-sm" aria-label="Variance by workload class">
-              <thead className="bg-gray-50 dark:bg-gray-800">
-                <tr className="text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                  <th className="px-4 py-3">Class</th>
-                  <th className="px-4 py-3">p50 variance</th>
-                  <th className="px-4 py-3">p90 variance</th>
-                  <th className="px-4 py-3">Samples (30d)</th>
+          <div className="overflow-x-auto rounded border border-line">
+            <table className="w-full" aria-label="Variance by workload class">
+              <thead>
+                <tr className="border-b border-line">
+                  <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Class</th>
+                  <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">p50 variance</th>
+                  <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">p90 variance</th>
+                  <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Samples (30d)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+              <tbody>
                 {byClass.map((row) => (
-                  <tr key={row.workload_class} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
-                    <td className="px-4 py-3 font-mono text-gray-700 dark:text-gray-300">
-                      {row.workload_class}
-                    </td>
-                    <td className="px-4 py-3 tabular-nums">
-                      <VarianceCell value={row.variance_p50} />
-                    </td>
-                    <td className="px-4 py-3 tabular-nums">
-                      <VarianceCell value={row.variance_p90} />
-                    </td>
-                    <td className="px-4 py-3 tabular-nums text-gray-500 dark:text-gray-400">
+                  <tr key={row.workload_class} className="border-b border-line hover:bg-bg-3 transition-colors duration-[80ms]">
+                    <td className="px-4 py-3 font-mono text-[13px] text-ink">{row.workload_class}</td>
+                    <td className="px-4 py-3 text-right"><VarianceCell value={row.variance_p50} /></td>
+                    <td className="px-4 py-3 text-right"><VarianceCell value={row.variance_p90} /></td>
+                    <td className="px-4 py-3 text-right font-mono text-[13px] tabular-nums text-ink-3">
                       {row.sample_count.toLocaleString()}
                     </td>
                   </tr>
@@ -101,32 +102,28 @@ export default function ValidationPage() {
       </section>
 
       <section aria-labelledby="by-model-heading">
-        <h3 id="by-model-heading" className="mb-3 text-sm font-medium text-gray-700 dark:text-gray-300">
+        <h3 id="by-model-heading" className="mb-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
           By model
         </h3>
-        {mLoading && <p className="text-sm text-gray-400">Loading…</p>}
+        {mLoading && <p className="font-mono text-[11px] text-ink-4">Loading…</p>}
         {byModel && (
-          <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
-            <table className="w-full text-sm" aria-label="Variance by model">
-              <thead className="bg-gray-50 dark:bg-gray-800">
-                <tr className="text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                  <th className="px-4 py-3">Model</th>
-                  <th className="px-4 py-3">p50 variance</th>
-                  <th className="px-4 py-3">p90 variance</th>
-                  <th className="px-4 py-3">Samples (30d)</th>
+          <div className="overflow-x-auto rounded border border-line">
+            <table className="w-full" aria-label="Variance by model">
+              <thead>
+                <tr className="border-b border-line">
+                  <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Model</th>
+                  <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">p50 variance</th>
+                  <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">p90 variance</th>
+                  <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Samples (30d)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+              <tbody>
                 {byModel.map((row) => (
-                  <tr key={row.model} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
-                    <td className="px-4 py-3 font-mono text-gray-700 dark:text-gray-300">{row.model}</td>
-                    <td className="px-4 py-3 tabular-nums">
-                      <VarianceCell value={row.variance_p50} />
-                    </td>
-                    <td className="px-4 py-3 tabular-nums">
-                      <VarianceCell value={row.variance_p90} />
-                    </td>
-                    <td className="px-4 py-3 tabular-nums text-gray-500 dark:text-gray-400">
+                  <tr key={row.model} className="border-b border-line hover:bg-bg-3 transition-colors duration-[80ms]">
+                    <td className="px-4 py-3 font-mono text-[13px] text-ink">{row.model}</td>
+                    <td className="px-4 py-3 text-right"><VarianceCell value={row.variance_p50} /></td>
+                    <td className="px-4 py-3 text-right"><VarianceCell value={row.variance_p90} /></td>
+                    <td className="px-4 py-3 text-right font-mono text-[13px] tabular-nums text-ink-3">
                       {row.sample_count.toLocaleString()}
                     </td>
                   </tr>

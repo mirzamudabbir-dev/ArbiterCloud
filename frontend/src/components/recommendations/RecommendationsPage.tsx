@@ -33,7 +33,7 @@ function ApplyButton({ workloadId, mode }: ApplyButtonProps) {
         <button
           disabled
           aria-disabled="true"
-          className="rounded-md bg-indigo-400 px-3 py-1.5 text-sm font-medium text-white opacity-50 cursor-not-allowed"
+          className="rounded-[6px] bg-accent px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] opacity-40 cursor-not-allowed"
         >
           Apply
         </button>
@@ -45,7 +45,7 @@ function ApplyButton({ workloadId, mode }: ApplyButtonProps) {
     <button
       onClick={() => mutate()}
       disabled={isPending}
-      className="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-60"
+      className="rounded-[6px] bg-accent px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent disabled:opacity-50"
     >
       {isPending ? 'Applying…' : 'Apply'}
     </button>
@@ -68,48 +68,52 @@ export default function RecommendationsPage() {
   return (
     <div className="space-y-4">
       {mode === 'shadow' && (
-        <div className="rounded-lg border border-yellow-300 bg-yellow-50 px-4 py-3 text-sm text-yellow-800 dark:border-yellow-700 dark:bg-yellow-950 dark:text-yellow-200">
-          You are in <strong>shadow mode</strong>. Recommendations are generated but Apply is disabled.{' '}
-          <Link to="/settings" className="font-medium underline">
-            Promote to advisory
-          </Link>{' '}
-          to start applying.
+        <div className="rounded border border-warn/30 bg-warn/5 px-4 py-3">
+          <p className="font-mono text-[12px] text-warn">
+            Shadow mode — recommendations generated but Apply is disabled.{' '}
+            <Link to="/settings" className="underline text-ink-2 hover:text-ink transition-colors duration-[120ms]">
+              Promote to advisory
+            </Link>{' '}
+            to start applying.
+          </p>
         </div>
       )}
 
-      {isLoading && <p className="text-sm text-gray-500 dark:text-gray-400">Loading…</p>}
+      {isLoading && <p className="font-mono text-[11px] text-ink-4">Loading…</p>}
       {isError && (
-        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+        <p role="alert" className="font-mono text-[11px] text-danger">
           Failed to load recommendations.
         </p>
       )}
 
       {data && data.items.length === 0 && (
-        <div className="rounded-lg border border-gray-200 px-6 py-10 text-center text-sm text-gray-400 dark:border-gray-700">
-          No recommendations waiting. Workloads in optimizing or profiling state will appear here.
+        <div className="rounded border border-line px-6 py-10 text-center">
+          <p className="font-mono text-[11px] text-ink-4">
+            No recommendations waiting. Workloads in optimizing or profiling state will appear here.
+          </p>
         </div>
       )}
 
       {data && data.items.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
-          <table className="w-full text-sm">
-            <thead className="bg-gray-50 dark:bg-gray-800">
-              <tr className="text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                <th className="px-4 py-3">Workload</th>
-                <th className="px-4 py-3">Class</th>
-                <th className="px-4 py-3">Model</th>
-                <th className="px-4 py-3">Region</th>
-                <th className="px-4 py-3">Submitted</th>
-                <th className="px-4 py-3 text-right">Action</th>
+        <div className="overflow-x-auto rounded border border-line">
+          <table className="w-full">
+            <thead>
+              <tr className="border-b border-line">
+                <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Workload</th>
+                <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Class</th>
+                <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Model</th>
+                <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Region</th>
+                <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Submitted</th>
+                <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+            <tbody>
               {data.items.map((w) => (
-                <tr key={w.id} className="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                <tr key={w.id} className="border-b border-line hover:bg-bg-3 transition-colors duration-[80ms]">
                   <td className="px-4 py-3">
                     <Link
                       to={`/workloads/${w.id}`}
-                      className="font-mono text-indigo-600 hover:underline focus-visible:underline dark:text-indigo-400"
+                      className="font-mono text-[13px] text-accent hover:underline focus-visible:underline"
                     >
                       {w.id}
                     </Link>
@@ -117,11 +121,11 @@ export default function RecommendationsPage() {
                   <td className="px-4 py-3">
                     <StatusBadge value={w.workload_class} variant="class" />
                   </td>
-                  <td className="px-4 py-3 text-gray-700 dark:text-gray-300">{w.name}</td>
-                  <td className="px-4 py-3 font-mono text-gray-500 dark:text-gray-400">
+                  <td className="px-4 py-3 font-mono text-[13px] text-ink">{w.name}</td>
+                  <td className="px-4 py-3 font-mono text-[13px] text-ink-3">
                     {w.allowed_regions.length > 0 ? w.allowed_regions[0] : '—'}
                   </td>
-                  <td className="px-4 py-3 tabular-nums text-gray-500 dark:text-gray-400">
+                  <td className="px-4 py-3 text-right font-mono text-[13px] tabular-nums text-ink-3">
                     {new Date(w.created_at).toLocaleDateString()}
                   </td>
                   <td className="px-4 py-3 text-right">

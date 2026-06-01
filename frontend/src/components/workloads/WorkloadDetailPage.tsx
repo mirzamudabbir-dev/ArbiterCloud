@@ -15,28 +15,39 @@ function fmtPct(n: number): string {
 }
 
 const SOURCE_LABELS: Record<WorkloadProfile['source'], string> = {
-  telemetry: 'Telemetry',
-  model_estimate: 'Model estimate',
+  telemetry:           'Telemetry',
+  model_estimate:      'Model estimate',
   similarity_estimate: 'Similarity estimate',
-  fallback: 'Fallback default',
+  fallback:            'Fallback default',
 }
 
-const SOURCE_STYLES: Record<WorkloadProfile['source'], string> = {
-  telemetry: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300',
-  model_estimate: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300',
-  similarity_estimate: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300',
-  fallback: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300',
+const SOURCE_DOT: Record<WorkloadProfile['source'], string> = {
+  telemetry:           'var(--accent)',
+  model_estimate:      'var(--ink-3)',
+  similarity_estimate: 'var(--warn)',
+  fallback:            'var(--danger)',
 }
 
 function ConfidenceBar({ value }: { value: number }) {
   const pct = Math.round(value * 100)
-  const color = value >= 0.7 ? 'bg-green-500' : value >= 0.5 ? 'bg-yellow-500' : 'bg-red-500'
+  const barColor = value >= 0.7 ? 'var(--accent)' : value >= 0.5 ? 'var(--warn)' : 'var(--danger)'
   return (
     <div className="flex items-center gap-2">
-      <div className="h-2 w-32 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
-        <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} aria-hidden="true" />
+      <div
+        className="h-1.5 w-32 overflow-hidden rounded-full"
+        style={{ backgroundColor: 'var(--line-2)' }}
+        role="meter"
+        aria-valuenow={pct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
+        <div
+          className="h-full"
+          style={{ width: `${pct}%`, backgroundColor: barColor }}
+          aria-hidden="true"
+        />
       </div>
-      <span className="text-sm tabular-nums">{fmtPct(value)}</span>
+      <span className="font-mono text-[13px] tabular-nums text-ink">{fmtPct(value)}</span>
     </div>
   )
 }
@@ -65,12 +76,12 @@ export default function WorkloadDetailPage() {
   })
 
   if (wLoading) {
-    return <p className="text-sm text-gray-500 dark:text-gray-400">Loading…</p>
+    return <p className="font-mono text-[11px] text-ink-4">Loading…</p>
   }
 
   if (wError || !workload) {
     return (
-      <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+      <p role="alert" className="font-mono text-[11px] text-danger">
         Workload not found.
       </p>
     )
@@ -78,80 +89,83 @@ export default function WorkloadDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-        <Link to="/workloads" className="hover:underline focus-visible:underline">
-          Workloads
+      <div className="flex items-center gap-1.5 font-mono text-[11px] text-ink-3">
+        <Link to="/workloads" className="hover:text-ink transition-colors duration-[120ms] focus-visible:underline">
+          workloads
         </Link>
-        <span>/</span>
-        <span className="font-mono text-gray-700 dark:text-gray-300">{workload.id}</span>
+        <span className="text-ink-4">/</span>
+        <span className="text-ink">{workload.id}</span>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{workload.name}</h2>
+        <h2 className="font-mono text-[16px] text-ink">{workload.name}</h2>
         <StatusBadge value={workload.workload_class} variant="class" />
         <StatusBadge value={workload.status} variant="status" />
       </div>
 
-      <section aria-labelledby="config-heading" className="rounded-lg border border-gray-200 p-5 dark:border-gray-700">
-        <h3 id="config-heading" className="mb-4 text-sm font-semibold text-gray-900 dark:text-gray-100">
-          Submitted configuration
-        </h3>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
+      <section aria-labelledby="config-heading" className="rounded border border-line bg-bg-2 p-5">
+        <p id="config-heading" className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+          [ config · submitted ]
+        </p>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
           <div>
-            <dt className="text-gray-500 dark:text-gray-400">Framework</dt>
-            <dd className="font-mono">{workload.framework}</dd>
+            <dt className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Framework</dt>
+            <dd className="font-mono text-[13px] text-ink">{workload.framework}</dd>
           </div>
           <div>
-            <dt className="text-gray-500 dark:text-gray-400">Allowed regions</dt>
-            <dd className="font-mono">{workload.allowed_regions.join(', ') || '—'}</dd>
+            <dt className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Allowed regions</dt>
+            <dd className="font-mono text-[13px] text-ink">{workload.allowed_regions.join(', ') || '—'}</dd>
           </div>
           <div>
-            <dt className="text-gray-500 dark:text-gray-400">Data location</dt>
-            <dd className="font-mono truncate">{workload.data_location}</dd>
+            <dt className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Data location</dt>
+            <dd className="font-mono text-[13px] text-ink truncate">{workload.data_location}</dd>
           </div>
           <div>
-            <dt className="text-gray-500 dark:text-gray-400">Data size</dt>
-            <dd className="tabular-nums">{workload.data_size_gb} GB</dd>
+            <dt className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Data size</dt>
+            <dd className="font-mono text-[13px] tabular-nums text-ink">{workload.data_size_gb} GB</dd>
           </div>
           <div>
-            <dt className="text-gray-500 dark:text-gray-400">Submitted</dt>
-            <dd className="tabular-nums">{new Date(workload.created_at).toLocaleString()}</dd>
+            <dt className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Submitted</dt>
+            <dd className="font-mono text-[13px] tabular-nums text-ink">{new Date(workload.created_at).toLocaleString()}</dd>
           </div>
         </dl>
       </section>
 
-      <section aria-labelledby="profile-heading" className="rounded-lg border border-gray-200 p-5 dark:border-gray-700">
-        <h3 id="profile-heading" className="mb-4 text-sm font-semibold text-gray-900 dark:text-gray-100">
-          Profile
-        </h3>
-        {pLoading && <p className="text-sm text-gray-400">Loading profile…</p>}
+      <section aria-labelledby="profile-heading" className="rounded border border-line bg-bg-2 p-5">
+        <p id="profile-heading" className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+          [ profile · energy / cost / carbon ]
+        </p>
+        {pLoading && <p className="font-mono text-[11px] text-ink-4">Loading profile…</p>}
         {profile && (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               <div>
-                <p className="text-xs text-gray-500 dark:text-gray-400">Energy</p>
-                <p className="mt-1 font-semibold tabular-nums">{profile.energy_kwh.toFixed(2)} kWh</p>
+                <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Energy</p>
+                <p className="font-serif text-[22px] font-light tabular-nums text-ink leading-none">{profile.energy_kwh.toFixed(2)} kWh</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 dark:text-gray-400">CO₂e</p>
-                <p className="mt-1 font-semibold tabular-nums">{profile.co2e_kg.toFixed(2)} kg</p>
+                <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">CO₂e</p>
+                <p className="font-serif text-[22px] font-light tabular-nums text-ink leading-none">{profile.co2e_kg.toFixed(2)} kg</p>
               </div>
               <div>
-                <p className="text-xs text-gray-500 dark:text-gray-400">Estimated cost</p>
-                <p className="mt-1 font-semibold tabular-nums">{fmtUsd(profile.cost_usd)}</p>
+                <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Estimated cost</p>
+                <p className="font-serif text-[22px] font-light tabular-nums text-ink leading-none">{fmtUsd(profile.cost_usd)}</p>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="flex flex-wrap items-center gap-6">
               <div>
-                <p className="mb-1 text-xs text-gray-500 dark:text-gray-400">Confidence</p>
+                <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Confidence</p>
                 <ConfidenceBar value={profile.confidence} />
               </div>
               <div>
-                <p className="mb-1 text-xs text-gray-500 dark:text-gray-400">Source</p>
-                <span
-                  className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-medium ${SOURCE_STYLES[profile.source]}`}
-                >
-                  {SOURCE_LABELS[profile.source]}
+                <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Source</p>
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className="inline-block h-1 w-1 rounded-full"
+                    style={{ backgroundColor: SOURCE_DOT[profile.source] }}
+                    aria-hidden="true"
+                  />
+                  <span className="font-mono text-[11px] text-ink-3">{SOURCE_LABELS[profile.source]}</span>
                 </span>
               </div>
             </div>
@@ -160,11 +174,11 @@ export default function WorkloadDetailPage() {
       </section>
 
       {showRec && (
-        <section aria-labelledby="optimizer-heading" className="rounded-lg border border-gray-200 p-5 dark:border-gray-700">
-          <h3 id="optimizer-heading" className="mb-4 text-sm font-semibold text-gray-900 dark:text-gray-100">
-            Optimizer output
-          </h3>
-          {rLoading && <p className="text-sm text-gray-400">Loading recommendation…</p>}
+        <section aria-labelledby="optimizer-heading" className="rounded border border-line bg-bg-2 p-5">
+          <p id="optimizer-heading" className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+            [ optimizer · output ]
+          </p>
+          {rLoading && <p className="font-mono text-[11px] text-ink-4">Loading recommendation…</p>}
           {recData && <RecommendationPanel data={recData} />}
         </section>
       )}

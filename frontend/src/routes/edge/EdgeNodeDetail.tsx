@@ -3,39 +3,58 @@ import { useQuery } from '@tanstack/react-query'
 import { get } from '@/lib/api'
 import type { EdgeNodeDetail, EdgeNodeStatus, EdgeWorkloadAssignment } from '@/types/api'
 
-const STATUS_STYLES: Record<EdgeNodeStatus, string> = {
-  online: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300',
-  degraded: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300',
-  offline: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300',
+const STATUS_DOT: Record<EdgeNodeStatus, string> = {
+  online:   '#7cffb2',
+  degraded: '#ffb86b',
+  offline:  '#ff7a6b',
+}
+
+const STATUS_TEXT: Record<EdgeNodeStatus, string> = {
+  online:   '#6b736d',
+  degraded: '#ffb86b',
+  offline:  '#ff7a6b',
 }
 
 function NodeStatusBadge({ status }: { status: string }) {
-  const style = STATUS_STYLES[status as EdgeNodeStatus] ?? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300'
+  const s = status as EdgeNodeStatus
+  const dot  = STATUS_DOT[s]  ?? '#3d433f'
+  const text = STATUS_TEXT[s] ?? '#6b736d'
   return (
-    <span className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-medium ${style}`}>
-      {status.charAt(0).toUpperCase() + status.slice(1)}
+    <span className="inline-flex items-center gap-1.5">
+      <span
+        className="inline-block h-1.5 w-1.5 rounded-full"
+        style={{ backgroundColor: dot }}
+        aria-hidden="true"
+      />
+      <span className="font-mono text-[11px] uppercase tracking-[0.08em]" style={{ color: text }}>
+        {status}
+      </span>
     </span>
   )
 }
 
 function CapacityGauge({ label, value }: { label: string; value: number }) {
   const pct = Math.round(Math.min(100, Math.max(0, value)))
-  const color = pct >= 80 ? 'bg-red-500' : pct >= 50 ? 'bg-yellow-500' : 'bg-green-500'
+  const barColor = pct >= 80 ? 'var(--danger)' : pct >= 50 ? 'var(--warn)' : 'var(--accent)'
   return (
-    <div className="flex flex-col gap-1">
-      <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
-        <span>{label}</span>
-        <span className="tabular-nums font-medium text-gray-900 dark:text-gray-100">{pct}%</span>
+    <div className="flex flex-col gap-1.5">
+      <div className="flex items-center justify-between">
+        <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-ink-4">{label}</span>
+        <span className="font-mono text-[13px] tabular-nums text-ink">{pct}%</span>
       </div>
       <div
-        className="h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700"
+        className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--line-2)]"
         role="meter"
         aria-valuenow={pct}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-label={label}
       >
-        <div className={`h-full rounded-full ${color}`} style={{ width: `${pct}%` }} aria-hidden="true" />
+        <div
+          className="h-full rounded-full transition-all duration-[400ms]"
+          style={{ width: `${pct}%`, backgroundColor: barColor }}
+          aria-hidden="true"
+        />
       </div>
     </div>
   )
@@ -43,9 +62,9 @@ function CapacityGauge({ label, value }: { label: string; value: number }) {
 
 function StatTile({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border border-gray-200 p-3 dark:border-gray-700">
-      <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
-      <p className="mt-0.5 font-mono text-sm font-medium text-gray-900 dark:text-gray-100">{value}</p>
+    <div className="rounded border border-line bg-bg-3 p-3">
+      <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-4">{label}</p>
+      <p className="mt-0.5 font-mono text-[13px] text-ink">{value}</p>
     </div>
   )
 }
@@ -76,12 +95,12 @@ export default function EdgeNodeDetailPage() {
   const nodeAssignments = assignments?.filter((a) => a.node_id === id) ?? []
 
   if (isLoading) {
-    return <p className="text-sm text-gray-500 dark:text-gray-400">Loading node…</p>
+    return <p className="font-mono text-[11px] text-ink-4">Loading node…</p>
   }
 
   if (isError || !node) {
     return (
-      <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+      <p role="alert" className="font-mono text-[11px] text-danger">
         Edge node not found.
       </p>
     )
@@ -98,29 +117,29 @@ export default function EdgeNodeDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
-        <Link to="/edge" className="hover:underline focus-visible:underline">
+      <div className="flex items-center gap-2 font-mono text-[11px] text-ink-4">
+        <Link to="/edge" className="hover:text-ink-3 transition-colors duration-[120ms]">
           Edge Nodes
         </Link>
         <span>/</span>
-        <span className="font-mono text-gray-700 dark:text-gray-300">{node.name}</span>
+        <span className="text-ink-3">{node.name}</span>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{node.name}</h2>
+        <p className="font-mono text-[13px] text-ink">{node.name}</p>
         <NodeStatusBadge status={node.status} />
-        <span className="text-sm text-gray-500 dark:text-gray-400">{node.location}</span>
-        <span className="font-mono text-sm text-gray-500 dark:text-gray-400">{node.region_code}</span>
+        <span className="font-mono text-[12px] text-ink-4">{node.location}</span>
+        <span className="font-mono text-[12px] text-ink-4">{node.region_code}</span>
       </div>
 
       {latestHeartbeat && (
         <section
           aria-labelledby="capacity-heading"
-          className="rounded-lg border border-gray-200 p-5 dark:border-gray-700"
+          className="rounded border border-line bg-bg-2 p-5"
         >
-          <h3 id="capacity-heading" className="mb-4 text-sm font-semibold text-gray-900 dark:text-gray-100">
-            Capacity
-          </h3>
+          <p id="capacity-heading" className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+            [ capacity ]
+          </p>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <CapacityGauge label="Available capacity" value={latestHeartbeat.available_capacity_pct} />
             <CapacityGauge label="Current load" value={latestHeartbeat.current_load_pct} />
@@ -131,11 +150,11 @@ export default function EdgeNodeDetailPage() {
       {metricEntries.length > 0 && (
         <section
           aria-labelledby="metrics-heading"
-          className="rounded-lg border border-gray-200 p-5 dark:border-gray-700"
+          className="rounded border border-line bg-bg-2 p-5"
         >
-          <h3 id="metrics-heading" className="mb-4 text-sm font-semibold text-gray-900 dark:text-gray-100">
-            Latest metrics
-          </h3>
+          <p id="metrics-heading" className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+            [ latest · metrics ]
+          </p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {metricEntries.map(({ label, value }) => (
               <StatTile key={label} label={label} value={value} />
@@ -147,17 +166,18 @@ export default function EdgeNodeDetailPage() {
       {latestHeartbeat && latestHeartbeat.active_workload_ids.length > 0 && (
         <section
           aria-labelledby="active-heading"
-          className="rounded-lg border border-gray-200 p-5 dark:border-gray-700"
+          className="rounded border border-line bg-bg-2 p-5"
         >
-          <h3 id="active-heading" className="mb-4 text-sm font-semibold text-gray-900 dark:text-gray-100">
-            Active workloads
-          </h3>
+          <p id="active-heading" className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+            [ active · workloads ]
+          </p>
           <ul className="space-y-1">
             {latestHeartbeat.active_workload_ids.map((wid) => (
               <li key={wid}>
                 <Link
                   to={`/workloads/${wid}`}
-                  className="font-mono text-sm text-blue-600 hover:underline dark:text-blue-400"
+                  className="font-mono text-[13px] transition-colors duration-[120ms]"
+                  style={{ color: 'var(--accent)' }}
                 >
                   {wid}
                 </Link>
@@ -169,38 +189,39 @@ export default function EdgeNodeDetailPage() {
 
       <section
         aria-labelledby="assignments-heading"
-        className="rounded-lg border border-gray-200 p-5 dark:border-gray-700"
+        className="rounded border border-line bg-bg-2 p-5"
       >
-        <h3 id="assignments-heading" className="mb-4 text-sm font-semibold text-gray-900 dark:text-gray-100">
-          Assignments
-        </h3>
+        <p id="assignments-heading" className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+          [ assignments ]
+        </p>
         {nodeAssignments.length === 0 ? (
-          <p className="text-sm text-gray-500 dark:text-gray-400">No assignments for this node.</p>
+          <p className="font-mono text-[11px] text-ink-4">No assignments for this node.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm" aria-label="Node assignments">
+          <div className="overflow-x-auto rounded border border-line">
+            <table className="w-full" aria-label="Node assignments">
               <thead>
-                <tr className="border-b border-gray-200 text-left text-xs font-medium uppercase tracking-wide text-gray-500 dark:border-gray-700 dark:text-gray-400">
-                  <th className="pb-2 pr-4">Workload</th>
-                  <th className="pb-2 pr-4">Assigned at</th>
-                  <th className="pb-2">Status</th>
+                <tr className="border-b border-line">
+                  <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Workload</th>
+                  <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Assigned at</th>
+                  <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+              <tbody>
                 {nodeAssignments.map((a) => (
-                  <tr key={a.id}>
-                    <td className="py-2 pr-4">
+                  <tr key={a.id} className="border-b border-line hover:bg-bg-3 transition-colors duration-[80ms]">
+                    <td className="px-4 py-3">
                       <Link
                         to={`/workloads/${a.workload_id}`}
-                        className="font-mono text-blue-600 hover:underline dark:text-blue-400"
+                        className="font-mono text-[13px] transition-colors duration-[120ms]"
+                        style={{ color: 'var(--accent)' }}
                       >
                         {a.workload_id}
                       </Link>
                     </td>
-                    <td className="py-2 pr-4 tabular-nums text-gray-600 dark:text-gray-400">
+                    <td className="px-4 py-3 text-right font-mono text-[13px] tabular-nums text-ink-3">
                       {relativeTime(a.assigned_at)}
                     </td>
-                    <td className="py-2 text-gray-700 dark:text-gray-300">{a.status}</td>
+                    <td className="px-4 py-3 text-right font-mono text-[13px] text-ink-3">{a.status}</td>
                   </tr>
                 ))}
               </tbody>
