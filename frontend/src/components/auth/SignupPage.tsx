@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useState } from 'react'
 import { post } from '@/lib/api'
 import { useAuthStore } from '@/store/authStore'
@@ -30,6 +30,8 @@ export default function SignupPage() {
   const navigate = useNavigate()
   const setAuth = useAuthStore((s) => s.setAuth)
   const [apiError, setApiError] = useState<string | null>(null)
+  const [searchParams] = useSearchParams()
+  const inviteToken = searchParams.get('invite')
 
   const {
     register,
@@ -40,7 +42,10 @@ export default function SignupPage() {
   async function onSubmit(data: FormData) {
     setApiError(null)
     try {
-      const res = await post<TokenResponse>('/api/v1/auth/register', data)
+      const res = await post<TokenResponse>('/api/v1/auth/register', {
+        ...data,
+        ...(inviteToken ? { invite_token: inviteToken } : {}),
+      })
       setAuth({
         accessToken: res.access_token,
         refreshToken: res.refresh_token,

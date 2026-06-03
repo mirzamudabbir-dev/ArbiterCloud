@@ -26,3 +26,6 @@ class Settings(BaseSettings):
     sentry_dsn: str = ""
     otel_exporter_otlp_endpoint: str = ""
     otel_service_name: str = "carbon-platform"
+
+    arbiter_invite_only: bool = True
+    app_base_url: str = "http://localhost:5173"

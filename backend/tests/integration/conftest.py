@@ -1,9 +1,15 @@
 """Shared fixtures for integration tests."""
+import os
 import uuid
 from collections.abc import AsyncGenerator
 
 import httpx
 import pytest
+
+# Disable invite-only gate for all integration tests by default so that
+# the shared register helper works without a token. Invite-specific tests
+# override this per-function via monkeypatch.
+os.environ.setdefault("ARBITER_INVITE_ONLY", "false")
 
 from app.db.session import get_session
 from app.models.catalog import AIModel

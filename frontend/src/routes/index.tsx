@@ -1,6 +1,8 @@
 import { createBrowserRouter } from 'react-router-dom'
 import RequireAuth from '@/components/auth/RequireAuth'
+import AdminRoute from '@/components/auth/AdminRoute'
 import AppLayout from '@/components/layout/AppLayout'
+import AdminLayout from '@/components/admin/AdminLayout'
 import LoginPage from '@/components/auth/LoginPage'
 import SignupPage from '@/components/auth/SignupPage'
 import OverviewPage from '@/components/overview/OverviewPage'
@@ -15,6 +17,12 @@ import GreenComputePage from '@/routes/green-compute'
 import UnitEconomicsPage from '@/routes/unit-economics'
 import EdgeNodesPage from '@/routes/edge'
 import EdgeNodeDetailPage from '@/routes/edge/EdgeNodeDetail'
+import AdminIndexPage from '@/routes/admin'
+import InvitesPage from '@/routes/admin/invites'
+import UsersPage from '@/routes/admin/users'
+import TenantsPage from '@/routes/admin/tenants'
+import SystemPage from '@/routes/admin/system'
+import AuditPage from '@/routes/admin/audit'
 
 export const router = createBrowserRouter([
   {
@@ -23,6 +31,10 @@ export const router = createBrowserRouter([
   },
   {
     path: '/signup',
+    element: <SignupPage />,
+  },
+  {
+    path: '/register',
     element: <SignupPage />,
   },
   {
@@ -43,6 +55,23 @@ export const router = createBrowserRouter([
           { path: 'unit-economics', element: <UnitEconomicsPage /> },
           { path: 'edge', element: <EdgeNodesPage /> },
           { path: 'edge/:id', element: <EdgeNodeDetailPage /> },
+          {
+            path: 'admin',
+            element: <AdminRoute />,
+            children: [
+              {
+                element: <AdminLayout />,
+                children: [
+                  { index: true, element: <AdminIndexPage /> },
+                  { path: 'invites', element: <InvitesPage /> },
+                  { path: 'users', element: <UsersPage /> },
+                  { path: 'tenants', element: <TenantsPage /> },
+                  { path: 'system', element: <SystemPage /> },
+                  { path: 'audit', element: <AuditPage /> },
+                ],
+              },
+            ],
+          },
         ],
       },
     ],

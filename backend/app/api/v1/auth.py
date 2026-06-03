@@ -1,6 +1,7 @@
 import uuid
 
 from fastapi import APIRouter, Depends, status
+from redis.asyncio import Redis
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -15,7 +16,7 @@ from app.core.auth import (
 from app.core.enums import UserRole
 from app.core.exceptions import AuthenticationError, AuthorizationError, NotFoundError
 from app.core.security import generate_api_key, hash_api_key
-from app.deps import CurrentUser, get_current_user, get_db, get_unscoped_db
+from app.deps import CurrentUser, get_current_user, get_db, get_redis, get_unscoped_db
 from app.models.tenant import Tenant
 from app.models.user import ApiKey, User
 from app.schemas.auth import (
@@ -26,6 +27,7 @@ from app.schemas.auth import (
     TokenResponse,
 )
 from app.schemas.user import ApiKeyCreate, ApiKeyRead
+from app.services import invite_service
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 _settings = Settings()
@@ -35,7 +37,19 @@ _settings = Settings()
 async def register(
     body: RegisterRequest,
     db: AsyncSession = Depends(get_unscoped_db),
+    redis: Redis = Depends(get_redis),  # type: ignore[type-arg]
 ) -> TokenResponse:
+    if _settings.arbiter_invite_only:
+        if not body.invite_token:
+            raise AuthorizationError(
+                "Registration is currently invite-only. Your invite link may have expired."
+            )
+        invite = await invite_service.validate_invite(body.invite_token, db, redis)
+        if invite is None:
+            raise AuthorizationError(
+                "Registration is currently invite-only. Your invite link may have expired."
+            )
+
     existing = await db.execute(select(User).where(User.email == body.email))
     if existing.scalar_one_or_none() is not None:
         raise AuthorizationError("Email already registered")
@@ -53,6 +67,10 @@ async def register(
     )
     db.add(tenant)
     db.add(user)
+    await db.flush()
+
+    if _settings.arbiter_invite_only and body.invite_token:
+        await invite_service.consume_invite(body.invite_token, user_id, db, redis)
 
     access_token = create_access_token(user_id, tenant_id, UserRole.ADMIN, _settings)
     refresh_token, _ = create_refresh_token(user_id, _settings)

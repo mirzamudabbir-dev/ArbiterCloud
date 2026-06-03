@@ -24,6 +24,7 @@ class UserRead(BaseModel):
     tenant_id: uuid.UUID
     email: str
     role: UserRole
+    is_active: bool
     created_at: datetime
     updated_at: datetime
 

@@ -20,6 +20,7 @@ class User(Base, TenantScopedMixin, TimestampMixin):
         String(20), nullable=False, default=UserRole.ENGINEER
     )
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    is_active: Mapped[bool] = mapped_column(nullable=False, default=True, server_default="true")
 
 
 class ApiKey(Base, TenantScopedMixin, TimestampMixin):

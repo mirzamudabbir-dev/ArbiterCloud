@@ -10,6 +10,7 @@ class RegisterRequest(BaseModel):
     tenant_name: str
     email: EmailStr
     password: str
+    invite_token: str | None = None
 
 
 class LoginRequest(BaseModel):

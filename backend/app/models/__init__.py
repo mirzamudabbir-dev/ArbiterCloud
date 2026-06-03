@@ -1,5 +1,6 @@
 from app.models.audit import AuditLog
 from app.models.base import Base, TenantScopedMixin, TimestampMixin
+from app.models.invite import Invite
 from app.models.calibration import CalibrationJob
 from app.models.carbon import CarbonIntensitySample, Region
 from app.models.catalog import AIModel, EfficiencyProfile, Hardware
@@ -19,6 +20,7 @@ __all__ = [
     "Tenant",
     "User",
     "ApiKey",
+    "Invite",
     "Workload",
     "WorkloadProfile",
     "WorkloadRun",
