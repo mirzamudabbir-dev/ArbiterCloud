@@ -67,7 +67,7 @@ export default function WorkloadDetailPage() {
     enabled: Boolean(id),
   })
 
-  const showRec = workload?.status === 'recommendation_ready' || workload?.status === 'data_request'
+  const showRec = workload?.status === 'recommendation_ready' || workload?.status === 'data_requested'
 
   const { data: recData, isLoading: rLoading } = useQuery<RecommendationOrDataRequest>({
     queryKey: ['workloads', id, 'recommendation'],

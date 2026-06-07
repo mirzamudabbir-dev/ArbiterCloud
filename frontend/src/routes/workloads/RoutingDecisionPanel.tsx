@@ -6,8 +6,8 @@ import type { RoutingDecision, RoutingTier, TenantMode, WorkloadStatus, Recommen
 
 const ELIGIBLE_STATUSES: WorkloadStatus[] = [
   'recommendation_ready',
-  'data_request',
-  'executing',
+  'data_requested',
+  'running',
   'completed',
   'failed',
 ]

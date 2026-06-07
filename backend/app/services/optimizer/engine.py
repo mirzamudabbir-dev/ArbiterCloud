@@ -6,6 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapters.hardware.registry import HardwareRegistry
+from app.core.enums import WorkloadStatus
 from app.core.metrics import recommendations_generated_total, recommendations_suppressed_total
 from app.models.recommendation import DataRequest, Recommendation
 from app.models.tenant import Tenant
@@ -85,6 +86,7 @@ async def run_optimization(
                 blocking_recommendation=True,
             )
             db.add(data_req)
+            workload.status = WorkloadStatus.DATA_REQUESTED.value
             recommendations_suppressed_total.labels(
                 tenant_id=str(workload.tenant_id),
                 reason="policy_violation",
@@ -120,6 +122,7 @@ async def run_optimization(
             blocking_recommendation=True,
         )
         db.add(data_req)
+        workload.status = WorkloadStatus.DATA_REQUESTED.value
         return data_req
 
     best = candidates[0]
@@ -177,6 +180,7 @@ async def run_optimization(
         generated_at=datetime.now(UTC),
     )
     db.add(rec)
+    workload.status = WorkloadStatus.RECOMMENDATION_READY.value
     recommendations_generated_total.labels(
         tenant_id=str(workload.tenant_id),
         workload_class=str(workload.workload_class),

@@ -7,11 +7,11 @@ export type WorkloadClass =
 
 export type WorkloadStatus =
   | 'pending'
-  | 'profiling'
-  | 'optimizing'
+  | 'analyzing'
+  | 'ready'
   | 'recommendation_ready'
-  | 'data_request'
-  | 'executing'
+  | 'data_requested'
+  | 'running'
   | 'completed'
   | 'failed'
 

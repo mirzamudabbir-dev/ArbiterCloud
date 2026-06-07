@@ -17,6 +17,7 @@ from app.deps import (
 )
 from app.models.recommendation import DataRequest
 from app.models.tenant import Tenant
+from app.models.workload import WorkloadProfile
 from app.schemas.recommendation import DataRequestOut, RecommendationOut, RecommendationResponse
 from app.schemas.routing import RoutingDecision
 from app.schemas.workload import (
@@ -31,6 +32,7 @@ from app.services.carbon_service import CarbonService
 from app.services.routing.intent_scorer import IntentScorer
 from app.services.routing.model_router import ModelRouter
 from app.services.routing.tier_config import load_tiers
+from app.schemas.workload import WorkloadProfileRead
 from app.services.workload_service import (
     apply_recommendation,
     cancel_workload,
@@ -93,6 +95,24 @@ async def get_workload_endpoint(
 ) -> WorkloadRead:
     workload = await get_workload(workload_id, tenant.id, db)
     return WorkloadRead.model_validate(workload)
+
+
+@router.get("/{workload_id}/profile", response_model=WorkloadProfileRead)
+async def get_workload_profile_endpoint(
+    workload_id: uuid.UUID,
+    _user: CurrentUser = Depends(get_current_user),
+    tenant: Tenant = Depends(get_current_tenant),
+    db: AsyncSession = Depends(get_db),
+) -> WorkloadProfileRead:
+    from sqlalchemy import select
+    await get_workload(workload_id, tenant.id, db)
+    result = await db.execute(
+        select(WorkloadProfile).where(WorkloadProfile.workload_id == workload_id)
+    )
+    profile = result.scalar_one_or_none()
+    if profile is None:
+        raise NotFoundError(f"No profile found for workload {workload_id}")
+    return WorkloadProfileRead.model_validate(profile)
 
 
 @router.get("/{workload_id}/recommendation")

@@ -16,11 +16,11 @@ const WORKLOAD_CLASSES: WorkloadClass[] = [
 
 const WORKLOAD_STATUSES: WorkloadStatus[] = [
   'pending',
-  'profiling',
-  'optimizing',
+  'analyzing',
+  'ready',
   'recommendation_ready',
-  'data_request',
-  'executing',
+  'data_requested',
+  'running',
   'completed',
   'failed',
 ]

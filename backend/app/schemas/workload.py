@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.enums import OperationalMode, ProfileSource, WorkloadClass, WorkloadStatus
 
@@ -47,15 +47,15 @@ class WorkloadRead(BaseModel):
 
 
 class WorkloadProfileRead(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
     id: uuid.UUID
     tenant_id: uuid.UUID
     workload_id: uuid.UUID
-    estimated_energy_kwh: float
-    estimated_co2e_kg: float
-    estimated_cost_usd: float
-    estimated_egress_cost_usd: float
+    energy_kwh: float = Field(validation_alias="estimated_energy_kwh")
+    co2e_kg: float = Field(validation_alias="estimated_co2e_kg")
+    cost_usd: float = Field(validation_alias="estimated_cost_usd")
+    egress_cost_usd: float = Field(validation_alias="estimated_egress_cost_usd")
     confidence: float
     source: ProfileSource
     similarity_neighbor_id: uuid.UUID | None

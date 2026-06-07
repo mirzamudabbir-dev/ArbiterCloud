@@ -7,33 +7,33 @@ export interface StatusBadgeProps {
 
 const STATUS_DOT: Record<WorkloadStatus, string> = {
   pending:              '#6b736d',
-  profiling:            '#6b736d',
-  optimizing:           '#ffb86b',
+  analyzing:            '#6b736d',
+  ready:                '#ffb86b',
   recommendation_ready: '#7cffb2',
-  data_request:         '#ffb86b',
-  executing:            '#7cffb2',
+  data_requested:       '#ffb86b',
+  running:              '#7cffb2',
   completed:            '#3d433f',
   failed:               '#ff7a6b',
 }
 
 const STATUS_TEXT_COLOR: Record<WorkloadStatus, string> = {
   pending:              '#6b736d',
-  profiling:            '#6b736d',
-  optimizing:           '#ffb86b',
+  analyzing:            '#6b736d',
+  ready:                '#ffb86b',
   recommendation_ready: '#6b736d',
-  data_request:         '#ffb86b',
-  executing:            '#7cffb2',
+  data_requested:       '#ffb86b',
+  running:              '#7cffb2',
   completed:            '#6b736d',
   failed:               '#ff7a6b',
 }
 
 const STATUS_LABELS: Record<WorkloadStatus, string> = {
   pending:              'pending',
-  profiling:            'profiling',
-  optimizing:           'optimizing',
+  analyzing:            'analyzing',
+  ready:                'optimizing',
   recommendation_ready: 'rec ready',
-  data_request:         'data request',
-  executing:            'executing',
+  data_requested:       'data request',
+  running:              'running',
   completed:            'completed',
   failed:               'failed',
 }

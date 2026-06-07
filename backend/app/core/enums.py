@@ -32,10 +32,11 @@ class WorkloadStatus(StrEnum):
     PENDING = "pending"
     ANALYZING = "analyzing"
     READY = "ready"
+    RECOMMENDATION_READY = "recommendation_ready"
+    DATA_REQUESTED = "data_requested"
     RUNNING = "running"
     COMPLETED = "completed"
     FAILED = "failed"
-    DATA_REQUESTED = "data_requested"
 
 
 class ProfileSource(StrEnum):
