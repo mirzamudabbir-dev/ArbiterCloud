@@ -10,6 +10,16 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,400&family=JetBrains+Mono:wght@400&display=swap"
       rel="stylesheet"
     />
+    <script>
+      // Restore path after GitHub Pages 404 redirect
+      (function () {
+        var r = sessionStorage.getItem('__spa_redirect');
+        if (r) {
+          sessionStorage.removeItem('__spa_redirect');
+          window.history.replaceState(null, null, '%BASE_URL%'.replace(/\/$/, '') + r);
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

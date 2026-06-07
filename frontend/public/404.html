@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ArbiterCloud</title>
+    <script>
+      // Fallback SPA routing for hosts that don't support _redirects (e.g. local preview).
+      // Cloudflare Pages handles this via _redirects; this file is a safety net.
+      (function () {
+        var appBase = '/app';
+        var path = window.location.pathname;
+        if (path === appBase || path.startsWith(appBase + '/')) {
+          sessionStorage.setItem(
+            '__spa_redirect',
+            path.slice(appBase.length) + window.location.search + window.location.hash
+          );
+          window.location.replace(appBase + '/');
+        }
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>
