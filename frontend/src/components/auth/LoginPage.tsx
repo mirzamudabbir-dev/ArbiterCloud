@@ -57,10 +57,10 @@ export default function LoginPage() {
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-bg px-4">
       <a
-        href="https://arbitercloud.com"
+        href="https://mirzamudabbir-dev.github.io/ArbiterCloud-LandingPage/"
         className="absolute top-8 left-10 font-mono text-[11px] tracking-[0.08em] text-ink-3 no-underline hover:text-ink-2 transition-colors duration-[120ms]"
       >
-        ← arbitercloud.com
+        ← ArbiterCloud
       </a>
       <div className="w-full max-w-sm space-y-8">
         <div className="space-y-2">
