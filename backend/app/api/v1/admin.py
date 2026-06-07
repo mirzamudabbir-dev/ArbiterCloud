@@ -19,7 +19,13 @@ from app.models.user import User
 from app.schemas.invite import InviteCreate, InviteListResponse, InviteRead, InviteReadWithStatus
 from app.schemas.tenant import TenantRead
 from app.schemas.user import UserRead
-from app.services import invite_service
+from app.schemas.waitlist import (
+    WaitlistEntryRead,
+    WaitlistInviteResponse,
+    WaitlistListResponse,
+    WaitlistUpdate,
+)
+from app.services import invite_service, waitlist_service
 
 log = structlog.get_logger()
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -464,3 +470,112 @@ async def list_audit_logs(
         page=page,
         limit=limit,
     )
+
+
+# ---------------------------------------------------------------------------
+# Waitlist
+# ---------------------------------------------------------------------------
+
+
+@router.get("/waitlist", response_model=WaitlistListResponse)
+async def list_waitlist(
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=50, ge=1, le=200),
+    status_filter: str | None = Query(default=None, alias="status"),
+    admin: CurrentUser = Depends(require_admin),
+    db: AsyncSession = Depends(get_unscoped_db),
+) -> WaitlistListResponse:
+    entries, total = await waitlist_service.list_waitlist(
+        db, status_filter=status_filter, page=page, limit=limit
+    )
+    return WaitlistListResponse(
+        items=[WaitlistEntryRead.model_validate(e) for e in entries],
+        total=total,
+        page=page,
+        limit=limit,
+    )
+
+
+@router.patch("/waitlist/{entry_id}", response_model=WaitlistEntryRead)
+async def update_waitlist_entry(
+    entry_id: uuid.UUID,
+    body: WaitlistUpdate,
+    admin: CurrentUser = Depends(require_admin),
+    db: AsyncSession = Depends(get_unscoped_db),
+) -> WaitlistEntryRead:
+    if admin.id is None:
+        raise AuthorizationError("API key auth cannot update waitlist entries")
+    entry = await waitlist_service.update_status(
+        entry_id=entry_id,
+        status=body.status,
+        notes=body.notes,
+        db=db,
+    )
+    if entry is None:
+        raise NotFoundError(f"Waitlist entry {entry_id} not found")
+    db.add(AuditLog(
+        tenant_id=admin.tenant_id,
+        user_id=admin.id,
+        action="waitlist.updated",
+        resource_type="waitlist_entry",
+        resource_id=entry_id,
+        payload={"status": body.status, "has_notes": body.notes is not None},
+        created_at=datetime.now(UTC),
+    ))
+    return WaitlistEntryRead.model_validate(entry)
+
+
+@router.post("/waitlist/{entry_id}/invite", response_model=WaitlistInviteResponse)
+async def invite_from_waitlist(
+    entry_id: uuid.UUID,
+    admin: CurrentUser = Depends(require_admin),
+    db: AsyncSession = Depends(get_unscoped_db),
+    redis: Redis = Depends(get_redis),  # type: ignore[type-arg]
+) -> WaitlistInviteResponse:
+    if admin.id is None:
+        raise AuthorizationError("API key auth cannot generate invites")
+    result = await waitlist_service.convert_to_invite(
+        entry_id=entry_id,
+        admin_user_id=admin.id,
+        db=db,
+        redis=redis,
+    )
+    if result is None:
+        raise NotFoundError(f"Waitlist entry {entry_id} not found")
+    entry, token = result
+    invite_url = f"{_settings.app_base_url}/register?invite={token}"
+    db.add(AuditLog(
+        tenant_id=admin.tenant_id,
+        user_id=admin.id,
+        action="waitlist.invited",
+        resource_type="waitlist_entry",
+        resource_id=entry_id,
+        payload={"email": entry.email},
+        created_at=datetime.now(UTC),
+    ))
+    return WaitlistInviteResponse(
+        invite_url=invite_url,
+        waitlist_entry=WaitlistEntryRead.model_validate(entry),
+    )
+
+
+@router.delete("/waitlist/{entry_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_waitlist_entry(
+    entry_id: uuid.UUID,
+    admin: CurrentUser = Depends(require_admin),
+    db: AsyncSession = Depends(get_unscoped_db),
+) -> None:
+    if admin.id is None:
+        raise AuthorizationError("API key auth cannot delete waitlist entries")
+    deleted = await waitlist_service.delete_entry(entry_id, db)
+    if not deleted:
+        raise NotFoundError(f"Waitlist entry {entry_id} not found")
+    db.add(AuditLog(
+        tenant_id=admin.tenant_id,
+        user_id=admin.id,
+        action="waitlist.deleted",
+        resource_type="waitlist_entry",
+        resource_id=entry_id,
+        payload={},
+        created_at=datetime.now(UTC),
+    ))

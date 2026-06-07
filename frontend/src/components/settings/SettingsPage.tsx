@@ -274,16 +274,16 @@ export default function SettingsPage() {
     queryFn: () => get<TenantMode>('/api/v1/tenants/me/mode'),
   })
 
-  const currentMode: OperationalMode = modeData?.mode ?? 'shadow'
+  const currentMode: OperationalMode = modeData?.operational_mode ?? 'shadow'
   const currentIdx = MODE_ORDER.indexOf(currentMode)
 
   const modeMutation = useMutation({
     mutationFn: ({ mode, reason }: { mode: OperationalMode; reason: string }) =>
-      post<TenantMode>('/api/v1/tenants/me/mode', { mode, reason }),
+      post<TenantMode>('/api/v1/tenants/me/mode', { to_mode: mode, reason }),
     onSuccess: (data) => {
       void qc.invalidateQueries({ queryKey: ['tenant-mode'] })
       setModalTarget(null)
-      setSuccessMessage(`Mode changed to ${data.mode}.`)
+      setSuccessMessage(`Mode changed to ${data.operational_mode}.`)
       setTimeout(() => setSuccessMessage(null), 4000)
     },
   })

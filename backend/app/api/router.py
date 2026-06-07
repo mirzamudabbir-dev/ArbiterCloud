@@ -12,10 +12,12 @@ from app.api.v1 import (
     sse,
     unit_economics,
     validation,
+    waitlist,
     workloads,
 )
 
 router = APIRouter(prefix="/api/v1")
+router.include_router(waitlist.router)  # public — no auth, registered first
 router.include_router(auth.router)
 router.include_router(admin.router)
 router.include_router(mode.router)

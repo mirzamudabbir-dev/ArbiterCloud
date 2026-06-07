@@ -448,8 +448,8 @@ export const handlers = [
 
   // Mode promotion
   http.post('/api/v1/tenants/me/mode', async ({ request }) => {
-    const body = (await request.json()) as { mode: string }
-    const result: TenantMode = { mode: body.mode as TenantMode['mode'], policy_class_overrides: [] }
+    const body = (await request.json()) as { to_mode: string; reason: string }
+    const result: TenantMode = { operational_mode: body.to_mode as TenantMode['operational_mode'], tenant_id: 'test-tenant-id' }
     return HttpResponse.json(result)
   }),
 

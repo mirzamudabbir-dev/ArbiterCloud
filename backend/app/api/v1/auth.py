@@ -62,7 +62,7 @@ async def register(
         id=user_id,
         tenant_id=tenant_id,
         email=body.email,
-        role=UserRole.ADMIN,
+        role=UserRole.ENGINEER,
         password_hash=hash_password(body.password),
     )
     db.add(tenant)
@@ -72,7 +72,7 @@ async def register(
     if _settings.arbiter_invite_only and body.invite_token:
         await invite_service.consume_invite(body.invite_token, user_id, db, redis)
 
-    access_token = create_access_token(user_id, tenant_id, UserRole.ADMIN, _settings)
+    access_token = create_access_token(user_id, tenant_id, UserRole.ENGINEER, _settings)
     refresh_token, _ = create_refresh_token(user_id, _settings)
 
     return TokenResponse(
@@ -80,7 +80,7 @@ async def register(
         refresh_token=refresh_token,
         user_id=user_id,
         tenant_id=tenant_id,
-        role=UserRole.ADMIN,
+        role=UserRole.ENGINEER,
     )
 
 

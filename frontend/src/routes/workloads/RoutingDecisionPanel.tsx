@@ -38,7 +38,7 @@ export default function RoutingDecisionPanel({ workloadId, workloadStatus, recom
     queryFn: () => get<TenantMode>('/api/v1/tenants/me/mode'),
   })
 
-  const isShadow = modeData?.mode === 'shadow'
+  const isShadow = modeData?.operational_mode === 'shadow'
 
   const isEdge = recommendationConfig?.node_type === 'edge'
   const edgeNodeId = recommendationConfig?.edge_node_id ?? null

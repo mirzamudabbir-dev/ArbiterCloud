@@ -16,7 +16,7 @@ function ApplyButton({ workloadId, mode }: ApplyButtonProps) {
   const canApply = ADVISORY_PLUS.includes(mode)
 
   const { mutate, isPending } = useMutation({
-    mutationFn: () => post(`/api/v1/workloads/${workloadId}/execute`, {}),
+    mutationFn: () => post(`/api/v1/workloads/${workloadId}/recommendation/apply`, {}),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['workloads'] })
     },
@@ -58,7 +58,7 @@ export default function RecommendationsPage() {
     queryFn: () => get<TenantMode>('/api/v1/tenants/me/mode'),
   })
 
-  const mode = modeData?.mode ?? 'shadow'
+  const mode = modeData?.operational_mode ?? 'shadow'
 
   const { data, isLoading, isError } = useQuery<PaginatedWorkloads>({
     queryKey: ['workloads', { status: 'recommendation_ready' }],

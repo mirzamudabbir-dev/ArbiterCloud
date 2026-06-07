@@ -19,6 +19,7 @@ import EdgeNodesPage from '@/routes/edge'
 import EdgeNodeDetailPage from '@/routes/edge/EdgeNodeDetail'
 import AdminIndexPage from '@/routes/admin'
 import InvitesPage from '@/routes/admin/invites'
+import WaitlistPage from '@/routes/admin/waitlist'
 import UsersPage from '@/routes/admin/users'
 import TenantsPage from '@/routes/admin/tenants'
 import SystemPage from '@/routes/admin/system'
@@ -64,6 +65,7 @@ export const router = createBrowserRouter([
                 children: [
                   { index: true, element: <AdminIndexPage /> },
                   { path: 'invites', element: <InvitesPage /> },
+                  { path: 'waitlist', element: <WaitlistPage /> },
                   { path: 'users', element: <UsersPage /> },
                   { path: 'tenants', element: <TenantsPage /> },
                   { path: 'system', element: <SystemPage /> },

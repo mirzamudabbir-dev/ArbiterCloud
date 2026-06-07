@@ -1,4 +1,4 @@
-from pydantic import Field
+from pydantic import Field, computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,9 +9,21 @@ class Settings(BaseSettings):
     redis_url: str = "redis://localhost:6379/0"
     secret_key: str = "dev-secret-change-in-production"
     cors_origins: list[str] = Field(
-        default=["http://localhost:5173", "http://localhost:3000"]
+        default=[
+            "http://localhost:5173",
+            "http://localhost:3000",
+            "https://mirzamudabbir-dev.github.io",
+        ]
     )
+    # Comma-separated extra origins; set CORS_EXTRA_ORIGINS in .env for production domains
+    cors_extra_origins: str = ""
     app_env: str = "development"
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def all_cors_origins(self) -> list[str]:
+        extra = [o.strip() for o in self.cors_extra_origins.split(",") if o.strip()]
+        return self.cors_origins + extra
 
     jwt_secret_key: str = "dev-jwt-secret-change-in-production"
     jwt_algorithm: str = "HS256"

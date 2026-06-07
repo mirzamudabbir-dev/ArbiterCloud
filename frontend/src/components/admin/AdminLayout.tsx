@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom'
 
 const ADMIN_NAV = [
   { to: '/admin/invites', label: 'Invites' },
+  { to: '/admin/waitlist', label: 'Waitlist' },
   { to: '/admin/users', label: 'Users' },
   { to: '/admin/tenants', label: 'Tenants' },
   { to: '/admin/system', label: 'System' },

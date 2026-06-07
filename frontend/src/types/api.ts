@@ -18,8 +18,8 @@ export type WorkloadStatus =
 export type OperationalMode = 'shadow' | 'advisory' | 'gated' | 'autonomous'
 
 export interface TenantMode {
-  mode: OperationalMode
-  policy_class_overrides: unknown[]
+  operational_mode: OperationalMode
+  tenant_id: string
 }
 
 export interface Workload {
