@@ -55,7 +55,13 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-bg px-4">
+    <div className="relative flex min-h-screen items-center justify-center bg-bg px-4">
+      <a
+        href="https://arbitercloud.com"
+        className="absolute top-8 left-10 font-mono text-[11px] tracking-[0.08em] text-ink-3 no-underline hover:text-ink-2 transition-colors duration-[120ms]"
+      >
+        ← arbitercloud.com
+      </a>
       <div className="w-full max-w-sm space-y-8">
         <div className="space-y-2">
           <div className="flex items-center gap-2.5 mb-6">
@@ -110,6 +116,13 @@ export default function LoginPage() {
             {isSubmitting ? 'Signing in…' : 'Sign in'}
           </button>
         </form>
+
+        <p className="font-mono text-[11px] text-ink-3 text-center mt-4">
+          Don't have an account?{' '}
+          <Link to="/register" className="hover:text-ink-2 transition-colors duration-[120ms]">
+            Request access →
+          </Link>
+        </p>
       </div>
     </div>
   )
