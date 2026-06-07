@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { get } from '@/lib/api'
 import CarbonTrendChart from '@/components/charts/CarbonTrendChart'
+import FulcrumGlyph from '@/components/shared/FulcrumGlyph'
 
 interface ReportSummary {
   total_carbon_savings_kg: number
@@ -56,7 +57,8 @@ export default function CarbonSummaryPanel({ onSavingsKg }: Props) {
 
   return (
     <div className="rounded border border-line bg-bg-2 p-5">
-      <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+      <p className="mb-4 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+        <FulcrumGlyph size={16} />
         [ carbon · savings summary ]
       </p>
       <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3">

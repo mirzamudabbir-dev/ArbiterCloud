@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { get } from '@/lib/api'
 import type { VarianceByClass, VarianceByModel, VarianceHistogramBucket } from '@/types/api'
 import VarianceHistogram from './VarianceHistogram'
+import FulcrumGlyph from '@/components/shared/FulcrumGlyph'
 
 function fmtPct(n: number): string {
   return `${(n * 100).toFixed(1)}%`
@@ -38,7 +39,8 @@ export default function ValidationPage() {
   return (
     <div className="space-y-8">
       <div>
-        <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3 mb-2">
+        <p className="mb-2 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+          <FulcrumGlyph size={16} />
           30-day prediction accuracy
         </p>
         <p className="font-mono text-[12px] text-ink-3 max-w-prose">

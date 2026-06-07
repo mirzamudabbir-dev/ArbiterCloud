@@ -1,4 +1,5 @@
 import type { RecommendationOrDataRequest } from '@/types/api'
+import FulcrumGlyph from '@/components/shared/FulcrumGlyph'
 
 export interface RecommendationPanelProps {
   data: RecommendationOrDataRequest
@@ -77,7 +78,10 @@ function RecommendationView({ rec }: { rec: Extract<RecommendationOrDataRequest,
       </div>
 
       <div className="rounded border border-line-2 border-l-2 bg-bg-3 p-4" style={{ borderLeftColor: 'var(--accent)' }}>
-        <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Recommended configuration</p>
+        <p className="mb-3 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">
+          <FulcrumGlyph size={16} />
+          Recommended configuration
+        </p>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
           {[
             { label: 'Hardware', value: rec.config.hardware_id },

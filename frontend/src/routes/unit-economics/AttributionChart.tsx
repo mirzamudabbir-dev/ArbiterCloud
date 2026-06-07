@@ -11,6 +11,7 @@ import { useQuery } from '@tanstack/react-query'
 import { get } from '@/lib/api'
 import type { AttributionTrendPoint, BusinessMetric } from '@/types/api'
 import Select from '@/components/shared/Select'
+import FulcrumGlyph from '@/components/shared/FulcrumGlyph'
 
 export interface AttributionChartProps {
   selectedMetricId: string | null
@@ -50,7 +51,8 @@ export default function AttributionChart({ selectedMetricId, onMetricChange }: A
   return (
     <section aria-labelledby="attribution-chart-heading" className="rounded border border-line bg-bg-2 p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p id="attribution-chart-heading" className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+        <p id="attribution-chart-heading" className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+          <FulcrumGlyph size={16} />
           [ cost · per · unit · trend ]
         </p>
         <div>

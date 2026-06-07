@@ -7,6 +7,7 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from 'recharts'
+import FulcrumGlyph from '@/components/shared/FulcrumGlyph'
 
 interface DataPoint {
   date: string
@@ -36,7 +37,10 @@ const TOOLTIP_STYLE = {
 export default function CarbonTrendChart({ data, label }: Props) {
   return (
     <div>
-      <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">{label}</p>
+      <p className="mb-2 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+        <FulcrumGlyph size={16} />
+        {label}
+      </p>
       <ResponsiveContainer width="100%" height={220}>
         <LineChart data={data} margin={{ top: 4, right: 16, bottom: 0, left: 0 }}>
           <CartesianGrid horizontal vertical={false} stroke="var(--line)" />
