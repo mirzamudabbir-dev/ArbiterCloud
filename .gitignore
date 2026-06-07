@@ -24,3 +24,6 @@ node_modules/
 
 # Build artifacts
 frontend/dist/
+
+# Claude Code internal worktrees (never commit these)
+.claude/worktrees/
