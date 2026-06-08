@@ -54,7 +54,7 @@ const COL_HEADERS = [
   'Workloads',
 ]
 
-const DATE_INPUT_CLS = 'h-9 rounded-[2px] border border-line-2 bg-bg px-2 font-mono text-[12px] text-ink focus:border-ink-3 focus:outline-none transition-colors duration-[120ms]'
+const DATE_INPUT_CLS = 'h-9 rounded-[2px] border border-line-2 bg-bg px-3 font-mono text-[13px] text-ink focus:border-ink-3 focus:outline-none transition-colors duration-[120ms]'
 
 export default function AttributionTable({ metricId }: AttributionTableProps) {
   const today = isoDate(new Date())
@@ -73,7 +73,7 @@ export default function AttributionTable({ metricId }: AttributionTableProps) {
   })
 
   return (
-    <section aria-labelledby="attribution-table-heading" className="rounded border border-line bg-bg-2 p-5">
+    <section aria-labelledby="attribution-table-heading" className="rounded-lg border border-line bg-bg-2 p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p id="attribution-table-heading" className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
           [ attribution · by · period ]
@@ -105,7 +105,7 @@ export default function AttributionTable({ metricId }: AttributionTableProps) {
             type="button"
             onClick={() => rows.length > 0 && exportToCsv(rows)}
             disabled={rows.length === 0}
-            className="rounded-[2px] border border-line-2 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3 hover:text-ink hover:border-line transition-colors duration-[120ms] disabled:opacity-40 disabled:cursor-not-allowed"
+            className="rounded-[2px] border border-line-2 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3 hover:text-ink hover:border-line transition-colors duration-[120ms] disabled:opacity-40 disabled:cursor-not-allowed"
           >
             Export CSV
           </button>

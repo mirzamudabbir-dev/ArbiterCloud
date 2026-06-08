@@ -54,6 +54,7 @@ export default function WorkloadsPage() {
 
   return (
     <div className="space-y-4">
+      <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">[ workloads ]</p>
       <div className="flex flex-wrap items-center gap-3">
         <input
           type="search"
@@ -129,7 +130,7 @@ export default function WorkloadsPage() {
                   <tr
                     key={w.id}
                     onClick={() => navigate(`/workloads/${w.id}`)}
-                    className="cursor-pointer border-b border-line hover:bg-bg-3 transition-colors duration-[80ms]"
+                    className="cursor-pointer border-b border-line hover:bg-bg-2 transition-colors duration-[80ms]"
                     tabIndex={0}
                     role="link"
                     aria-label={`View workload ${w.id}`}
@@ -152,24 +153,28 @@ export default function WorkloadsPage() {
           </div>
 
           {totalPages > 1 && (
-            <div className="flex items-center justify-between">
-              <button
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
-                className="rounded-[2px] border border-line-2 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3 hover:text-ink hover:border-line transition-colors duration-[120ms] disabled:opacity-40"
-              >
-                ← prev
-              </button>
-              <span className="font-mono text-[11px] text-ink-3">
-                {page} of {totalPages}
+            <div className="flex items-center justify-end gap-4">
+              <span className="font-mono text-[11px] tabular-nums text-ink-3">
+                {(page - 1) * PAGE_SIZE + 1}–{Math.min(page * PAGE_SIZE, data.total)} of {data.total}
               </span>
-              <button
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={page === totalPages}
-                className="rounded-[2px] border border-line-2 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3 hover:text-ink hover:border-line transition-colors duration-[120ms] disabled:opacity-40"
-              >
-                next →
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={page === 1}
+                  aria-label="Previous page"
+                  className="font-mono text-[11px] text-ink-3 transition-colors duration-[120ms] hover:text-ink disabled:text-ink-4 disabled:cursor-not-allowed"
+                >
+                  ←
+                </button>
+                <button
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={page === totalPages}
+                  aria-label="Next page"
+                  className="font-mono text-[11px] text-ink-3 transition-colors duration-[120ms] hover:text-ink disabled:text-ink-4 disabled:cursor-not-allowed"
+                >
+                  →
+                </button>
+              </div>
             </div>
           )}
         </>

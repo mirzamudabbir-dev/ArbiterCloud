@@ -7,9 +7,9 @@ interface ModeResponse {
 }
 
 const MODE_LABELS: Record<ModeResponse['mode'], string> = {
-  shadow: 'Shadow mode — recommendations are not applied automatically',
-  advisory: 'Advisory mode — recommendations require approval',
-  gated: 'Gated mode — recommendations auto-apply with policy guard-rails',
+  shadow:     'Shadow mode — recommendations are not applied automatically',
+  advisory:   'Advisory mode — recommendations require approval',
+  gated:      'Gated mode — recommendations auto-apply with policy guard-rails',
   autonomous: 'Autonomous mode — recommendations apply automatically',
 }
 
@@ -28,15 +28,20 @@ export default function ModeBanner() {
 
   const mode = data?.mode ?? 'shadow'
   const styles = MODE_STYLES[mode]
+  const isAutonomous = mode === 'autonomous'
 
   return (
     <div
       data-testid="mode-banner"
-      className="flex h-9 flex-shrink-0 items-center justify-center border-b border-line bg-bg-2 px-4"
+      className="flex h-9 flex-shrink-0 items-center border-b border-line bg-bg-2 px-5"
+      style={isAutonomous ? { animation: 'mode-pulse 4000ms ease-in-out infinite' } : undefined}
     >
       <span
         className="mr-2 inline-block h-1 w-1 rounded-full"
-        style={{ backgroundColor: styles.dot }}
+        style={{
+          backgroundColor: styles.dot,
+          animation: isAutonomous ? 'pulse-dot 1.6s ease-in-out infinite' : undefined,
+        }}
       />
       <span
         className="font-mono text-[11px] uppercase tracking-[0.1em]"

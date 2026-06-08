@@ -21,6 +21,7 @@ export default function GreenComputePage() {
 
   return (
     <div className="space-y-6">
+      <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">[ green · compute ]</p>
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="xl:col-span-2">
           <CarbonSummaryPanel onSavingsKg={setTotalSavedKg} />

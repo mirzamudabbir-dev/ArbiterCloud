@@ -73,7 +73,7 @@ function ModeLadder({
         {canPromote && (
           <button
             onClick={onPromote}
-            className="rounded-[6px] bg-accent px-4 py-2 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+            className="rounded-[6px] bg-accent btn-primary-glow px-4 py-2 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] focus-visible:outline-none"
           >
             Promote to {MODE_ORDER[idx + 1]} →
           </button>
@@ -138,7 +138,7 @@ function ApiKeysSection() {
         </p>
         <button
           onClick={() => setCreateOpen(true)}
-          className="rounded-[6px] bg-accent px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms]"
+          className="rounded-[6px] bg-accent btn-primary-glow px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms]"
         >
           + Create Key
         </button>
@@ -158,7 +158,7 @@ function ApiKeysSection() {
             </code>
             <button
               onClick={copyKey}
-              className="shrink-0 rounded-[2px] border border-line-2 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3 hover:text-ink hover:border-line transition-colors duration-[120ms]"
+              className="shrink-0 rounded-[2px] border border-line-2 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3 hover:text-ink hover:border-line transition-colors duration-[120ms]"
             >
               {copied ? 'Copied' : 'Copy'}
             </button>
@@ -186,7 +186,7 @@ function ApiKeysSection() {
           <button
             onClick={() => createMutation.mutate(creatingName)}
             disabled={!creatingName.trim() || createMutation.isPending}
-            className="rounded-[6px] bg-accent px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] disabled:opacity-50"
+            className="rounded-[6px] bg-accent btn-primary-glow px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] disabled:opacity-50"
           >
             {createMutation.isPending ? 'Creating…' : 'Create'}
           </button>
@@ -215,7 +215,7 @@ function ApiKeysSection() {
             </thead>
             <tbody>
               {keys.map((k) => (
-                <tr key={k.id} className="border-b border-line hover:bg-bg-3 transition-colors duration-[80ms]">
+                <tr key={k.id} className="border-b border-line hover:bg-bg-2 transition-colors duration-[80ms]">
                   <td className="px-4 py-3 font-mono text-[13px] text-ink">{k.name}</td>
                   <td className="px-4 py-3 font-mono text-[11px] text-ink-3">{k.prefix}…</td>
                   <td className="px-4 py-3 text-right font-mono text-[13px] tabular-nums text-ink-3">
@@ -230,13 +230,13 @@ function ApiKeysSection() {
                         <button
                           onClick={() => deleteMutation.mutate(k.id)}
                           disabled={deleteMutation.isPending}
-                          className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-danger hover:opacity-80 transition-opacity duration-[120ms]"
+                          className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-danger hover:bg-danger/[0.08] transition-colors duration-[120ms]"
                         >
                           Confirm
                         </button>
                         <button
                           onClick={() => setConfirmDeleteId(null)}
-                          className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-4 hover:text-ink-3 transition-colors duration-[120ms]"
+                          className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-4 hover:text-ink-3 transition-colors duration-[120ms]"
                         >
                           Cancel
                         </button>
@@ -244,7 +244,7 @@ function ApiKeysSection() {
                     ) : (
                       <button
                         onClick={() => setConfirmDeleteId(k.id)}
-                        className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-danger/60 hover:text-danger transition-colors duration-[120ms]"
+                        className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-danger/60 hover:text-danger transition-colors duration-[120ms]"
                       >
                         Revoke
                       </button>
@@ -290,6 +290,7 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-8">
+      <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">[ settings ]</p>
       {successMessage && (
         <div
           role="status"

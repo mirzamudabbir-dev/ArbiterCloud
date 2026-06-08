@@ -36,10 +36,16 @@ async def submit_waitlist(
     pipe.expire(rate_key, _RATE_LIMIT_WINDOW)
     await pipe.execute()
 
-    await waitlist_service.add_to_waitlist(
+    result = await waitlist_service.add_to_waitlist(
         email=str(body.email),
         source=body.source,
         db=db,
     )
     log.info("waitlist.submitted", email_domain=str(body.email).split("@")[-1], source=body.source)
+
+    # Only notify for genuinely new entries (not duplicates or already-registered)
+    if hasattr(result, "id"):
+        from app.services.email_service import send_waitlist_notification
+        send_waitlist_notification(str(body.email))
+
     return WaitlistSubmitResponse(message="You're on the list. We'll be in touch.")

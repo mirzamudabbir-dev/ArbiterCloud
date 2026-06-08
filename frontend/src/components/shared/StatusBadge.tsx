@@ -22,7 +22,7 @@ const STATUS_TEXT_COLOR: Record<WorkloadStatus, string> = {
   ready:                '#ffb86b',
   recommendation_ready: '#6b736d',
   data_requested:       '#ffb86b',
-  running:              '#7cffb2',
+  running:              '#6b736d',
   completed:            '#6b736d',
   failed:               '#ff7a6b',
 }
@@ -50,7 +50,7 @@ export default function StatusBadge({ value, variant }: StatusBadgeProps) {
   if (variant === 'class') {
     const label = CLASS_LABELS[value as WorkloadClass] ?? value
     return (
-      <span className="inline-flex items-center rounded-[3px] border border-line px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.18em] text-ink-3">
+      <span className="inline-flex items-center rounded-[3px] border border-line px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.22em] text-ink-3">
         {label}
       </span>
     )

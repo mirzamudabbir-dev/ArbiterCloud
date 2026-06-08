@@ -186,6 +186,7 @@ async def update_user(
         user.is_active = body.is_active
 
     await db.flush()
+    await db.refresh(user)
     db.add(AuditLog(
         tenant_id=admin.tenant_id,
         user_id=admin.id,
@@ -348,8 +349,8 @@ async def system_health(
     try:
         from app.models.carbon import CarbonIntensitySample
         result = await db.execute(
-            select(CarbonIntensitySample.sampled_at)
-            .order_by(CarbonIntensitySample.sampled_at.desc())
+            select(CarbonIntensitySample.timestamp)
+            .order_by(CarbonIntensitySample.timestamp.desc())
             .limit(1)
         )
         latest = result.scalar_one_or_none()
@@ -553,6 +554,10 @@ async def invite_from_waitlist(
         payload={"email": entry.email},
         created_at=datetime.now(UTC),
     ))
+
+    from app.services.email_service import send_invite_email
+    send_invite_email(entry.email, invite_url)
+
     return WaitlistInviteResponse(
         invite_url=invite_url,
         waitlist_entry=WaitlistEntryRead.model_validate(entry),

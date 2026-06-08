@@ -46,7 +46,7 @@ export default function ModePromotionModal({
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ backgroundColor: 'rgba(7,9,8,0.8)' }}
     >
-      <div className="w-full max-w-lg rounded border border-line bg-bg-2">
+      <div className="w-full max-w-lg rounded-lg border border-line bg-bg-2">
         <div className="border-b border-line px-6 py-4">
           <p id="mode-modal-title" className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-3">
             [ mode · {isPromotion ? 'promote' : 'demote'} → {MODE_LABELS[targetMode].toLowerCase()} ]
@@ -108,7 +108,7 @@ export default function ModePromotionModal({
             type="button"
             onClick={() => onConfirm(reason)}
             disabled={isPending || !reason.trim()}
-            className="rounded-[6px] bg-accent px-4 py-2 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] disabled:opacity-50 focus-visible:outline-none"
+            className="rounded-[6px] bg-accent btn-primary-glow px-4 py-2 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] disabled:opacity-50 focus-visible:outline-none"
           >
             {isPending
               ? 'Saving…'

@@ -49,7 +49,7 @@ export default function AttributionChart({ selectedMetricId, onMetricChange }: A
   })
 
   return (
-    <section aria-labelledby="attribution-chart-heading" className="rounded border border-line bg-bg-2 p-5">
+    <section aria-labelledby="attribution-chart-heading" className="rounded-lg border border-line bg-bg-2 p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p id="attribution-chart-heading" className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
           <FulcrumGlyph size={16} />
@@ -144,6 +144,7 @@ export default function AttributionChart({ selectedMetricId, onMetricChange }: A
                 strokeWidth={2}
                 dot={false}
                 activeDot={{ r: 4, fill: 'var(--accent)' }}
+                style={{ filter: 'drop-shadow(0 0 6px rgba(124,255,178,0.4))' }}
               />
             </LineChart>
           </ResponsiveContainer>

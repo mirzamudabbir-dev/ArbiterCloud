@@ -143,13 +143,14 @@ export default function PoliciesPage() {
 
   return (
     <div className="space-y-4">
+      <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">[ policies ]</p>
       <div className="flex items-center justify-between">
         <p className="font-mono text-[12px] text-ink-3 max-w-prose">
           Declarative rules applied before the optimizer scores candidates. Hard limits block; soft preferences reweight.
         </p>
         <button
           onClick={openCreate}
-          className="rounded-[6px] bg-accent px-3 py-2 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+          className="rounded-[6px] bg-accent btn-primary-glow px-3 py-2 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] focus-visible:outline-none"
         >
           + New Policy
         </button>
@@ -163,10 +164,10 @@ export default function PoliciesPage() {
       )}
 
       {policies && policies.length === 0 && (
-        <div className="rounded border border-line px-6 py-10 text-center">
-          <p className="font-mono text-[11px] text-ink-4">
-            No policies yet. Create one to start enforcing carbon and cost constraints.
-          </p>
+        <div className="rounded border border-dashed border-line px-8 py-12 text-center space-y-2">
+          <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-4">[ § no policies ]</p>
+          <p className="font-serif text-[16px] font-light text-ink-3">No policies defined.</p>
+          <p className="font-mono text-[11px] text-ink-4">Create one to start enforcing carbon and cost constraints.</p>
         </div>
       )}
 
@@ -193,14 +194,14 @@ export default function PoliciesPage() {
                     <div className="flex items-center justify-end gap-2">
                       <button
                         onClick={() => openEdit(p)}
-                        className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3 hover:text-ink transition-colors duration-[120ms]"
+                        className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3 hover:text-ink transition-colors duration-[120ms]"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => dryRunMutation.mutate(p.id)}
                         disabled={dryRunMutation.isPending && dryRunMutation.variables === p.id}
-                        className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-3 hover:text-ink transition-colors duration-[120ms] disabled:opacity-50"
+                        className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3 hover:text-ink transition-colors duration-[120ms] disabled:opacity-50"
                       >
                         {dryRunMutation.isPending && dryRunMutation.variables === p.id ? 'Running…' : 'Dry Run'}
                       </button>
@@ -209,13 +210,13 @@ export default function PoliciesPage() {
                           <button
                             onClick={() => deleteMutation.mutate(p.id)}
                             disabled={deleteMutation.isPending}
-                            className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-danger hover:opacity-80 transition-opacity duration-[120ms]"
+                            className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-danger hover:bg-danger/[0.08] transition-colors duration-[120ms]"
                           >
                             Confirm
                           </button>
                           <button
                             onClick={() => setConfirmDeleteId(null)}
-                            className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-ink-4 hover:text-ink-3 transition-colors duration-[120ms]"
+                            className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-4 hover:text-ink-3 transition-colors duration-[120ms]"
                           >
                             Cancel
                           </button>
@@ -223,7 +224,7 @@ export default function PoliciesPage() {
                       ) : (
                         <button
                           onClick={() => setConfirmDeleteId(p.id)}
-                          className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.06em] text-danger/60 hover:text-danger transition-colors duration-[120ms]"
+                          className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-danger/60 hover:text-danger transition-colors duration-[120ms]"
                         >
                           Delete
                         </button>

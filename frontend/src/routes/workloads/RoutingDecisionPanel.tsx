@@ -65,7 +65,7 @@ export default function RoutingDecisionPanel({ workloadId, workloadStatus, recom
   return (
     <section
       aria-labelledby="routing-heading"
-      className="rounded border border-line bg-bg-2 p-5"
+      className="rounded-lg border border-line bg-bg-2 p-5"
     >
       <p
         id="routing-heading"
@@ -76,9 +76,9 @@ export default function RoutingDecisionPanel({ workloadId, workloadStatus, recom
 
       {isPending && (
         <div role="status" aria-label="Loading routing decision" className="space-y-3">
-          <div className="h-4 w-24 rounded-[2px] bg-bg-3 animate-pulse" />
-          <div className="h-1.5 w-48 rounded-full bg-bg-3 animate-pulse" />
-          <div className="h-4 w-full rounded-[2px] bg-bg-3 animate-pulse" />
+          <div className="h-4 w-24 rounded-[2px] skeleton" />
+          <div className="h-1.5 w-48 skeleton" />
+          <div className="h-4 w-full rounded-[2px] skeleton" />
         </div>
       )}
 
@@ -140,18 +140,18 @@ export default function RoutingDecisionPanel({ workloadId, workloadStatus, recom
           </div>
 
           <div>
-            <p className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Recommended model</p>
+            <p className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Recommended model</p>
             <p className="font-mono text-[13px] text-ink">{data.recommended_model_id}</p>
           </div>
 
           <div>
-            <p className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Rationale</p>
+            <p className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Rationale</p>
             <p className="font-mono text-[12px] text-ink-2">{data.rationale}</p>
           </div>
 
           {data.alternatives.length > 0 && (
             <div>
-              <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Alternatives</p>
+              <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Alternatives</p>
               <ul className="space-y-1">
                 {data.alternatives.map((alt) => (
                   <li key={alt.model_id} className="flex items-center gap-3">

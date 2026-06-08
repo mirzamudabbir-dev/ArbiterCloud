@@ -14,7 +14,7 @@ from app.core.auth import (
     verify_password,
 )
 from app.core.enums import UserRole
-from app.core.exceptions import AuthenticationError, AuthorizationError, NotFoundError
+from app.core.exceptions import AccountDeactivatedError, AuthenticationError, AuthorizationError, NotFoundError
 from app.core.security import generate_api_key, hash_api_key
 from app.deps import CurrentUser, get_current_user, get_db, get_redis, get_unscoped_db
 from app.models.tenant import Tenant
@@ -93,6 +93,10 @@ async def login(
     user = result.scalar_one_or_none()
     if user is None or not verify_password(body.password, user.password_hash):
         raise AuthenticationError("Invalid email or password")
+    if not user.is_active:
+        raise AccountDeactivatedError(
+            "Your account has been deactivated. Contact contact.arbitersystems@gmail.com to restore access."
+        )
 
     role = UserRole(user.role)
     access_token = create_access_token(user.id, user.tenant_id, role, _settings)
@@ -121,6 +125,10 @@ async def refresh(
     user = result.scalar_one_or_none()
     if user is None:
         raise AuthenticationError("User not found")
+    if not user.is_active:
+        raise AccountDeactivatedError(
+            "Your account has been deactivated. Contact contact.arbitersystems@gmail.com to restore access."
+        )
 
     role = UserRole(user.role)
     new_access = create_access_token(user.id, user.tenant_id, role, _settings)

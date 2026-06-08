@@ -51,7 +51,7 @@ function KpiCard({ label, value, sub }: KpiCardProps) {
     <div className="rounded border border-line bg-bg-2 px-5 py-4 space-y-2">
       <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">{label}</p>
       <p className="font-serif text-[28px] font-light tabular-nums text-ink leading-none">{value}</p>
-      {sub && <p className="font-mono text-[10px] text-ink-4">{sub}</p>}
+      {sub && <p className="font-mono text-[11px] text-ink-3">{sub}</p>}
     </div>
   )
 }
@@ -132,6 +132,7 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-6">
+      <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">[ reports ]</p>
       <div className="flex flex-wrap items-end gap-4">
         <div>
           <label htmlFor="report-from" className="mb-1 block font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3">
@@ -164,7 +165,7 @@ export default function ReportsPage() {
             setAppliedFrom(from)
             setAppliedTo(to)
           }}
-          className="rounded-[6px] bg-accent px-4 py-2 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] focus-visible:outline-none"
+          className="rounded-[6px] bg-accent btn-primary-glow px-4 py-2 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] focus-visible:outline-none"
         >
           Apply
         </button>
@@ -204,7 +205,7 @@ export default function ReportsPage() {
             <p id="savings-chart-heading" className="mb-3 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
               Period savings summary
             </p>
-            <div className="rounded border border-line bg-bg-2 p-4">
+            <div className="rounded-lg border border-line bg-bg-2 p-4">
               <ResponsiveContainer width="100%" height={240}>
                 <BarChart data={chartData} margin={{ top: 8, right: 16, left: 8, bottom: 8 }}>
                   <CartesianGrid horizontal vertical={false} stroke="var(--line)" />

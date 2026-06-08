@@ -10,6 +10,10 @@ class AuthenticationError(CarbonPlatformError):
     """Authentication failed."""
 
 
+class AccountDeactivatedError(CarbonPlatformError):
+    """Account has been deactivated by an administrator."""
+
+
 class AuthorizationError(CarbonPlatformError):
     """Caller is not permitted to perform this action."""
 

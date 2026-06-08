@@ -23,7 +23,7 @@ interface TokenResponse {
   role: string
 }
 
-const INPUT_CLS = 'w-full h-10 rounded-[2px] border border-line-2 bg-bg-2 px-3 font-mono text-[13px] text-ink placeholder:text-ink-4 focus:border-ink-3 focus:outline-none transition-colors duration-[120ms]'
+const INPUT_CLS = 'w-full h-9 rounded-[2px] border border-line-2 bg-bg px-3 font-mono text-[13px] text-ink placeholder:text-ink-4 focus:border-ink-3 focus:outline-none transition-colors duration-[120ms]'
 const LABEL_CLS = 'block font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3'
 
 export default function SignupPage() {
@@ -63,7 +63,7 @@ export default function SignupPage() {
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-bg px-4">
       <a
-        href="https://mirzamudabbir-dev.github.io/ArbiterCloud-LandingPage/"
+        href="https://arbitercloud.pages.dev"
         className="absolute top-8 left-10 font-mono text-[11px] tracking-[0.08em] text-ink-3 no-underline hover:text-ink-2 transition-colors duration-[120ms]"
       >
         ← ArbiterCloud
@@ -129,7 +129,7 @@ export default function SignupPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-[6px] bg-accent px-4 py-2.5 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] disabled:opacity-50"
+            className="w-full rounded-[6px] bg-accent btn-primary-glow px-4 py-2.5 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] disabled:opacity-50"
           >
             {isSubmitting ? 'Creating account…' : 'Create account'}
           </button>

@@ -64,7 +64,7 @@ export default function ValidationPage() {
         </h3>
         {hLoading && <p className="font-mono text-[11px] text-ink-4">Loading…</p>}
         {histogram && (
-          <div className="rounded border border-line bg-bg-2 p-4">
+          <div className="rounded-lg border border-line bg-bg-2 p-4">
             <VarianceHistogram buckets={histogram} />
           </div>
         )}
@@ -88,7 +88,7 @@ export default function ValidationPage() {
               </thead>
               <tbody>
                 {byClass.map((row) => (
-                  <tr key={row.workload_class} className="border-b border-line hover:bg-bg-3 transition-colors duration-[80ms]">
+                  <tr key={row.workload_class} className="border-b border-line hover:bg-bg-2 transition-colors duration-[80ms]">
                     <td className="px-4 py-3 font-mono text-[13px] text-ink">{row.workload_class}</td>
                     <td className="px-4 py-3 text-right"><VarianceCell value={row.variance_p50} /></td>
                     <td className="px-4 py-3 text-right"><VarianceCell value={row.variance_p90} /></td>
@@ -121,7 +121,7 @@ export default function ValidationPage() {
               </thead>
               <tbody>
                 {byModel.map((row) => (
-                  <tr key={row.model} className="border-b border-line hover:bg-bg-3 transition-colors duration-[80ms]">
+                  <tr key={row.model} className="border-b border-line hover:bg-bg-2 transition-colors duration-[80ms]">
                     <td className="px-4 py-3 font-mono text-[13px] text-ink">{row.model}</td>
                     <td className="px-4 py-3 text-right"><VarianceCell value={row.variance_p50} /></td>
                     <td className="px-4 py-3 text-right"><VarianceCell value={row.variance_p90} /></td>

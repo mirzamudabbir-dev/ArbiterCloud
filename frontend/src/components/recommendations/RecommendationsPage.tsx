@@ -33,7 +33,7 @@ function ApplyButton({ workloadId, mode }: ApplyButtonProps) {
         <button
           disabled
           aria-disabled="true"
-          className="rounded-[6px] bg-accent px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] opacity-40 cursor-not-allowed"
+          className="rounded-[6px] bg-accent btn-primary-glow px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] opacity-40 cursor-not-allowed"
         >
           Apply
         </button>
@@ -45,7 +45,7 @@ function ApplyButton({ workloadId, mode }: ApplyButtonProps) {
     <button
       onClick={() => mutate()}
       disabled={isPending}
-      className="rounded-[6px] bg-accent px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent disabled:opacity-50"
+      className="rounded-[6px] bg-accent btn-primary-glow px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent disabled:opacity-50"
     >
       {isPending ? 'Applying…' : 'Apply'}
     </button>
@@ -67,6 +67,7 @@ export default function RecommendationsPage() {
 
   return (
     <div className="space-y-4">
+      <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">[ recommendations ]</p>
       {mode === 'shadow' && (
         <div className="rounded border border-warn/30 bg-warn/5 px-4 py-3">
           <p className="font-mono text-[12px] text-warn">
@@ -87,10 +88,10 @@ export default function RecommendationsPage() {
       )}
 
       {data && data.items.length === 0 && (
-        <div className="rounded border border-line px-6 py-10 text-center">
-          <p className="font-mono text-[11px] text-ink-4">
-            No recommendations waiting. Workloads in optimizing or profiling state will appear here.
-          </p>
+        <div className="rounded border border-dashed border-line px-8 py-12 text-center space-y-2">
+          <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-4">[ § queue · empty ]</p>
+          <p className="font-serif text-[16px] font-light text-ink-3">No recommendations waiting.</p>
+          <p className="font-mono text-[11px] text-ink-4">Workloads in optimizing or profiling state will appear here.</p>
         </div>
       )}
 
@@ -109,7 +110,7 @@ export default function RecommendationsPage() {
             </thead>
             <tbody>
               {data.items.map((w) => (
-                <tr key={w.id} className="border-b border-line hover:bg-bg-3 transition-colors duration-[80ms]">
+                <tr key={w.id} className="border-b border-line hover:bg-bg-2 transition-colors duration-[80ms]">
                   <td className="px-4 py-3">
                     <Link
                       to={`/workloads/${w.id}`}

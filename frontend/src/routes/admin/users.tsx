@@ -58,7 +58,7 @@ export default function UsersPage() {
           placeholder="Search by email…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="h-8 w-56 rounded-[2px] border border-line-2 bg-bg px-3 font-mono text-[12px] text-ink placeholder:text-ink-4 focus:border-ink-3 focus:outline-none transition-colors duration-[120ms]"
+          className="h-9 w-56 rounded-[2px] border border-line-2 bg-bg px-3 font-mono text-[13px] text-ink placeholder:text-ink-4 focus:border-ink-3 focus:outline-none transition-colors duration-[120ms]"
         />
       </div>
 
@@ -84,7 +84,7 @@ export default function UsersPage() {
               </tr>
             ) : (
               filtered.map((user) => (
-                <tr key={user.id} className="border-b border-line hover:bg-bg-3 transition-colors duration-[80ms]">
+                <tr key={user.id} className="border-b border-line hover:bg-bg-2 transition-colors duration-[80ms]">
                   <td className="px-4 py-3">
                     <div className="font-mono text-[13px] text-ink">{user.email}</div>
                     <div className="font-mono text-[10px] text-ink-4">{user.id.slice(0, 8)}…</div>

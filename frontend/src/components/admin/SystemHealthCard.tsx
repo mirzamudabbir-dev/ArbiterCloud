@@ -24,7 +24,7 @@ export default function SystemHealthCard({
   const checkedStr = checkedDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
 
   return (
-    <div className="rounded-[8px] border border-line bg-bg-2 p-4 flex flex-col gap-3">
+    <div className="rounded border border-line bg-bg-2 px-5 py-4 flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-3">
           {name}
@@ -36,14 +36,14 @@ export default function SystemHealthCard({
         />
       </div>
       <div>
-        <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-4 mb-1">
+        <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3 mb-1">
           {metricLabel}
         </p>
-        <p className="font-mono text-[18px] text-ink" style={{ fontFamily: 'Fraunces, serif', fontWeight: 300 }}>
+        <p className="font-serif text-[22px] font-light tabular-nums text-ink leading-none">
           {metricValue}
         </p>
       </div>
-      <p className="font-mono text-[9px] text-ink-4">
+      <p className="font-mono text-[11px] text-ink-3">
         checked {checkedStr}
       </p>
     </div>

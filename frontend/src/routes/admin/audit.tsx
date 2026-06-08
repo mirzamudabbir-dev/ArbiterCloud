@@ -60,7 +60,7 @@ export default function AuditPage() {
           placeholder="Filter by action…"
           value={actionFilter}
           onChange={(e) => { setActionFilter(e.target.value); setPage(1) }}
-          className="h-8 w-56 rounded-[2px] border border-line-2 bg-bg px-3 font-mono text-[12px] text-ink placeholder:text-ink-4 focus:border-ink-3 focus:outline-none transition-colors duration-[120ms]"
+          className="h-9 w-56 rounded-[2px] border border-line-2 bg-bg px-3 font-mono text-[13px] text-ink placeholder:text-ink-4 focus:border-ink-3 focus:outline-none transition-colors duration-[120ms]"
         />
       </div>
 

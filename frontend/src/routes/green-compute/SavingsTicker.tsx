@@ -39,7 +39,7 @@ export default function SavingsTicker({ totalSavedKg }: Props) {
   }, [totalSavedKg])
 
   return (
-    <div className="flex flex-col items-center justify-center rounded border border-line bg-bg-2 p-6">
+    <div className="flex flex-col items-center justify-center rounded-lg border border-line bg-bg-2 p-6">
       <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-3">
         Cumulative CO₂e Saved
       </p>

@@ -60,7 +60,7 @@ function RecommendationView({ rec }: { rec: Extract<RecommendationOrDataRequest,
           },
         ].map(({ label, value, sub, subAccent }) => (
           <div key={label} className="rounded border border-line bg-bg-3 p-3">
-            <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">{label}</p>
+            <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">{label}</p>
             <p className="font-serif text-[18px] font-light tabular-nums text-ink leading-none">{value}</p>
             {sub && (
               <p className="mt-1 font-mono text-[10px]" style={{ color: subAccent ? 'var(--accent)' : 'var(--ink-3)' }}>
@@ -70,7 +70,7 @@ function RecommendationView({ rec }: { rec: Extract<RecommendationOrDataRequest,
           </div>
         ))}
         <div className="rounded border border-line bg-bg-3 p-3">
-          <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Confidence</p>
+          <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Confidence</p>
           <div className="mt-3">
             <ConfidenceBar value={rec.confidence} />
           </div>
@@ -78,7 +78,7 @@ function RecommendationView({ rec }: { rec: Extract<RecommendationOrDataRequest,
       </div>
 
       <div className="rounded border border-line-2 border-l-2 bg-bg-3 p-4" style={{ borderLeftColor: 'var(--accent)' }}>
-        <p className="mb-3 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">
+        <p className="mb-3 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
           <FulcrumGlyph size={16} />
           Recommended configuration
         </p>
@@ -98,7 +98,7 @@ function RecommendationView({ rec }: { rec: Extract<RecommendationOrDataRequest,
       </div>
 
       <div className="rounded border border-line bg-bg-3 p-4">
-        <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Explanation</p>
+        <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Explanation</p>
         <p className="font-mono text-[12px] text-ink-2">{rec.explanation}</p>
       </div>
 

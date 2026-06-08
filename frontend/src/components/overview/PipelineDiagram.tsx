@@ -81,7 +81,7 @@ export default function PipelineDiagram() {
   const [hovered, setHovered] = useState<number | null>(null)
 
   return (
-    <div className="rounded border border-line bg-bg-2 p-5">
+    <div className="rounded-lg border border-line bg-bg-2 p-5">
       {/* Keyframe injected once */}
       <style>{`
         @keyframes arbFlowDash {
@@ -104,9 +104,9 @@ export default function PipelineDiagram() {
               <div
                 className="flex-1 min-w-0 rounded border cursor-default select-none transition-all duration-[250ms]"
                 style={{
-                  borderColor: active ? 'var(--accent)' : 'var(--line)',
-                  backgroundColor: active ? 'var(--bg-3)' : 'var(--bg-3)',
-                  boxShadow: active ? '0 0 0 1px var(--accent)' : 'none',
+                  borderColor: active ? 'rgba(124,255,178,0.35)' : 'var(--line)',
+                  backgroundColor: 'var(--bg-3)',
+                  boxShadow: active ? '0 0 24px rgba(124,255,178,0.06)' : 'none',
                 }}
                 onMouseEnter={() => setHovered(i)}
                 onMouseLeave={() => setHovered(null)}

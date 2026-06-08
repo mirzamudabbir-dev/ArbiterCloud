@@ -103,35 +103,35 @@ export default function WorkloadDetailPage() {
         <StatusBadge value={workload.status} variant="status" />
       </div>
 
-      <section aria-labelledby="config-heading" className="rounded border border-line bg-bg-2 p-5">
+      <section aria-labelledby="config-heading" className="rounded-lg border border-line bg-bg-2 p-5">
         <p id="config-heading" className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
           [ config · submitted ]
         </p>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
           <div>
-            <dt className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Framework</dt>
+            <dt className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Framework</dt>
             <dd className="font-mono text-[13px] text-ink">{workload.framework}</dd>
           </div>
           <div>
-            <dt className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Allowed regions</dt>
+            <dt className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Allowed regions</dt>
             <dd className="font-mono text-[13px] text-ink">{workload.allowed_regions.join(', ') || '—'}</dd>
           </div>
           <div>
-            <dt className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Data location</dt>
+            <dt className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Data location</dt>
             <dd className="font-mono text-[13px] text-ink truncate">{workload.data_location}</dd>
           </div>
           <div>
-            <dt className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Data size</dt>
+            <dt className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Data size</dt>
             <dd className="font-mono text-[13px] tabular-nums text-ink">{workload.data_size_gb} GB</dd>
           </div>
           <div>
-            <dt className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Submitted</dt>
+            <dt className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Submitted</dt>
             <dd className="font-mono text-[13px] tabular-nums text-ink">{new Date(workload.created_at).toLocaleString()}</dd>
           </div>
         </dl>
       </section>
 
-      <section aria-labelledby="profile-heading" className="rounded border border-line bg-bg-2 p-5">
+      <section aria-labelledby="profile-heading" className="rounded-lg border border-line bg-bg-2 p-5">
         <p id="profile-heading" className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
           [ profile · energy / cost / carbon ]
         </p>
@@ -140,25 +140,25 @@ export default function WorkloadDetailPage() {
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               <div>
-                <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Energy</p>
+                <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Energy</p>
                 <p className="font-serif text-[22px] font-light tabular-nums text-ink leading-none">{profile.energy_kwh.toFixed(2)} kWh</p>
               </div>
               <div>
-                <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">CO₂e</p>
+                <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">CO₂e</p>
                 <p className="font-serif text-[22px] font-light tabular-nums text-ink leading-none">{profile.co2e_kg.toFixed(2)} kg</p>
               </div>
               <div>
-                <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Estimated cost</p>
+                <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Estimated cost</p>
                 <p className="font-serif text-[22px] font-light tabular-nums text-ink leading-none">{fmtUsd(profile.cost_usd)}</p>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-6">
               <div>
-                <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Confidence</p>
+                <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Confidence</p>
                 <ConfidenceBar value={profile.confidence} />
               </div>
               <div>
-                <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.08em] text-ink-3">Source</p>
+                <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Source</p>
                 <span className="inline-flex items-center gap-1.5">
                   <span
                     className="inline-block h-1 w-1 rounded-full"
@@ -174,7 +174,7 @@ export default function WorkloadDetailPage() {
       </section>
 
       {showRec && (
-        <section aria-labelledby="optimizer-heading" className="rounded border border-line bg-bg-2 p-5">
+        <section aria-labelledby="optimizer-heading" className="rounded-lg border border-line bg-bg-2 p-5">
           <p id="optimizer-heading" className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
             [ optimizer · output ]
           </p>

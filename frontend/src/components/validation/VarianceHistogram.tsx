@@ -68,7 +68,7 @@ export default function VarianceHistogram({ buckets }: VarianceHistogramProps) {
               strokeDasharray="4 2"
               strokeOpacity={0.5}
             />
-            <Bar dataKey="count" fill="var(--line-2)" radius={0} />
+            <Bar dataKey="count" fill="var(--ink-3)" radius={0} />
           </BarChart>
         </ResponsiveContainer>
       </div>

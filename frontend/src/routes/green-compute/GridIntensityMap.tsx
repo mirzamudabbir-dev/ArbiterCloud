@@ -34,14 +34,14 @@ export default function GridIntensityMap({ liveUpdates }: Props) {
 
   if (isLoading) {
     return (
-      <div className="rounded border border-line bg-bg-2 p-5">
+      <div className="rounded-lg border border-line bg-bg-2 p-5">
         <p className="font-mono text-[11px] text-ink-4">Loading regions…</p>
       </div>
     )
   }
 
   return (
-    <div className="rounded border border-line bg-bg-2 p-5">
+    <div className="rounded-lg border border-line bg-bg-2 p-5">
       <div className="mb-4 flex items-center gap-2">
         <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
           [ grid · intensity by region ]
@@ -56,10 +56,10 @@ export default function GridIntensityMap({ liveUpdates }: Props) {
         <table className="w-full">
           <thead>
             <tr className="border-b border-line">
-              <th className="pb-3 pr-4 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Region</th>
-              <th className="pb-3 pr-4 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Country</th>
-              <th className="pb-3 pr-4 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Intensity (gCO₂/kWh)</th>
-              <th className="pb-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Band</th>
+              <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Region</th>
+              <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Country</th>
+              <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Intensity (gCO₂/kWh)</th>
+              <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Band</th>
             </tr>
           </thead>
           <tbody>
@@ -68,12 +68,12 @@ export default function GridIntensityMap({ liveUpdates }: Props) {
               const value = live?.gco2_per_kwh ?? null
               return (
                 <tr key={r.id} className="border-b border-line hover:bg-bg-3 transition-colors duration-[80ms]">
-                  <td className="py-3 pr-4 font-mono text-[13px] text-ink">{r.code}</td>
-                  <td className="py-3 pr-4 font-mono text-[13px] text-ink-3">{r.country}</td>
-                  <td className="py-3 pr-4 text-right font-mono text-[13px] tabular-nums text-ink">
+                  <td className="px-4 py-3 font-mono text-[13px] text-ink">{r.code}</td>
+                  <td className="px-4 py-3 font-mono text-[13px] text-ink-3">{r.country}</td>
+                  <td className="px-4 py-3 text-right font-mono text-[13px] tabular-nums text-ink">
                     {value !== null ? value.toFixed(1) : '—'}
                   </td>
-                  <td className="py-3">
+                  <td className="px-4 py-3">
                     {value !== null ? (
                       <span
                         className="font-mono text-[11px]"

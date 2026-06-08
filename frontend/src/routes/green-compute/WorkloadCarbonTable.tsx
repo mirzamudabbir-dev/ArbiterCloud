@@ -43,7 +43,7 @@ export default function WorkloadCarbonTable() {
   )
 
   return (
-    <div className="rounded border border-line bg-bg-2 p-5">
+    <div className="rounded-lg border border-line bg-bg-2 p-5">
       <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
         [ workloads · carbon variance ]
       </p>
@@ -51,10 +51,10 @@ export default function WorkloadCarbonTable() {
         <table className="w-full">
           <thead>
             <tr className="border-b border-line">
-              <th className="pb-3 pr-4 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Workload</th>
-              <th className="pb-3 pr-4 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Class</th>
-              <th className="pb-3 pr-4 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Data Size</th>
-              <th className="pb-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">CO₂e Variance</th>
+              <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Workload</th>
+              <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Class</th>
+              <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Data Size</th>
+              <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">CO₂e Variance</th>
             </tr>
           </thead>
           <tbody>
@@ -63,12 +63,12 @@ export default function WorkloadCarbonTable() {
               const isHigh = variance !== null && Math.abs(variance) > VARIANCE_WARN_THRESHOLD
               return (
                 <tr key={w.id} className="border-b border-line hover:bg-bg-3 transition-colors duration-[80ms]">
-                  <td className="py-3 pr-4 font-mono text-[13px] text-ink">{w.name}</td>
-                  <td className="py-3 pr-4 font-mono text-[11px] text-ink-3">{w.workload_class}</td>
-                  <td className="py-3 pr-4 text-right font-mono text-[13px] tabular-nums text-ink-3">
+                  <td className="px-4 py-3 font-mono text-[13px] text-ink">{w.name}</td>
+                  <td className="px-4 py-3 font-mono text-[11px] text-ink-3">{w.workload_class}</td>
+                  <td className="px-4 py-3 text-right font-mono text-[13px] tabular-nums text-ink-3">
                     {w.data_size_gb.toFixed(1)} GB
                   </td>
-                  <td className="py-3 text-right font-mono text-[13px] tabular-nums" style={{ color: isHigh ? 'var(--danger)' : 'var(--ink-3)' }}>
+                  <td className="px-4 py-3 text-right font-mono text-[13px] tabular-nums" style={{ color: isHigh ? 'var(--danger)' : 'var(--ink-3)' }}>
                     {variance !== null ? `${(variance * 100).toFixed(1)}%` : '—'}
                   </td>
                 </tr>
@@ -76,7 +76,7 @@ export default function WorkloadCarbonTable() {
             })}
             {workloads.length === 0 && (
               <tr>
-                <td colSpan={4} className="py-8 text-center font-mono text-[11px] text-ink-4">
+                <td colSpan={4} className="px-4 py-8 text-center font-mono text-[11px] text-ink-4">
                   No completed workloads yet.
                 </td>
               </tr>

@@ -22,11 +22,11 @@ function NodeStatusBadge({ status }: { status: string }) {
   return (
     <span className="inline-flex items-center gap-1.5">
       <span
-        className="inline-block h-1.5 w-1.5 rounded-full"
+        className="inline-block h-1 w-1 rounded-full"
         style={{ backgroundColor: dot }}
         aria-hidden="true"
       />
-      <span className="font-mono text-[11px] uppercase tracking-[0.08em]" style={{ color: text }}>
+      <span className="font-mono text-[11px]" style={{ color: text }}>
         {status}
       </span>
     </span>
@@ -63,7 +63,7 @@ function CapacityGauge({ label, value }: { label: string; value: number }) {
 function StatTile({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded border border-line bg-bg-3 p-3">
-      <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-4">{label}</p>
+      <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">{label}</p>
       <p className="mt-0.5 font-mono text-[13px] text-ink">{value}</p>
     </div>
   )
@@ -135,7 +135,7 @@ export default function EdgeNodeDetailPage() {
       {latestHeartbeat && (
         <section
           aria-labelledby="capacity-heading"
-          className="rounded border border-line bg-bg-2 p-5"
+          className="rounded-lg border border-line bg-bg-2 p-5"
         >
           <p id="capacity-heading" className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
             [ capacity ]
@@ -150,7 +150,7 @@ export default function EdgeNodeDetailPage() {
       {metricEntries.length > 0 && (
         <section
           aria-labelledby="metrics-heading"
-          className="rounded border border-line bg-bg-2 p-5"
+          className="rounded-lg border border-line bg-bg-2 p-5"
         >
           <p id="metrics-heading" className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
             [ latest · metrics ]
@@ -166,7 +166,7 @@ export default function EdgeNodeDetailPage() {
       {latestHeartbeat && latestHeartbeat.active_workload_ids.length > 0 && (
         <section
           aria-labelledby="active-heading"
-          className="rounded border border-line bg-bg-2 p-5"
+          className="rounded-lg border border-line bg-bg-2 p-5"
         >
           <p id="active-heading" className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
             [ active · workloads ]
@@ -189,7 +189,7 @@ export default function EdgeNodeDetailPage() {
 
       <section
         aria-labelledby="assignments-heading"
-        className="rounded border border-line bg-bg-2 p-5"
+        className="rounded-lg border border-line bg-bg-2 p-5"
       >
         <p id="assignments-heading" className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
           [ assignments ]

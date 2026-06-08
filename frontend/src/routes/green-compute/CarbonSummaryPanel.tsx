@@ -56,7 +56,7 @@ export default function CarbonSummaryPanel({ onSavingsKg }: Props) {
   ]
 
   return (
-    <div className="rounded border border-line bg-bg-2 p-5">
+    <div className="rounded-lg border border-line bg-bg-2 p-5">
       <p className="mb-4 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
         <FulcrumGlyph size={16} />
         [ carbon · savings summary ]

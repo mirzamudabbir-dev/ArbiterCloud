@@ -49,7 +49,7 @@ export default function PolicyEditor({ initial, onSave, onCancel, isSaving }: Po
       className="fixed inset-0 z-50 flex items-center justify-center"
       style={{ backgroundColor: 'rgba(7,9,8,0.8)' }}
     >
-      <div className="w-full max-w-2xl rounded border border-line bg-bg-2">
+      <div className="w-full max-w-2xl rounded-lg border border-line bg-bg-2">
         <div className="flex items-center justify-between border-b border-line px-6 py-4">
           <p id="policy-editor-title" className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-3">
             [ policy · {initial ? 'edit' : 'new'} ]
@@ -121,7 +121,7 @@ export default function PolicyEditor({ initial, onSave, onCancel, isSaving }: Po
             <button
               type="submit"
               disabled={isSaving || !name.trim()}
-              className="rounded-[6px] bg-accent px-4 py-2 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+              className="rounded-[6px] bg-accent btn-primary-glow px-4 py-2 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] disabled:opacity-50 focus-visible:outline-none"
             >
               {isSaving ? 'Saving…' : 'Save Policy'}
             </button>

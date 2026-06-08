@@ -23,6 +23,16 @@
   --warn:       #ffb86b;
   --danger:     #ff7a6b;
 
+  /* Typography */
+  --serif: "Fraunces", "Times New Roman", serif;
+  --mono:  "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  /* Motion — easing curves */
+  --ease-ui:    cubic-bezier(0.25, 0.1, 0.25, 1.0);
+  --ease-enter: cubic-bezier(0.0,  0.0, 0.2,  1.0);
+  --ease-exit:  cubic-bezier(0.4,  0.0, 1.0,  1.0);
+  --ease-data:  cubic-bezier(0.4,  0.0, 0.6,  1.0);
+
   /* Legacy token remaps — keep existing Tailwind classes working */
   --color-surface-base:    #070908;
   --color-surface-raised:  #0d1110;
@@ -94,6 +104,47 @@ input[type="date"]::-webkit-datetime-edit-year-field:focus {
   color: #062014;
   border-radius: 2px;
   outline: none;
+}
+
+/* ── Motion System Keyframes ── */
+
+/* Table row entry — 180ms ease-enter, stagger 40ms */
+@keyframes row-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Compass mark idle — 8s, imperceptible at viewing distance */
+@keyframes compass-orient {
+  0%   { transform: rotate(0deg); }
+  15%  { transform: rotate(2deg); }
+  85%  { transform: rotate(-1deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* Loading scan line — 2400ms linear, accent at 15% opacity */
+@keyframes scan {
+  0%   { transform: translateX(-100%); opacity: 0.4; }
+  50%  { opacity: 0.6; }
+  100% { transform: translateX(100%); opacity: 0.4; }
+}
+
+/* Live status dot pulse */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.35; }
+}
+
+/* Mode banner autonomous pulse */
+@keyframes mode-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.85; }
+}
+
+/* SSE data update highlight flash */
+@keyframes data-flash {
+  0%   { background-color: rgba(124, 255, 178, 0.08); }
+  100% { background-color: transparent; }
 }
 
 /* ── Startup Animation Keyframes ── */

@@ -95,7 +95,7 @@ export default function InvitesPage() {
           <button
             onClick={handleGenerate}
             disabled={createMutation.isPending}
-            className="h-9 rounded-[6px] bg-accent px-4 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] disabled:opacity-50"
+            className="h-9 rounded-[6px] bg-accent btn-primary-glow px-4 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] disabled:opacity-50"
           >
             {createMutation.isPending ? 'Generating…' : 'Generate'}
           </button>

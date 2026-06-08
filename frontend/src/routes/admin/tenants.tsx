@@ -101,7 +101,7 @@ export default function TenantsPage() {
               tenants.map((tenant) => (
                 <Fragment key={tenant.id}>
                   <tr
-                    className="border-b border-line hover:bg-bg-3 transition-colors duration-[80ms] cursor-pointer"
+                    className="border-b border-line hover:bg-bg-2 transition-colors duration-[80ms] cursor-pointer"
                     onClick={() => setExpanded(expanded === tenant.id ? null : tenant.id)}
                   >
                     <td className="px-4 py-3 font-mono text-[13px] text-ink">{tenant.name}</td>
@@ -186,7 +186,7 @@ export default function TenantsPage() {
                             <button
                               key={m}
                               onClick={() => openModal(tenant, m)}
-                              className="font-mono text-[11px] uppercase tracking-[0.04em] border border-line-2 text-ink-3 hover:text-ink hover:border-ink-3 px-3 py-1.5 rounded-[4px] transition-colors duration-[120ms]"
+                              className="font-mono text-[11px] uppercase tracking-[0.04em] border border-line-2 text-ink-3 hover:text-ink hover:border-ink-3 px-3 py-1.5 rounded-[2px] transition-colors duration-[120ms]"
                             >
                               → {m}
                             </button>
@@ -242,7 +242,7 @@ export default function TenantsPage() {
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="e.g. customer passed 30-day shadow review"
-                className="w-full h-9 rounded-[2px] border border-line-2 bg-bg px-3 font-mono text-[12px] text-ink placeholder:text-ink-4 focus:border-ink-3 focus:outline-none transition-colors duration-[120ms]"
+                className="w-full h-9 rounded-[2px] border border-line-2 bg-bg px-3 font-mono text-[13px] text-ink placeholder:text-ink-4 focus:border-ink-3 focus:outline-none transition-colors duration-[120ms]"
               />
             </div>
             <div className="flex gap-3 justify-end">
@@ -255,7 +255,7 @@ export default function TenantsPage() {
               <button
                 onClick={confirmMode}
                 disabled={!reason.trim() || modeMutation.isPending}
-                className="font-mono text-[11px] uppercase tracking-[0.04em] border border-warn text-warn hover:bg-warn/10 px-4 py-1.5 rounded-[4px] transition-colors duration-[120ms] disabled:opacity-40"
+                className="font-mono text-[11px] uppercase tracking-[0.04em] border border-warn text-warn hover:bg-warn/[0.08] px-4 py-1.5 rounded-[2px] transition-colors duration-[120ms] disabled:opacity-40"
               >
                 {modeMutation.isPending ? 'Saving…' : 'Confirm change'}
               </button>

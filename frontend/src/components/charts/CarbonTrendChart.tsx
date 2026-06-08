@@ -68,6 +68,7 @@ export default function CarbonTrendChart({ data, label }: Props) {
             strokeWidth={2}
             dot={false}
             activeDot={{ r: 3, fill: 'var(--accent)', strokeWidth: 0 }}
+            style={{ filter: 'drop-shadow(0 0 6px rgba(124,255,178,0.4))' }}
           />
         </LineChart>
       </ResponsiveContainer>

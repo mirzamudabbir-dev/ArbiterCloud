@@ -12,6 +12,7 @@ from starlette.responses import Response
 from app.api.router import router
 from app.config import Settings
 from app.core.exceptions import (
+    AccountDeactivatedError,
     AuthenticationError,
     AuthorizationError,
     CarbonPlatformError,
@@ -76,6 +77,21 @@ async def prometheus_metrics() -> Response:
 @app.get("/healthz", tags=["ops"])
 async def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.exception_handler(AccountDeactivatedError)
+async def _handle_account_deactivated_error(request: Request, exc: AccountDeactivatedError) -> JSONResponse:
+    return JSONResponse(
+        status_code=403,
+        content={
+            "type": "https://errors.carbonplatform.io/account-deactivated",
+            "title": "Account Deactivated",
+            "status": 403,
+            "detail": str(exc),
+            "code": "account_deactivated",
+        },
+        media_type="application/problem+json",
+    )
 
 
 @app.exception_handler(AuthenticationError)

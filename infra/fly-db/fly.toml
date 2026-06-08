@@ -1,0 +1,18 @@
+app = 'arbiter-db'
+primary_region = 'lhr'
+
+[build]
+  dockerfile = 'Dockerfile'
+
+[env]
+  POSTGRES_DB = 'carbon'
+  PGDATA = '/data'
+
+[[mounts]]
+  source = 'pgdata'
+  destination = '/data'
+
+[[vm]]
+  memory = '512mb'
+  cpu_kind = 'shared'
+  cpus = 1

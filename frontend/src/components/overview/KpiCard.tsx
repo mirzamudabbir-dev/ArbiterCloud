@@ -14,7 +14,7 @@ export default function KpiCard({ label, value, unit, description }: KpiCardProp
         {unit && <span className="font-mono text-[11px] text-ink-3">{unit}</span>}
       </div>
       {description && (
-        <p className="font-mono text-[10px] text-ink-4">{description}</p>
+        <p className="font-mono text-[11px] text-ink-3">{description}</p>
       )}
     </div>
   )

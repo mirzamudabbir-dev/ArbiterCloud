@@ -42,7 +42,7 @@ export default function MetricManager() {
 
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      <section aria-labelledby="metrics-list-heading" className="rounded border border-line bg-bg-2 p-5">
+      <section aria-labelledby="metrics-list-heading" className="rounded-lg border border-line bg-bg-2 p-5">
         <p id="metrics-list-heading" className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
           [ business · metrics ]
         </p>
@@ -65,7 +65,7 @@ export default function MetricManager() {
         )}
       </section>
 
-      <section aria-labelledby="create-metric-heading" className="rounded border border-line bg-bg-2 p-5">
+      <section aria-labelledby="create-metric-heading" className="rounded-lg border border-line bg-bg-2 p-5">
         <p id="create-metric-heading" className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
           [ define · new · metric ]
         </p>
@@ -124,7 +124,7 @@ export default function MetricManager() {
           <button
             type="submit"
             disabled={isPending}
-            className="rounded-[6px] bg-accent px-4 py-2 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+            className="rounded-[6px] bg-accent btn-primary-glow px-4 py-2 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] disabled:opacity-50 focus-visible:outline-none"
           >
             {isPending ? 'Saving…' : 'Create metric'}
           </button>

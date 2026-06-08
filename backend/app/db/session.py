@@ -17,6 +17,7 @@ engine = create_async_engine(
     max_overflow=20,
     pool_pre_ping=True,
     echo=settings.app_env == "development",
+    connect_args={"ssl": False},
 )
 
 AsyncSessionLocal = async_sessionmaker(

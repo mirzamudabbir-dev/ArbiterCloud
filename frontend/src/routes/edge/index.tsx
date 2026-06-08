@@ -30,11 +30,11 @@ function NodeStatusBadge({ status }: { status: string }) {
   return (
     <span className="inline-flex items-center gap-1.5">
       <span
-        className="inline-block h-1.5 w-1.5 rounded-full"
+        className="inline-block h-1 w-1 rounded-full"
         style={{ backgroundColor: dot }}
         aria-hidden="true"
       />
-      <span className="font-mono text-[11px] uppercase tracking-[0.08em]" style={{ color: text }}>
+      <span className="font-mono text-[11px]" style={{ color: text }}>
         {status}
       </span>
     </span>
@@ -64,11 +64,10 @@ export default function EdgeNodesPage() {
     return (
       <div className="space-y-4">
         <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">[ edge · nodes ]</p>
-        <div className="rounded border border-dashed border-line px-6 py-10 text-center">
-          <p className="font-mono text-[12px] text-ink-3">No edge nodes registered.</p>
-          <p className="mt-1 font-mono text-[11px] text-ink-4">
-            See the registration guide to connect your first node.
-          </p>
+        <div className="rounded border border-dashed border-line px-8 py-12 text-center space-y-2">
+          <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-4">[ § no nodes ]</p>
+          <p className="font-serif text-[16px] font-light text-ink-3">No edge nodes registered.</p>
+          <p className="font-mono text-[11px] text-ink-4">See the registration guide to connect your first node.</p>
         </div>
       </div>
     )
@@ -90,7 +89,7 @@ export default function EdgeNodesPage() {
           </thead>
           <tbody>
             {nodes.map((node) => (
-              <tr key={node.id} className="border-b border-line hover:bg-bg-3 transition-colors duration-[80ms]">
+              <tr key={node.id} className="border-b border-line hover:bg-bg-2 transition-colors duration-[80ms]">
                 <td className="px-4 py-3 font-mono text-[13px] text-ink">
                   <Link
                     to={`/edge/${node.id}`}
