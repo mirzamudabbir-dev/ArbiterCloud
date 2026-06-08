@@ -1577,51 +1577,51 @@
   const ARBITER_API = 'https://arbiter-backend.fly.dev';
   const APP_BASE = '/app';
 
-  // CTA form — waitlist
-  const ctaForm = document.querySelector('.cta-form');
-  const ctaInput = ctaForm?.querySelector('input[type="email"]');
-  const ctaBtn = ctaForm?.querySelector('button[type="submit"]');
+  document.addEventListener('DOMContentLoaded', () => {
+    // CTA form — waitlist
+    const ctaForm = document.querySelector('.cta-form');
+    const ctaInput = ctaForm?.querySelector('input[type="email"]');
+    const ctaBtn = ctaForm?.querySelector('button[type="submit"]');
 
-  if (ctaForm) {
-    ctaForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = ctaInput?.value?.trim();
-      if (!email) return;
+    if (ctaForm) {
+      ctaForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = ctaInput?.value?.trim();
+        if (!email) return;
 
-      ctaBtn.disabled = true;
-      ctaBtn.textContent = 'Joining...';
+        ctaBtn.disabled = true;
+        ctaBtn.textContent = 'Joining...';
 
-      try {
-        const res = await fetch(`${ARBITER_API}/api/v1/waitlist`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, source: 'landing_page' })
-        });
+        try {
+          const res = await fetch(`${ARBITER_API}/api/v1/waitlist`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, source: 'landing_page' })
+          });
 
-        if (res.ok) {
-          ctaForm.innerHTML = `
-            <p style="
-              font-family: 'JetBrains Mono', monospace;
-              font-size: 12px;
-              color: #7CFFB2;
-              letter-spacing: 0.08em;
-              padding: 16px;
-            ">You're on the list. We'll be in touch.</p>
-          `;
-        } else {
+          if (res.ok) {
+            ctaForm.innerHTML = `
+              <p style="
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 12px;
+                color: #7CFFB2;
+                letter-spacing: 0.08em;
+                padding: 16px;
+              ">You're on the list. We'll be in touch.</p>
+            `;
+          } else {
+            ctaBtn.disabled = false;
+            ctaBtn.textContent = 'Run shadow mode →';
+            ctaInput.style.borderColor = '#ff7a6b';
+          }
+        } catch (err) {
           ctaBtn.disabled = false;
           ctaBtn.textContent = 'Run shadow mode →';
-          ctaInput.style.borderColor = '#ff7a6b';
         }
-      } catch (err) {
-        ctaBtn.disabled = false;
-        ctaBtn.textContent = 'Run shadow mode →';
-      }
-    });
-  }
+      });
+    }
 
-  // Top nav buttons — wire after DOM is ready
-  document.addEventListener('DOMContentLoaded', () => {
+    // Top nav buttons
     document.querySelectorAll('.btn-ghost').forEach(btn => {
       if (btn.textContent.includes('Sign in')) {
         btn.addEventListener('click', () => {
@@ -2285,7 +2285,7 @@
   <section class="cta-block" id="pricing">
     <h2 class="cta-headline">Run shadow mode.<br>See the <em>number</em> before you commit.</h2>
     <p class="cta-sub">Arbiter observes your real GPU workloads and generates the recommendations it would have made — with no configuration risk. Designed for serious systems and the operators who run them.</p>
-    <form class="cta-form" onsubmit="event.preventDefault(); this.querySelector('button').textContent='Sent ✓';">
+    <form class="cta-form">
       <input type="email" placeholder="you@company.com" required>
       <button type="submit">Run shadow mode →</button>
     </form>
