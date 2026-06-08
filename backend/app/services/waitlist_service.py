@@ -79,6 +79,7 @@ async def update_status(
     if notes is not None:
         entry.notes = notes
     await db.flush()
+    await db.refresh(entry)
     return entry
 
 
@@ -113,4 +114,5 @@ async def convert_to_invite(
     entry.status = "invited"
     entry.invited_at = datetime.now(UTC)
     await db.flush()
+    await db.refresh(entry)  # reload server-side onupdate fields before sync model_validate
     return entry, invite.token
