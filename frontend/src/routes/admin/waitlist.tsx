@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { del, get, patch, post } from '@/lib/api'
 
@@ -37,10 +37,10 @@ const STATUS_TABS: { value: StatusFilter; label: string }[] = [
 ]
 
 const STATUS_BADGE: Record<WaitlistEntry['status'], string> = {
-  pending: 'text-warn border-warn/30 bg-warn/10',
-  invited: 'text-accent border-accent/30 bg-accent/10',
-  registered: 'text-ink-3 border-line bg-bg-2',
-  rejected: 'text-danger border-danger/30 bg-danger/10',
+  pending:    'text-warn border-warn/40',
+  invited:    'text-accent border-accent/40',
+  registered: 'text-ink-3 border-line',
+  rejected:   'text-danger border-danger/40',
 }
 
 function relativeTime(iso: string): string {
@@ -62,6 +62,7 @@ export default function WaitlistPage() {
   const [inviteUrls, setInviteUrls] = useState<Record<string, string>>({})
   const [editingNotes, setEditingNotes] = useState<Record<string, string>>({})
   const [notesOpen, setNotesOpen] = useState<Record<string, boolean>>({})
+  const [mutationError, setMutationError] = useState<string | null>(null)
   const urlRefs = useRef<Record<string, HTMLInputElement | null>>({})
 
   const { data, isLoading } = useQuery({
@@ -72,6 +73,12 @@ export default function WaitlistPage() {
       ),
     refetchInterval: 60_000,
   })
+
+  const onMutationError = (err: unknown) => {
+    const e = err as { detail?: string; title?: string }
+    setMutationError(e.detail ?? e.title ?? 'Action failed')
+    setTimeout(() => setMutationError(null), 4000)
+  }
 
   const inviteMutation = useMutation({
     mutationFn: (id: string) =>
@@ -84,12 +91,14 @@ export default function WaitlistPage() {
       }, 50)
       void qc.invalidateQueries({ queryKey: ['admin', 'waitlist'] })
     },
+    onError: onMutationError,
   })
 
   const rejectMutation = useMutation({
     mutationFn: (id: string) =>
       patch<WaitlistEntry>(`/api/v1/admin/waitlist/${id}`, { status: 'rejected' }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['admin', 'waitlist'] }),
+    onError: onMutationError,
   })
 
   const notesMutation = useMutation({
@@ -99,11 +108,13 @@ export default function WaitlistPage() {
       setNotesOpen((prev) => ({ ...prev, [id]: false }))
       void qc.invalidateQueries({ queryKey: ['admin', 'waitlist'] })
     },
+    onError: onMutationError,
   })
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => del(`/api/v1/admin/waitlist/${id}`),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['admin', 'waitlist'] }),
+    onError: onMutationError,
   })
 
   const items = data?.items ?? []
@@ -116,6 +127,12 @@ export default function WaitlistPage() {
       <h1 className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
         [ admin · waitlist ]
       </h1>
+
+      {mutationError && (
+        <div className="rounded-[4px] border border-danger/30 bg-danger/5 px-4 py-3 font-mono text-[12px] text-danger">
+          {mutationError}
+        </div>
+      )}
 
       {/* Stats */}
       <div className="grid grid-cols-4 gap-3">
@@ -187,9 +204,8 @@ export default function WaitlistPage() {
               </tr>
             ) : (
               items.map((entry) => (
-                <>
+                <Fragment key={entry.id}>
                   <tr
-                    key={entry.id}
                     className="border-b border-line last:border-0 hover:bg-bg-2 transition-colors duration-[80ms]"
                   >
                     <td className="px-4 py-3 font-mono text-[12px] text-ink">{entry.email}</td>
@@ -200,7 +216,7 @@ export default function WaitlistPage() {
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`inline-flex items-center rounded-[3px] border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em] ${STATUS_BADGE[entry.status]}`}
+                        className={`inline-flex items-center rounded-[3px] border px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.22em] ${STATUS_BADGE[entry.status]}`}
                       >
                         {entry.status}
                       </span>
@@ -260,7 +276,7 @@ export default function WaitlistPage() {
                   </tr>
                   {/* Inline invite URL */}
                   {inviteUrls[entry.id] && (
-                    <tr key={`${entry.id}-invite`} className="border-b border-line bg-bg-2">
+                    <tr className="border-b border-line bg-bg-2">
                       <td colSpan={6} className="px-4 py-2">
                         <div className="flex items-center gap-2">
                           <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-4">
@@ -289,7 +305,7 @@ export default function WaitlistPage() {
                   )}
                   {/* Inline notes editor */}
                   {notesOpen[entry.id] && (
-                    <tr key={`${entry.id}-notes`} className="border-b border-line bg-bg-2">
+                    <tr className="border-b border-line bg-bg-2">
                       <td colSpan={6} className="px-4 py-2">
                         <div className="flex items-center gap-2">
                           <input
@@ -309,7 +325,7 @@ export default function WaitlistPage() {
                               })
                             }
                             disabled={notesMutation.isPending}
-                            className="h-7 px-3 rounded-[4px] bg-accent font-mono text-[10px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] disabled:opacity-50"
+                            className="h-7 px-3 rounded-[6px] bg-accent btn-primary-glow font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] disabled:opacity-50"
                           >
                             Save
                           </button>
@@ -317,7 +333,7 @@ export default function WaitlistPage() {
                       </td>
                     </tr>
                   )}
-                </>
+                </Fragment>
               ))
             )}
           </tbody>
