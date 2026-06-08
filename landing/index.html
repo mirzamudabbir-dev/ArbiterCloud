@@ -1574,7 +1574,7 @@
   </style>
 </head>
 <script>
-  const ARBITER_API = 'https://YOUR-DEPLOYED-BACKEND-URL';
+  const ARBITER_API = 'https://arbiter-backend.fly.dev';
   const APP_BASE = '/app';
 
   // CTA form — waitlist
@@ -1620,22 +1620,23 @@
     });
   }
 
-  // Top nav — Sign in → link to web app
-  document.querySelectorAll('.btn-ghost').forEach(btn => {
-    if (btn.textContent.includes('Sign in')) {
-      btn.addEventListener('click', () => {
-        window.location.href = APP_BASE + '/login';
-      });
-    }
-  });
+  // Top nav buttons — wire after DOM is ready
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.btn-ghost').forEach(btn => {
+      if (btn.textContent.includes('Sign in')) {
+        btn.addEventListener('click', () => {
+          window.location.href = APP_BASE + '/login';
+        });
+      }
+    });
 
-  // Top nav — Run Shadow Mode → link to register
-  document.querySelectorAll('.btn-primary').forEach(btn => {
-    if (btn.textContent.includes('Run Shadow Mode')) {
-      btn.addEventListener('click', () => {
-        window.location.href = APP_BASE + '/register';
-      });
-    }
+    document.querySelectorAll('.btn-primary').forEach(btn => {
+      if (btn.textContent.includes('Run Shadow Mode')) {
+        btn.addEventListener('click', () => {
+          window.location.href = APP_BASE + '/register';
+        });
+      }
+    });
   });
 </script>
 <body>
