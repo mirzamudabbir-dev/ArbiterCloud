@@ -182,3 +182,23 @@ async def _handle_platform_error(request: Request, exc: CarbonPlatformError) -> 
         },
         media_type="application/problem+json",
     )
+
+
+@app.exception_handler(Exception)
+async def _handle_unhandled_exception(request: Request, exc: Exception) -> JSONResponse:
+    # Catch-all so unhandled errors go through FastAPI's ExceptionMiddleware
+    # (which is inside CORSMiddleware). Without this, Starlette's outermost
+    # ServerErrorMiddleware generates the 500 before CORS headers are added.
+    log = __import__("structlog").get_logger()
+    log.error("unhandled_exception", path=str(request.url.path), error=repr(exc))
+    return JSONResponse(
+        status_code=500,
+        content={
+            "type": "about:blank",
+            "title": "Internal Server Error",
+            "status": 500,
+            "detail": "An unexpected error occurred.",
+            "code": "internal_error",
+        },
+        media_type="application/problem+json",
+    )

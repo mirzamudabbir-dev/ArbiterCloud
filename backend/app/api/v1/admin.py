@@ -264,6 +264,11 @@ async def update_tenant_mode(
             ModeChangeTrigger.USER_ACTION, db, user_id=admin.id,
         )
 
+    # Flush explicitly so the subsequent SELECT queries don't trigger autoflush,
+    # which would expire tenant.updated_at (onupdate server expression) and cause
+    # MissingGreenlet when TenantRead tries to serialize it.
+    await db.flush()
+
     admin_result = await db.execute(select(User).where(User.id == admin.id))
     admin_user = admin_result.scalar_one_or_none()
     admin_email = admin_user.email if admin_user else "admin"
@@ -281,9 +286,9 @@ async def update_tenant_mode(
 
     log.info("tenant.mode_changed", tenant_id=tenant_id, from_mode=previous_mode, to_mode=body.mode)
 
-    result2 = await db.execute(select(Tenant).where(Tenant.id == tenant_id))
-    updated_tenant = result2.scalar_one()
-    return TenantRead.model_validate(updated_tenant)
+    # Refresh to reload updated_at from the DB after the server-side onupdate.
+    await db.refresh(tenant)
+    return TenantRead.model_validate(tenant)
 
 
 # ---------------------------------------------------------------------------
