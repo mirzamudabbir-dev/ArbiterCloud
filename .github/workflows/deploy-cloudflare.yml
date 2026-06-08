@@ -31,6 +31,8 @@ jobs:
 
       - name: Build frontend
         working-directory: frontend
+        env:
+          VITE_API_URL: https://arbiter-backend.fly.dev
         run: pnpm build --base=/app/
 
       - name: Assemble deployment
