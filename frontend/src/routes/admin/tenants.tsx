@@ -34,10 +34,16 @@ const MODE_TEXT: Record<string, string> = {
 }
 
 const MODES = ['shadow', 'advisory', 'gated', 'autonomous']
+const PLANS = ['free', 'pro', 'enterprise']
 
 interface ModeModalState {
   tenant: TenantRow
   targetMode: string
+}
+
+interface PlanModalState {
+  tenant: TenantRow
+  targetPlan: string
 }
 
 export default function TenantsPage() {
@@ -45,6 +51,7 @@ export default function TenantsPage() {
   const [expanded, setExpanded] = useState<string | null>(null)
   const [modal, setModal] = useState<ModeModalState | null>(null)
   const [reason, setReason] = useState('')
+  const [planModal, setPlanModal] = useState<PlanModalState | null>(null)
 
   const { data: tenants = [], isLoading } = useQuery({
     queryKey: ['admin', 'tenants'],
@@ -61,6 +68,15 @@ export default function TenantsPage() {
     },
   })
 
+  const planMutation = useMutation({
+    mutationFn: ({ id, plan }: { id: string; plan: string }) =>
+      patch<TenantRow>(`/api/v1/admin/tenants/${id}/plan`, { plan }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['admin', 'tenants'] })
+      setPlanModal(null)
+    },
+  })
+
   function openModal(tenant: TenantRow, targetMode: string) {
     setModal({ tenant, targetMode })
     setReason('')
@@ -69,6 +85,11 @@ export default function TenantsPage() {
   function confirmMode() {
     if (!modal || !reason.trim()) return
     modeMutation.mutate({ id: modal.tenant.id, mode: modal.targetMode, reason: reason.trim() })
+  }
+
+  function confirmPlan() {
+    if (!planModal) return
+    planMutation.mutate({ id: planModal.tenant.id, plan: planModal.targetPlan })
   }
 
   return (
@@ -140,7 +161,7 @@ export default function TenantsPage() {
                     <td className="px-4 py-3 font-mono text-[11px] text-ink-3">
                       {new Date(tenant.created_at).toLocaleDateString()}
                     </td>
-                    <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                    <td className="px-4 py-3 flex gap-3" onClick={(e) => e.stopPropagation()}>
                       <button
                         onClick={() => {
                           const next = MODES[(MODES.indexOf(tenant.operational_mode) + 1) % MODES.length]
@@ -149,6 +170,15 @@ export default function TenantsPage() {
                         className="font-mono text-[11px] uppercase tracking-[0.04em] text-ink-3 hover:text-ink transition-colors duration-[120ms] px-2 py-1"
                       >
                         Change mode
+                      </button>
+                      <button
+                        onClick={() => {
+                          const next = PLANS[(PLANS.indexOf(tenant.plan) + 1) % PLANS.length]
+                          if (next) setPlanModal({ tenant, targetPlan: next })
+                        }}
+                        className="font-mono text-[11px] uppercase tracking-[0.04em] text-ink-3 hover:text-ink transition-colors duration-[120ms] px-2 py-1"
+                      >
+                        Change plan
                       </button>
                     </td>
                   </tr>
@@ -181,7 +211,8 @@ export default function TenantsPage() {
                             <p className="font-mono text-[12px] text-ink-2">{new Date(tenant.updated_at).toLocaleString()}</p>
                           </div>
                         </div>
-                        <div className="mt-4 flex gap-2">
+                        <div className="mt-4 flex gap-2 flex-wrap">
+                          <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-4 self-center mr-1">Mode:</span>
                           {MODES.filter((m) => m !== tenant.operational_mode).map((m) => (
                             <button
                               key={m}
@@ -189,6 +220,19 @@ export default function TenantsPage() {
                               className="font-mono text-[11px] uppercase tracking-[0.04em] border border-line-2 text-ink-3 hover:text-ink hover:border-ink-3 px-3 py-1.5 rounded-[2px] transition-colors duration-[120ms]"
                             >
                               → {m}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="mt-2 flex gap-2 flex-wrap">
+                          <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-ink-4 self-center mr-1">Plan:</span>
+                          {PLANS.filter((p) => p !== tenant.plan).map((p) => (
+                            <button
+                              key={p}
+                              onClick={() => setPlanModal({ tenant, targetPlan: p })}
+                              className="font-mono text-[11px] uppercase tracking-[0.04em] border border-line-2 text-ink-3 hover:text-ink hover:border-ink-3 px-3 py-1.5 rounded-[2px] transition-colors duration-[120ms]"
+                              style={{ borderColor: PLAN_COLOR[p] ?? undefined, color: PLAN_COLOR[p] ?? undefined }}
+                            >
+                              → {p}
                             </button>
                           ))}
                         </div>
@@ -201,6 +245,58 @@ export default function TenantsPage() {
           </tbody>
         </table>
       </div>
+
+      {/* Plan change modal */}
+      {planModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-bg/80"
+          onClick={() => setPlanModal(null)}
+        >
+          <div
+            className="w-full max-w-sm rounded-[8px] border border-line-2 bg-bg-2 p-6 space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+              [ plan · change ]
+            </p>
+            <div className="space-y-2">
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-[11px] text-ink-3">
+                  {planModal.tenant.plan}
+                </span>
+                <span className="font-mono text-[11px] text-ink-4">→</span>
+                <span
+                  className="font-mono text-[11px]"
+                  style={{ color: PLAN_COLOR[planModal.targetPlan] ?? '#e8eee9' }}
+                >
+                  {planModal.targetPlan}
+                </span>
+              </div>
+              <p className="font-mono text-[11px] text-ink-4">
+                Tenant: {planModal.tenant.name}
+              </p>
+              <p className="font-mono text-[11px] text-warn">
+                All users on this tenant will be notified by email.
+              </p>
+            </div>
+            <div className="flex gap-3 justify-end">
+              <button
+                onClick={() => setPlanModal(null)}
+                className="font-mono text-[11px] uppercase tracking-[0.04em] text-ink-3 hover:text-ink px-3 py-1.5 transition-colors duration-[120ms]"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmPlan}
+                disabled={planMutation.isPending}
+                className="font-mono text-[11px] uppercase tracking-[0.04em] border border-warn text-warn hover:bg-warn/[0.08] px-4 py-1.5 rounded-[2px] transition-colors duration-[120ms] disabled:opacity-40"
+              >
+                {planMutation.isPending ? 'Saving…' : 'Confirm change'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Mode change modal */}
       {modal && (
