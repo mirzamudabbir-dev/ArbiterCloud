@@ -12,7 +12,10 @@ class Settings(BaseSettings):
         default=[
             "http://localhost:5173",
             "http://localhost:3000",
+            "http://localhost:8080",
+            "http://127.0.0.1:8080",
             "https://mirzamudabbir-dev.github.io",
+            "https://arbitercloud.pages.dev",
         ]
     )
     # Comma-separated extra origins; set CORS_EXTRA_ORIGINS in .env for production domains
@@ -27,7 +30,7 @@ class Settings(BaseSettings):
 
     jwt_secret_key: str = "dev-jwt-secret-change-in-production"
     jwt_algorithm: str = "HS256"
-    access_token_expire_minutes: int = 30
+    access_token_expire_minutes: int = 480  # 8 hours
     refresh_token_expire_days: int = 30
 
     s3_endpoint: str = "http://localhost:9000"
@@ -41,3 +44,7 @@ class Settings(BaseSettings):
 
     arbiter_invite_only: bool = True
     app_base_url: str = "http://localhost:5173"
+
+    gmail_from: str = "contact.arbitersystems@gmail.com"
+    gmail_app_password: str = ""
+    admin_notify_email: str = "contact.arbitersystems@gmail.com"

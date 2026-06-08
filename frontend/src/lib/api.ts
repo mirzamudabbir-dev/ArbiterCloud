@@ -28,6 +28,16 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     body: body !== undefined ? JSON.stringify(body) : undefined,
   })
 
+  if (response.status === 401 && path !== '/api/v1/auth/login') {
+    localStorage.removeItem('access_token')
+    localStorage.removeItem('refresh_token')
+    localStorage.removeItem('user_id')
+    localStorage.removeItem('tenant_id')
+    localStorage.removeItem('role')
+    window.location.replace('/login')
+    return undefined as T
+  }
+
   if (!response.ok) {
     let err: ApiError
     try {
