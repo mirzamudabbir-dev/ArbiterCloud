@@ -1,17 +1,19 @@
 import uuid
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.enums import OperationalMode
+from app.core.enums import ModeChangeTrigger, OperationalMode
 from app.core.exceptions import AuthorizationError
 from app.deps import CurrentUser, get_current_tenant, get_db, require_admin
 from app.models.mode_change import ModeChange
 from app.models.tenant import Tenant
+from app.models.user import User
 from app.services import mode_service
+from app.services.email_service import send_mode_change_email
 
 _MODE_RANK: dict[str, int] = {
     OperationalMode.SHADOW: 0,
@@ -60,6 +62,9 @@ async def change_mode(
     user: CurrentUser = Depends(require_admin),
     db: AsyncSession = Depends(get_db),
 ) -> ModeRead:
+    if user.id is None:
+        raise AuthorizationError("API key auth cannot perform mode changes")
+
     current_rank = _MODE_RANK[tenant.operational_mode]
     target_rank = _MODE_RANK[body.to_mode]
 
@@ -69,16 +74,30 @@ async def change_mode(
             tenant_id=tenant.id,
         )
 
-    if target_rank < current_rank:
-        raise HTTPException(
-            status_code=status.HTTP_501_NOT_IMPLEMENTED,
-            detail="Mode demotion is not yet implemented (Step 9)",
+    previous_mode = tenant.operational_mode
+
+    if target_rank > current_rank:
+        await mode_service.promote(tenant.id, body.to_mode, user.id, body.reason, db)
+    else:
+        await mode_service.demote(
+            tenant.id, body.to_mode, body.reason,
+            ModeChangeTrigger.USER_ACTION, db, user_id=user.id,
         )
 
-    if user.id is None:
-        raise AuthorizationError("API key auth cannot perform mode changes")
+    user_result = await db.execute(select(User).where(User.id == user.id))
+    actor = user_result.scalar_one_or_none()
+    actor_email = actor.email if actor else "unknown"
 
-    await mode_service.promote(tenant.id, body.to_mode, user.id, body.reason, db)
+    users_result = await db.execute(select(User).where(User.tenant_id == tenant.id))
+    for u in users_result.scalars().all():
+        send_mode_change_email(
+            to_email=u.email,
+            tenant_name=tenant.name,
+            old_mode=previous_mode,
+            new_mode=str(body.to_mode),
+            changed_by_email=actor_email,
+            is_self=True,
+        )
 
     return ModeRead(operational_mode=body.to_mode, tenant_id=tenant.id)
 

@@ -88,6 +88,54 @@ def send_waitlist_notification(email: str) -> None:
     asyncio.create_task(_send_async(settings.admin_notify_email, subject, text, html))
 
 
+def send_mode_change_email(
+    to_email: str,
+    tenant_name: str,
+    old_mode: str,
+    new_mode: str,
+    changed_by_email: str,
+    is_self: bool,
+) -> None:
+    """Fire-and-forget: notify a user that their tenant operational mode has changed."""
+    settings = Settings()
+    is_promotion = ['shadow', 'advisory', 'gated', 'autonomous'].index(new_mode) > \
+        ['shadow', 'advisory', 'gated', 'autonomous'].index(old_mode)
+    direction = "promoted" if is_promotion else "demoted"
+    subject = f"Your Arbiter mode has been {direction} — {new_mode}"
+    if is_self:
+        actor_line_text = f"Changed by: you ({changed_by_email})"
+        actor_line_html = f"You ({changed_by_email}) changed the mode."
+    else:
+        actor_line_text = f"Changed by: {changed_by_email} (admin)"
+        actor_line_html = f"An admin ({changed_by_email}) changed the mode."
+    text = (
+        f"Your Arbiter operational mode has been {direction}.\n\n"
+        f"Tenant: {tenant_name}\n"
+        f"Mode: {old_mode} → {new_mode}\n"
+        f"{actor_line_text}\n\n"
+        f"Questions? Reply to {settings.gmail_from}"
+    )
+    html = f"""
+<div style="font-family:'Courier New',monospace;background:#070908;color:#b6bdb7;padding:32px;max-width:520px">
+  <p style="font-size:10px;letter-spacing:0.1em;color:#6b736d;text-transform:uppercase;margin-bottom:24px">
+    [ arbiter · systems ]
+  </p>
+  <p style="font-size:14px;color:#e8eae8;margin-bottom:8px">Operational mode {direction}.</p>
+  <p style="font-size:12px;color:#6b736d;margin-bottom:4px">Tenant: {tenant_name}</p>
+  <p style="font-size:12px;color:#6b736d;margin-bottom:24px">
+    <span style="color:#b6bdb7">{old_mode}</span>
+    <span style="color:#3d433f"> → </span>
+    <span style="color:#7cffb2">{new_mode}</span>
+  </p>
+  <p style="font-size:11px;color:#6b736d;margin-bottom:24px">{actor_line_html}</p>
+  <p style="font-size:11px;color:#3d433f;margin-top:24px">
+    Questions? <a href="mailto:{settings.gmail_from}" style="color:#6b736d">{settings.gmail_from}</a>
+  </p>
+</div>
+"""
+    asyncio.create_task(_send_async(to_email, subject, text, html))
+
+
 def send_plan_change_email(
     to_email: str,
     tenant_name: str,

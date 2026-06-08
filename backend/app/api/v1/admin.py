@@ -9,7 +9,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings
-from app.core.enums import OperationalMode, TenantPlan, UserRole
+from app.core.enums import ModeChangeTrigger, OperationalMode, UserRole
 from app.core.exceptions import AuthorizationError, NotFoundError
 from app.deps import CurrentUser, get_redis, get_unscoped_db, require_admin
 from app.models.audit import AuditLog
@@ -25,8 +25,8 @@ from app.schemas.waitlist import (
     WaitlistListResponse,
     WaitlistUpdate,
 )
-from app.services import invite_service, waitlist_service
-from app.services.email_service import send_plan_change_email
+from app.services import invite_service, mode_service, waitlist_service
+from app.services.email_service import send_mode_change_email
 
 log = structlog.get_logger()
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -214,10 +214,6 @@ class TenantModeUpdate(BaseModel):
     reason: str
 
 
-class TenantPlanUpdate(BaseModel):
-    plan: TenantPlan
-
-
 @router.get("/tenants", response_model=list[TenantAdminRead])
 async def list_tenants(
     page: int = Query(default=1, ge=1),
@@ -256,85 +252,38 @@ async def update_tenant_mode(
         raise NotFoundError(f"Tenant {tenant_id} not found")
 
     previous_mode = tenant.operational_mode
-    action = (
-        "mode.promoted"
-        if _MODE_RANK[str(body.mode)] > _MODE_RANK[previous_mode]
-        else "mode.demoted"
-    )
-    tenant.operational_mode = str(body.mode)
-    await db.flush()
-
-    db.add(AuditLog(
-        tenant_id=tenant_id,
-        user_id=admin.id,
-        action=action,
-        resource_type="tenant",
-        resource_id=tenant_id,
-        payload={
-            "previous_mode": previous_mode,
-            "new_mode": str(body.mode),
-            "reason": body.reason,
-            "triggered_by": "user_action",
-        },
-        created_at=datetime.now(UTC),
-    ))
-    log.info("tenant.mode_changed", tenant_id=tenant_id, from_mode=previous_mode, to_mode=body.mode)
-    return TenantRead.model_validate(tenant)
-
-
-@router.patch("/tenants/{tenant_id}/plan", response_model=TenantRead)
-async def update_tenant_plan(
-    tenant_id: uuid.UUID,
-    body: TenantPlanUpdate,
-    admin: CurrentUser = Depends(require_admin),
-    db: AsyncSession = Depends(get_unscoped_db),
-) -> TenantRead:
-    if admin.id is None:
-        raise AuthorizationError("API key auth cannot change tenant plan")
-    result = await db.execute(select(Tenant).where(Tenant.id == tenant_id))
-    tenant = result.scalar_one_or_none()
-    if tenant is None:
-        raise NotFoundError(f"Tenant {tenant_id} not found")
-
-    previous_plan = tenant.plan
-    if previous_plan == str(body.plan):
+    if previous_mode == str(body.mode):
         return TenantRead.model_validate(tenant)
 
-    tenant.plan = str(body.plan)
-    await db.flush()
-
-    db.add(AuditLog(
-        tenant_id=tenant_id,
-        user_id=admin.id,
-        action="plan.changed",
-        resource_type="tenant",
-        resource_id=tenant_id,
-        payload={
-            "previous_plan": previous_plan,
-            "new_plan": str(body.plan),
-            "triggered_by": "admin_action",
-        },
-        created_at=datetime.now(UTC),
-    ))
+    is_promotion = _MODE_RANK[str(body.mode)] > _MODE_RANK[previous_mode]
+    if is_promotion:
+        await mode_service.promote(tenant_id, body.mode, admin.id, body.reason, db)
+    else:
+        await mode_service.demote(
+            tenant_id, body.mode, body.reason,
+            ModeChangeTrigger.USER_ACTION, db, user_id=admin.id,
+        )
 
     admin_result = await db.execute(select(User).where(User.id == admin.id))
     admin_user = admin_result.scalar_one_or_none()
     admin_email = admin_user.email if admin_user else "admin"
 
     users_result = await db.execute(select(User).where(User.tenant_id == tenant_id))
-    tenant_users = users_result.scalars().all()
-    for user in tenant_users:
-        send_plan_change_email(
+    for user in users_result.scalars().all():
+        send_mode_change_email(
             to_email=user.email,
             tenant_name=tenant.name,
-            old_plan=previous_plan,
-            new_plan=str(body.plan),
+            old_mode=previous_mode,
+            new_mode=str(body.mode),
             changed_by_email=admin_email,
             is_self=False,
         )
 
-    log.info("tenant.plan_changed", tenant_id=tenant_id, from_plan=previous_plan, to_plan=body.plan)
-    return TenantRead.model_validate(tenant)
+    log.info("tenant.mode_changed", tenant_id=tenant_id, from_mode=previous_mode, to_mode=body.mode)
+
+    result2 = await db.execute(select(Tenant).where(Tenant.id == tenant_id))
+    updated_tenant = result2.scalar_one()
+    return TenantRead.model_validate(updated_tenant)
 
 
 # ---------------------------------------------------------------------------

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { get, post, del } from '@/lib/api'
+import type { ApiError } from '@/lib/api'
 import type { TenantMode, OperationalMode, ApiKey, ApiKeyCreated } from '@/types/api'
 import ModePromotionModal from './ModePromotionModal'
 
@@ -268,6 +269,7 @@ export default function SettingsPage() {
   const qc = useQueryClient()
   const [modalTarget, setModalTarget] = useState<OperationalMode | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const { data: modeData } = useQuery<TenantMode>({
     queryKey: ['tenant-mode'],
@@ -283,8 +285,12 @@ export default function SettingsPage() {
     onSuccess: (data) => {
       void qc.invalidateQueries({ queryKey: ['tenant-mode'] })
       setModalTarget(null)
+      setErrorMessage(null)
       setSuccessMessage(`Mode changed to ${data.operational_mode}.`)
       setTimeout(() => setSuccessMessage(null), 4000)
+    },
+    onError: (err: ApiError) => {
+      setErrorMessage(err.detail ?? err.title ?? 'Mode change failed.')
     },
   })
 
@@ -298,6 +304,15 @@ export default function SettingsPage() {
           className="rounded border border-accent/40 bg-accent/5 px-4 py-3"
         >
           <p className="font-mono text-[12px]" style={{ color: 'var(--accent)' }}>{successMessage}</p>
+        </div>
+      )}
+      {errorMessage && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          className="rounded border border-danger/40 bg-danger/5 px-4 py-3"
+        >
+          <p className="font-mono text-[12px] text-danger">{errorMessage}</p>
         </div>
       )}
 
