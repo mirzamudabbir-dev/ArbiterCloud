@@ -43,10 +43,10 @@ export default function ModePromotionModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="mode-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{ backgroundColor: 'rgba(7,9,8,0.8)' }}
     >
-      <div className="w-full max-w-lg rounded-lg border border-line bg-bg-2">
+      <div className="w-full max-w-lg overflow-y-auto max-h-[90vh] rounded-lg border border-line bg-bg-2">
         <div className="border-b border-line px-6 py-4">
           <p id="mode-modal-title" className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-3">
             [ mode · {isPromotion ? 'promote' : 'demote'} → {MODE_LABELS[targetMode].toLowerCase()} ]

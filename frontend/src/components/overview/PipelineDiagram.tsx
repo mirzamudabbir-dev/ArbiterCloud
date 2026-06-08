@@ -40,7 +40,7 @@ const STAGES: Stage[] = [
   },
 ]
 
-function Connector({ index }: { index: number }) {
+function HorizontalConnector({ index }: { index: number }) {
   const delay = index * 0.6
   return (
     <div className="flex flex-shrink-0 items-start justify-center pt-[30px]" style={{ width: '56px' }}>
@@ -77,79 +77,137 @@ function Connector({ index }: { index: number }) {
   )
 }
 
+function VerticalConnector({ index }: { index: number }) {
+  const delay = index * 0.6
+  return (
+    <div className="flex justify-center" style={{ height: '28px' }}>
+      <svg viewBox="0 0 16 28" width="16" height="28" overflow="visible">
+        <line
+          x1="8" y1="2" x2="8" y2="24"
+          stroke="var(--line-2)"
+          strokeWidth="1"
+          strokeDasharray="4 3"
+          style={{
+            animation: 'arbFlowDashV 0.7s linear infinite',
+            animationDelay: `${-(delay * 0.7).toFixed(2)}s`,
+          }}
+        />
+        <polygon points="8,24 5,18 11,18" fill="var(--line-2)" />
+        <circle r="2.5" fill="#7cffb2">
+          <animateMotion
+            path="M 8,2 L 8,20"
+            dur="2.4s"
+            repeatCount="indefinite"
+            begin={`${delay}s`}
+          />
+        </circle>
+      </svg>
+    </div>
+  )
+}
+
+interface StageCardProps {
+  stage: Stage
+  active: boolean
+  onMouseEnter: () => void
+  onMouseLeave: () => void
+  onTap: () => void
+}
+
+function StageCard({ stage, active, onMouseEnter, onMouseLeave, onTap }: StageCardProps) {
+  return (
+    <div
+      className="rounded border cursor-default select-none transition-all duration-[250ms]"
+      style={{
+        borderColor: active ? 'rgba(124,255,178,0.35)' : 'var(--line)',
+        backgroundColor: 'var(--bg-3)',
+        boxShadow: active ? '0 0 24px rgba(124,255,178,0.06)' : 'none',
+      }}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+      onTouchEnd={(e) => { e.preventDefault(); onTap() }}
+    >
+      <div className="px-3 pt-3 pb-2">
+        <p
+          className="font-mono text-[9px] uppercase tracking-[0.16em] transition-colors duration-[200ms]"
+          style={{ color: active ? 'var(--accent)' : 'var(--ink-3)' }}
+        >
+          {stage.label}
+        </p>
+        <p className="mt-1 font-mono text-[8px] leading-tight text-ink-4">{stage.sub}</p>
+      </div>
+      <div
+        className="overflow-hidden transition-all duration-[250ms] ease-in-out"
+        style={{ maxHeight: active ? '200px' : '0px' }}
+      >
+        <div className="px-3 pb-3 space-y-2">
+          <div className="border-t border-line pt-2">
+            <p className="font-mono text-[9px] leading-relaxed text-ink-3">{stage.info}</p>
+          </div>
+          <span
+            className="inline-block rounded-[2px] border border-line-2 px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.1em]"
+            style={{ color: 'var(--accent)' }}
+          >
+            {stage.metric}
+          </span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function PipelineDiagram() {
   const [hovered, setHovered] = useState<number | null>(null)
 
   return (
-    <div className="rounded-lg border border-line bg-bg-2 p-5">
-      {/* Keyframe injected once */}
+    <div className="rounded-lg border border-line bg-bg-2 p-4 sm:p-5">
       <style>{`
         @keyframes arbFlowDash {
           from { stroke-dashoffset: 18; }
           to   { stroke-dashoffset: 0;  }
         }
+        @keyframes arbFlowDashV {
+          from { stroke-dashoffset: 14; }
+          to   { stroke-dashoffset: 0;  }
+        }
       `}</style>
 
-      <p className="mb-5 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+      <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
         [ optimization · pipeline ]
       </p>
 
-      <div className="flex items-start">
-        {STAGES.map((stage, i) => {
-          const active = hovered === i
+      {/* Mobile: vertical stack */}
+      <div className="flex flex-col md:hidden">
+        {STAGES.map((stage, i) => (
+          <div key={stage.label}>
+            <StageCard
+              stage={stage}
+              active={hovered === i}
+              onMouseEnter={() => setHovered(i)}
+              onMouseLeave={() => setHovered(null)}
+              onTap={() => setHovered(hovered === i ? null : i)}
+            />
+            {i < STAGES.length - 1 && <VerticalConnector index={i} />}
+          </div>
+        ))}
+      </div>
 
-          return (
-            <div key={stage.label} className="flex items-start flex-1 min-w-0">
-              {/* Card */}
-              <div
-                className="flex-1 min-w-0 rounded border cursor-default select-none transition-all duration-[250ms]"
-                style={{
-                  borderColor: active ? 'rgba(124,255,178,0.35)' : 'var(--line)',
-                  backgroundColor: 'var(--bg-3)',
-                  boxShadow: active ? '0 0 24px rgba(124,255,178,0.06)' : 'none',
-                }}
+      {/* Tablet/desktop: horizontal layout */}
+      <div className="hidden md:flex items-start">
+        {STAGES.map((stage, i) => (
+          <div key={stage.label} className="flex items-start flex-1 min-w-0">
+            <div className="flex-1 min-w-0">
+              <StageCard
+                stage={stage}
+                active={hovered === i}
                 onMouseEnter={() => setHovered(i)}
                 onMouseLeave={() => setHovered(null)}
-              >
-                {/* Always-visible header */}
-                <div className="px-3 pt-3 pb-2">
-                  <p
-                    className="font-mono text-[9px] uppercase tracking-[0.16em] transition-colors duration-[200ms]"
-                    style={{ color: active ? 'var(--accent)' : 'var(--ink-3)' }}
-                  >
-                    {stage.label}
-                  </p>
-                  <p className="mt-1 font-mono text-[8px] leading-tight text-ink-4">
-                    {stage.sub}
-                  </p>
-                </div>
-
-                {/* Expandable info */}
-                <div
-                  className="overflow-hidden transition-all duration-[250ms] ease-in-out"
-                  style={{ maxHeight: active ? '200px' : '0px' }}
-                >
-                  <div className="px-3 pb-3 space-y-2">
-                    <div className="border-t border-line pt-2">
-                      <p className="font-mono text-[9px] leading-relaxed text-ink-3">
-                        {stage.info}
-                      </p>
-                    </div>
-                    <span
-                      className="inline-block rounded-[2px] border border-line-2 px-1.5 py-0.5 font-mono text-[8px] uppercase tracking-[0.1em]"
-                      style={{ color: 'var(--accent)' }}
-                    >
-                      {stage.metric}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Connector after each card except last */}
-              {i < STAGES.length - 1 && <Connector index={i} />}
+                onTap={() => setHovered(hovered === i ? null : i)}
+              />
             </div>
-          )
-        })}
+            {i < STAGES.length - 1 && <HorizontalConnector index={i} />}
+          </div>
+        ))}
       </div>
     </div>
   )

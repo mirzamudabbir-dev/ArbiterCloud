@@ -14,7 +14,7 @@ export default function AdminLayout() {
     <div className="flex flex-col h-full">
       <nav
         aria-label="Admin navigation"
-        className="flex flex-shrink-0 items-end border-b border-line bg-bg-2 px-5"
+        className="flex flex-shrink-0 items-end border-b border-line bg-bg-2 px-5 overflow-x-auto"
       >
         <ul className="flex">
           {ADMIN_NAV.map(({ to, label }) => (
