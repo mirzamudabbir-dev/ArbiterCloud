@@ -7,13 +7,18 @@ import { post } from '@/lib/api'
 import { useAuthStore } from '@/store/authStore'
 import type { ApiError } from '@/lib/api'
 
-const schema = z.object({
-  tenant_name: z.string().min(1, 'Organisation name is required'),
-  email: z.string().email('Enter a valid email'),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
-})
+const INPUT_CLS = 'w-full h-9 rounded-[2px] border border-line-2 bg-bg px-3 font-mono text-[13px] text-ink placeholder:text-ink-4 focus:border-ink-3 focus:outline-none transition-colors duration-[120ms]'
+const LABEL_CLS = 'block font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3'
 
-type FormData = z.infer<typeof schema>
+function buildSchema(hasInvite: boolean) {
+  return z.object({
+    tenant_name: hasInvite
+      ? z.string().optional()
+      : z.string().min(1, 'Organisation name is required'),
+    email: z.string().email('Enter a valid email'),
+    password: z.string().min(8, 'Password must be at least 8 characters'),
+  })
+}
 
 interface TokenResponse {
   access_token: string
@@ -23,15 +28,16 @@ interface TokenResponse {
   role: string
 }
 
-const INPUT_CLS = 'w-full h-9 rounded-[2px] border border-line-2 bg-bg px-3 font-mono text-[13px] text-ink placeholder:text-ink-4 focus:border-ink-3 focus:outline-none transition-colors duration-[120ms]'
-const LABEL_CLS = 'block font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3'
-
 export default function SignupPage() {
   const navigate = useNavigate()
   const setAuth = useAuthStore((s) => s.setAuth)
   const [apiError, setApiError] = useState<string | null>(null)
   const [searchParams] = useSearchParams()
   const inviteToken = searchParams.get('invite')
+  const hasInvite = Boolean(inviteToken)
+
+  const schema = buildSchema(hasInvite)
+  type FormData = z.infer<typeof schema>
 
   const {
     register,
@@ -75,12 +81,16 @@ export default function SignupPage() {
             <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-3">Arbiter Cloud</span>
           </div>
           <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">[ create · account ]</p>
-          <p className="font-mono text-[12px] text-ink-4">
-            Already have one?{' '}
-            <Link to="/login" className="text-ink-3 underline underline-offset-2 hover:text-ink transition-colors duration-[120ms]">
-              Sign in
-            </Link>
-          </p>
+          {hasInvite ? (
+            <p className="font-mono text-[12px] text-ink-4">You've been invited to join a workspace.</p>
+          ) : (
+            <p className="font-mono text-[12px] text-ink-4">
+              Already have one?{' '}
+              <Link to="/login" className="text-ink-3 underline underline-offset-2 hover:text-ink transition-colors duration-[120ms]">
+                Sign in
+              </Link>
+            </p>
+          )}
         </div>
 
         {apiError && (
@@ -90,17 +100,21 @@ export default function SignupPage() {
         )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="space-y-1.5">
-            <label htmlFor="tenant_name" className={LABEL_CLS}>Organisation name</label>
-            <input
-              id="tenant_name"
-              type="text"
-              autoComplete="organization"
-              {...register('tenant_name')}
-              className={INPUT_CLS}
-            />
-            {errors.tenant_name && <p className="font-mono text-[11px] text-danger">{errors.tenant_name.message}</p>}
-          </div>
+          {!hasInvite && (
+            <div className="space-y-1.5">
+              <label htmlFor="tenant_name" className={LABEL_CLS}>Organisation name</label>
+              <input
+                id="tenant_name"
+                type="text"
+                autoComplete="organization"
+                {...register('tenant_name')}
+                className={INPUT_CLS}
+              />
+              {'tenant_name' in errors && errors.tenant_name && (
+                <p className="font-mono text-[11px] text-danger">{errors.tenant_name.message}</p>
+              )}
+            </div>
+          )}
 
           <div className="space-y-1.5">
             <label htmlFor="email" className={LABEL_CLS}>Email</label>

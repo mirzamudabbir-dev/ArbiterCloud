@@ -54,10 +54,24 @@ async def register(
     if existing.scalar_one_or_none() is not None:
         raise AuthorizationError("Email already registered")
 
-    tenant_id = uuid.uuid4()
     user_id = uuid.uuid4()
 
-    tenant = Tenant(id=tenant_id, name=body.tenant_name)
+    # If the invite is scoped to a tenant, join that tenant instead of creating one.
+    invite_tenant_id = invite.tenant_id if (invite is not None and hasattr(invite, "tenant_id")) else None
+
+    if invite_tenant_id is not None:
+        tenant_result = await db.execute(select(Tenant).where(Tenant.id == invite_tenant_id))
+        tenant = tenant_result.scalar_one_or_none()
+        if tenant is None:
+            raise AuthorizationError("Invite references a tenant that no longer exists.")
+        tenant_id = invite_tenant_id
+    else:
+        if not body.tenant_name:
+            raise AuthorizationError("Organisation name is required when registering without a tenant invite.")
+        tenant_id = uuid.uuid4()
+        tenant = Tenant(id=tenant_id, name=body.tenant_name)
+        db.add(tenant)
+
     user = User(
         id=user_id,
         tenant_id=tenant_id,
@@ -65,7 +79,6 @@ async def register(
         role=UserRole.ENGINEER,
         password_hash=hash_password(body.password),
     )
-    db.add(tenant)
     db.add(user)
     await db.flush()
 

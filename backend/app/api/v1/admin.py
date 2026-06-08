@@ -80,7 +80,7 @@ async def create_invite(
         db=db,
         redis=redis,
         email=body.email,
-        tenant_id=None,  # platform-level invite; no tenant scope
+        tenant_id=admin.tenant_id,
     )
     db.add(AuditLog(
         tenant_id=admin.tenant_id,

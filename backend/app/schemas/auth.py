@@ -7,7 +7,7 @@ from app.core.enums import UserRole
 
 
 class RegisterRequest(BaseModel):
-    tenant_name: str
+    tenant_name: str | None = None
     email: EmailStr
     password: str
     invite_token: str | None = None
