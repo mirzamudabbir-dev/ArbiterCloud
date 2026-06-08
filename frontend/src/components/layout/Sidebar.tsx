@@ -39,7 +39,7 @@ export default function Sidebar({ onClose }: SidebarProps) {
       {/* Brand header */}
       <div className="flex items-center gap-3 border-b border-line px-4 py-5">
         <img
-          src="/logo-mark.svg"
+          src={`${import.meta.env.BASE_URL}logo-mark.svg`}
           alt="Arbiter"
           className="h-6 w-6 opacity-90"
           style={{ animation: 'compass-orient 8000ms cubic-bezier(0.4,0,0.6,1) infinite' }}

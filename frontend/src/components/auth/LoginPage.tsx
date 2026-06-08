@@ -70,7 +70,7 @@ export default function LoginPage() {
 
       {isDeactivated ? (
         <div className="flex flex-col items-center text-center space-y-6 max-w-sm">
-          <img src="/logo-mark.svg" alt="Arbiter" className="h-10 w-10 opacity-50" />
+          <img src={`${import.meta.env.BASE_URL}logo-mark.svg`} alt="Arbiter" className="h-10 w-10 opacity-50" />
           <div className="space-y-2">
             <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">[ account · deactivated ]</p>
             <p className="font-[Fraunces] text-[22px] font-light text-ink leading-snug">Access suspended.</p>
@@ -97,7 +97,7 @@ export default function LoginPage() {
         <div className="w-full max-w-sm space-y-8">
           <div className="space-y-2">
             <div className="flex items-center gap-2.5 mb-6">
-              <img src="/logo-mark.svg" alt="Arbiter" className="h-6 w-6 opacity-90" />
+              <img src={`${import.meta.env.BASE_URL}logo-mark.svg`} alt="Arbiter" className="h-6 w-6 opacity-90" />
               <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-3">Arbiter Cloud</span>
             </div>
             <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">[ sign · in ]</p>

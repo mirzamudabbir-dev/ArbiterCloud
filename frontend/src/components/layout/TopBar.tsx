@@ -30,7 +30,7 @@ export default function TopBar({ onMenuOpen }: TopBarProps) {
           </svg>
         </button>
         <div className="flex items-center gap-2">
-          <img src="/logo-mark.svg" alt="" className="h-4 w-4 opacity-80" aria-hidden="true" />
+          <img src={`${import.meta.env.BASE_URL}logo-mark.svg`} alt="" className="h-4 w-4 opacity-80" aria-hidden="true" />
           <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-3">
             Arbiter
           </span>

@@ -71,7 +71,7 @@ export default function SignupPage() {
       <div className="w-full max-w-sm space-y-8">
         <div className="space-y-2">
           <div className="flex items-center gap-2.5 mb-6">
-            <img src="/logo-mark.svg" alt="Arbiter" className="h-6 w-6 opacity-90" />
+            <img src={`${import.meta.env.BASE_URL}logo-mark.svg`} alt="Arbiter" className="h-6 w-6 opacity-90" />
             <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-3">Arbiter Cloud</span>
           </div>
           <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">[ create · account ]</p>
