@@ -68,10 +68,10 @@ async def get_summary(
 
     # Realized savings: rank-1 Recommendations joined to WorkloadRun (at least one run exists)
     baseline_cost = cast(
-        Recommendation.naive_default_baseline["baseline_cost_usd"].astext, Float
+        Recommendation.naive_default_baseline["predicted_cost_usd"].astext, Float
     )
     baseline_co2e = cast(
-        Recommendation.naive_default_baseline["baseline_co2e_kg"].astext, Float
+        Recommendation.naive_default_baseline["predicted_co2e_kg"].astext, Float
     )
     savings_result = await db.execute(
         select(

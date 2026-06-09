@@ -17,9 +17,12 @@ interface PaginatedWorkloadRead {
 
 interface ValidationByClass {
   workload_class: string
-  mean_co2e: number
-  mean_cost: number
-  record_count: number
+  metrics: {
+    mean_co2e: number
+    mean_cost: number
+    mean_latency: number
+    record_count: number
+  }
 }
 
 const VARIANCE_WARN_THRESHOLD = 0.25
@@ -39,7 +42,7 @@ export default function WorkloadCarbonTable() {
   })
 
   const varianceByClass = new Map<string, number>(
-    (byClass ?? []).map((v) => [v.workload_class, v.mean_co2e]),
+    (byClass ?? []).map((v) => [v.workload_class, v.metrics.mean_co2e]),
   )
 
   return (

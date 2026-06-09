@@ -9,10 +9,18 @@ interface ReportSummary {
   recommendations_issued: number
 }
 
+interface VarianceWindow {
+  mean_co2e: number
+  mean_cost: number
+  mean_latency: number
+  record_count: number
+}
+
 interface ValidationSummary {
-  variance_p50: number
-  variance_p90: number
-  period_days: number
+  sustained_variance: number
+  variance_7d: VarianceWindow
+  variance_30d: VarianceWindow
+  variance_90d: VarianceWindow
 }
 
 function fmtUsd(n: number): string {
@@ -60,9 +68,9 @@ export default function OverviewPage() {
           value={report?.recommendations_issued ?? '—'}
         />
         <KpiCard
-          label="Current Variance (p50)"
-          value={validation ? fmtPct(validation.variance_p50) : '—'}
-          description={`p90: ${validation ? fmtPct(validation.variance_p90) : '—'}`}
+          label="Variance (30d mean CO₂e)"
+          value={validation ? fmtPct(validation.variance_30d.mean_co2e) : '—'}
+          description={`sustained: ${validation ? fmtPct(validation.sustained_variance) : '—'}`}
         />
       </div>
 
