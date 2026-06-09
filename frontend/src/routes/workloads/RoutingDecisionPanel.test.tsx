@@ -12,11 +12,11 @@ beforeAll(() => server.listen())
 afterEach(() => server.resetHandlers())
 afterAll(() => server.close())
 
-function makeDecision(tier: RoutingTier, score: number): RoutingDecision {
+function makeDecision(tier: RoutingTier, scoreValue: number): RoutingDecision {
   return {
     recommended_model_id: 'llama-3-8b',
     tier,
-    score,
+    score: { value: scoreValue, signals: {}, method: 'intent_scorer_v1' },
     rationale: `${tier} tier selected`,
     alternatives: [{ model_id: 'mistral-7b', cost_weight: 0.6 }],
   }

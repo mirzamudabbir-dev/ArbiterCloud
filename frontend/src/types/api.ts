@@ -104,10 +104,16 @@ export interface RoutingAlternative {
   cost_weight: number
 }
 
+export interface IntentScore {
+  value: number
+  signals: Record<string, number>
+  method: string
+}
+
 export interface RoutingDecision {
   recommended_model_id: string
   tier: RoutingTier
-  score: number
+  score: IntentScore
   rationale: string
   alternatives: RoutingAlternative[]
 }
@@ -119,18 +125,21 @@ export interface PaginatedWorkloads {
   page_size: number
 }
 
+export interface VarianceMetrics {
+  mean_co2e: number
+  mean_cost: number
+  mean_latency: number
+  record_count: number
+}
+
 export interface VarianceByClass {
   workload_class: WorkloadClass
-  variance_p50: number
-  variance_p90: number
-  sample_count: number
+  metrics: VarianceMetrics
 }
 
 export interface VarianceByModel {
-  model: string
-  variance_p50: number
-  variance_p90: number
-  sample_count: number
+  model_id: string
+  metrics: VarianceMetrics
 }
 
 export interface VarianceHistogramBucket {

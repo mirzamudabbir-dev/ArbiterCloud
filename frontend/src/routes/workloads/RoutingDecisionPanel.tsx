@@ -122,19 +122,19 @@ export default function RoutingDecisionPanel({ workloadId, workloadStatus, recom
                 className="h-1.5 w-32 overflow-hidden rounded-full"
                 style={{ backgroundColor: 'var(--line-2)' }}
                 role="meter"
-                aria-valuenow={Math.round(data.score * 100)}
+                aria-valuenow={Math.round(data.score.value * 100)}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-label="Complexity score"
               >
                 <div
                   className="h-full rounded-full"
-                  style={{ width: `${Math.round(data.score * 100)}%`, backgroundColor: 'var(--ink-3)' }}
+                  style={{ width: `${Math.round(data.score.value * 100)}%`, backgroundColor: 'var(--ink-3)' }}
                   aria-hidden="true"
                 />
               </div>
               <span className="font-mono text-[13px] tabular-nums text-ink-3">
-                {data.score.toFixed(2)}
+                {data.score.value.toFixed(2)}
               </span>
             </div>
           </div>

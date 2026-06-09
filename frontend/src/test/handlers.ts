@@ -170,17 +170,17 @@ const SEED_DATA_REQUEST: DataRequest = {
 }
 
 const SEED_VARIANCE_BY_CLASS: VarianceByClass[] = [
-  { workload_class: 'training', variance_p50: 0.08, variance_p90: 0.19, sample_count: 142 },
-  { workload_class: 'background_inference', variance_p50: 0.05, variance_p90: 0.13, sample_count: 891 },
-  { workload_class: 'fine_tuning', variance_p50: 0.11, variance_p90: 0.24, sample_count: 34 },
-  { workload_class: 'eval_experiment', variance_p50: 0.03, variance_p90: 0.09, sample_count: 207 },
-  { workload_class: 'latency_critical_inference', variance_p50: 0.06, variance_p90: 0.14, sample_count: 1203 },
+  { workload_class: 'training',                    metrics: { mean_co2e: 0.08, mean_cost: 0.06, mean_latency: 0.04, record_count: 142 } },
+  { workload_class: 'background_inference',        metrics: { mean_co2e: 0.05, mean_cost: 0.03, mean_latency: 0.02, record_count: 891 } },
+  { workload_class: 'fine_tuning',                 metrics: { mean_co2e: 0.11, mean_cost: 0.09, mean_latency: 0.07, record_count: 34 } },
+  { workload_class: 'eval_experiment',             metrics: { mean_co2e: 0.03, mean_cost: 0.02, mean_latency: 0.01, record_count: 207 } },
+  { workload_class: 'latency_critical_inference',  metrics: { mean_co2e: 0.06, mean_cost: 0.05, mean_latency: 0.03, record_count: 1203 } },
 ]
 
 const SEED_VARIANCE_BY_MODEL: VarianceByModel[] = [
-  { model: 'llama-3-70b', variance_p50: 0.07, variance_p90: 0.17, sample_count: 89 },
-  { model: 'mistral-7b', variance_p50: 0.04, variance_p90: 0.11, sample_count: 412 },
-  { model: 'gpt-j-6b', variance_p50: 0.09, variance_p90: 0.22, sample_count: 56 },
+  { model_id: 'llama-3-70b', metrics: { mean_co2e: 0.07, mean_cost: 0.05, mean_latency: 0.03, record_count: 89 } },
+  { model_id: 'mistral-7b',  metrics: { mean_co2e: 0.04, mean_cost: 0.03, mean_latency: 0.02, record_count: 412 } },
+  { model_id: 'gpt-j-6b',   metrics: { mean_co2e: 0.09, mean_cost: 0.07, mean_latency: 0.05, record_count: 56 } },
 ]
 
 const SEED_POLICIES: Policy[] = [
@@ -357,7 +357,7 @@ export const handlers = [
     const decision: RoutingDecision = {
       recommended_model_id: 'llama-3-8b',
       tier: 'moderate',
-      score: 0.52,
+      score: { value: 0.52, signals: { complexity: 0.6, cost_sensitivity: 0.4 }, method: 'intent_scorer_v1' },
       rationale: 'Moderate complexity — mid-tier model balances cost and capability.',
       alternatives: [
         { model_id: 'llama-3-70b', cost_weight: 1.8 },

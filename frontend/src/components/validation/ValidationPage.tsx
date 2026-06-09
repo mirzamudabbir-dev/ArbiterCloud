@@ -81,19 +81,19 @@ export default function ValidationPage() {
               <thead>
                 <tr className="border-b border-line">
                   <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Class</th>
-                  <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">p50 variance</th>
-                  <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">p90 variance</th>
-                  <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Samples (30d)</th>
+                  <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">CO₂e variance (mean)</th>
+                  <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Cost variance (mean)</th>
+                  <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Records (7d)</th>
                 </tr>
               </thead>
               <tbody>
                 {byClass.map((row) => (
                   <tr key={row.workload_class} className="border-b border-line hover:bg-bg-2 transition-colors duration-[80ms]">
                     <td className="px-4 py-3 font-mono text-[13px] text-ink">{row.workload_class}</td>
-                    <td className="px-4 py-3 text-right"><VarianceCell value={row.variance_p50} /></td>
-                    <td className="px-4 py-3 text-right"><VarianceCell value={row.variance_p90} /></td>
+                    <td className="px-4 py-3 text-right"><VarianceCell value={row.metrics.mean_co2e} /></td>
+                    <td className="px-4 py-3 text-right"><VarianceCell value={row.metrics.mean_cost} /></td>
                     <td className="px-4 py-3 text-right font-mono text-[13px] tabular-nums text-ink-3">
-                      {row.sample_count.toLocaleString()}
+                      {row.metrics.record_count.toLocaleString()}
                     </td>
                   </tr>
                 ))}
@@ -114,19 +114,19 @@ export default function ValidationPage() {
               <thead>
                 <tr className="border-b border-line">
                   <th className="px-4 py-3 text-left font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Model</th>
-                  <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">p50 variance</th>
-                  <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">p90 variance</th>
-                  <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Samples (30d)</th>
+                  <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">CO₂e variance (mean)</th>
+                  <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Cost variance (mean)</th>
+                  <th className="px-4 py-3 text-right font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Records (7d)</th>
                 </tr>
               </thead>
               <tbody>
                 {byModel.map((row) => (
-                  <tr key={row.model} className="border-b border-line hover:bg-bg-2 transition-colors duration-[80ms]">
-                    <td className="px-4 py-3 font-mono text-[13px] text-ink">{row.model}</td>
-                    <td className="px-4 py-3 text-right"><VarianceCell value={row.variance_p50} /></td>
-                    <td className="px-4 py-3 text-right"><VarianceCell value={row.variance_p90} /></td>
+                  <tr key={row.model_id} className="border-b border-line hover:bg-bg-2 transition-colors duration-[80ms]">
+                    <td className="px-4 py-3 font-mono text-[13px] text-ink">{row.model_id}</td>
+                    <td className="px-4 py-3 text-right"><VarianceCell value={row.metrics.mean_co2e} /></td>
+                    <td className="px-4 py-3 text-right"><VarianceCell value={row.metrics.mean_cost} /></td>
                     <td className="px-4 py-3 text-right font-mono text-[13px] tabular-nums text-ink-3">
-                      {row.sample_count.toLocaleString()}
+                      {row.metrics.record_count.toLocaleString()}
                     </td>
                   </tr>
                 ))}
