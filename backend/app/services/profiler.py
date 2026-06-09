@@ -17,6 +17,14 @@ _DEFAULT_TDP_WATTS = 400
 _COST_PER_KWH_USD = 0.10
 _EGRESS_COST_PER_GB = 0.09
 
+_CLASS_UTILIZATION: dict[str, float] = {
+    "latency_critical_inference": 0.90,
+    "background_inference":       0.60,
+    "training":                   0.88,
+    "fine_tuning":                0.78,
+    "eval_experiment":            0.65,
+}
+
 
 def _extract_hardware_id(workload: Workload) -> uuid.UUID | None:
     raw = workload.submitted_config.get("hardware_id")
@@ -44,7 +52,12 @@ def _build_profile(
 ) -> WorkloadProfile:
     co2e_kg = energy_kwh * carbon_gco2_per_kwh / 1000.0
     cost_usd = energy_kwh * _COST_PER_KWH_USD
-    egress_cost_usd = workload.data_size_gb * _EGRESS_COST_PER_GB
+    submitted_region = str(workload.submitted_config.get("region") or "")
+    egress_cost_usd = (
+        0.0
+        if submitted_region == workload.data_location
+        else workload.data_size_gb * _EGRESS_COST_PER_GB
+    )
     return WorkloadProfile(
         tenant_id=workload.tenant_id,
         workload_id=workload.id,
@@ -77,7 +90,8 @@ async def profile_workload(
 
     if hardware_id is None:
         log.info("profiler_fallback_no_hardware", workload_id=workload.id)
-        energy_kwh = _estimate_energy(_DEFAULT_TDP_WATTS, _UTIL_HEURISTIC, duration_h)
+        utilization = _CLASS_UTILIZATION.get(str(workload.workload_class), _UTIL_HEURISTIC)
+        energy_kwh = _estimate_energy(_DEFAULT_TDP_WATTS, utilization, duration_h)
         return _build_profile(
             workload, energy_kwh, 0.2, ProfileSource.FALLBACK, None, carbon_gco2_per_kwh
         )
@@ -106,7 +120,8 @@ async def profile_workload(
 
     # Tier 4: TDP-based fallback
     log.info("profiler_fallback", workload_id=workload.id)
-    energy_kwh = _estimate_energy(tdp, _UTIL_HEURISTIC, duration_h)
+    utilization = _CLASS_UTILIZATION.get(str(workload.workload_class), _UTIL_HEURISTIC)
+    energy_kwh = _estimate_energy(tdp, utilization, duration_h)
     return _build_profile(
         workload, energy_kwh, 0.3, ProfileSource.FALLBACK, None, carbon_gco2_per_kwh,
     )

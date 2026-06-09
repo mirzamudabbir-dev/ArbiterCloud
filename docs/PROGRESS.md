@@ -1,8 +1,21 @@
 # Build Progress
 
-Latest commit: fix: step 15 bug bash complete — all 12 bugs resolved
+Latest commit: feat: edge node confidence calibration worker + simulation bug fixes
 Current step: complete
 Blockers: none
+
+### Simulation session (2026-06-09)
+Three end-to-end simulations run (mistral-7b training, llama-3-70b high-cost inference, mistral-7b edge inference).
+Reports saved to `docs/simulation-reports/`.
+
+#### Bugs found and fixed
+- [x] Profiler charged egress for same-region workloads — fixed `profiler.py:_build_profile()`
+- [x] N+1 efficiency-profile queries in brute-force solver — pre-computed `profile_cache` dict
+- [x] All regions used flat 380 gCO₂/kWh — added `Region.avg_gco2_per_kwh`, migration 0008, solver uses per-region values
+- [x] Flat 0.70 utilization heuristic ignoring workload class — `_CLASS_UTILIZATION` dict in both profiler and solver
+
+#### Feature added
+- [x] Edge node confidence calibration — `calibration_service.py` aggregates `WorkloadRun` actuals into `EfficiencyProfile` with `source="calibration"`; confidence scales 0.55→0.85 with N runs (3/5/10/20); `calibration_worker.py` (RQ "calibration" queue); `catalog.py` enqueues on job creation; 6 unit tests passing
 
 ### Step 14 sub-tasks
 - [x] 14-A: integrations/github-action/action.yml — composite action; inputs: workload_file, carbon_threshold_gco2e, api_key, base_url; outputs: predicted_gco2e, check_passed

@@ -15,13 +15,20 @@ _HW_ID = uuid.uuid4()
 _CARBON = 380.0  # gCO2/kWh
 
 
-def _workload(submitted_config: dict[str, object] | None = None) -> Workload:
+def _workload(
+    submitted_config: dict[str, object] | None = None,
+    workload_class: str = "background_inference",
+) -> Workload:
     w = MagicMock(spec=Workload)
     w.id = uuid.uuid4()
     w.tenant_id = _TENANT_ID
     w.model_id = _MODEL_ID
     w.data_size_gb = 10.0
-    w.submitted_config = {"hardware_id": str(_HW_ID)} if submitted_config is None else submitted_config
+    w.data_location = "us-east-1"
+    w.workload_class = workload_class
+    w.submitted_config = (
+        {"hardware_id": str(_HW_ID)} if submitted_config is None else submitted_config
+    )
     return w
 
 
@@ -66,7 +73,8 @@ async def test_model_estimate_tier_on_exact_catalog_match() -> None:
     catalog_p = _catalog_profile(confidence_floor=0.75, avg_util=0.8)
     db = _mock_db_hardware(hw)
 
-    with patch("app.services.profiler.find_nearest_profile", new=AsyncMock(return_value=(catalog_p, 0.0))):
+    mock_ret = AsyncMock(return_value=(catalog_p, 0.0))
+    with patch("app.services.profiler.find_nearest_profile", new=mock_ret):
         result = await profile_workload(w, db, _CARBON)
 
     assert result.source == ProfileSource.MODEL_ESTIMATE.value
@@ -83,7 +91,8 @@ async def test_similarity_estimate_tier_on_neighbor_match() -> None:
     delta = 0.2
     db = _mock_db_hardware(hw)
 
-    with patch("app.services.profiler.find_nearest_profile", new=AsyncMock(return_value=(catalog_p, delta))):
+    mock_ret = AsyncMock(return_value=(catalog_p, delta))
+    with patch("app.services.profiler.find_nearest_profile", new=mock_ret):
         result = await profile_workload(w, db, _CARBON)
 
     assert result.source == ProfileSource.SIMILARITY_ESTIMATE.value
@@ -98,7 +107,8 @@ async def test_similarity_confidence_clamped_at_floor() -> None:
     catalog_p = _catalog_profile(avg_util=0.7)
     db = _mock_db_hardware(hw)
 
-    with patch("app.services.profiler.find_nearest_profile", new=AsyncMock(return_value=(catalog_p, 0.49))):
+    mock_ret = AsyncMock(return_value=(catalog_p, 0.49))
+    with patch("app.services.profiler.find_nearest_profile", new=mock_ret):
         result = await profile_workload(w, db, _CARBON)
 
     assert result.source == ProfileSource.SIMILARITY_ESTIMATE.value
@@ -110,7 +120,8 @@ async def test_fallback_tier_when_no_catalog_profile() -> None:
     hw = _hardware(tdp=400)
     db = _mock_db_hardware(hw)
 
-    with patch("app.services.profiler.find_nearest_profile", new=AsyncMock(return_value=(None, 0.5))):
+    mock_ret = AsyncMock(return_value=(None, 0.5))
+    with patch("app.services.profiler.find_nearest_profile", new=mock_ret):
         result = await profile_workload(w, db, _CARBON)
 
     assert result.source == ProfileSource.FALLBACK.value
@@ -140,15 +151,49 @@ async def test_co2e_computed_from_energy_and_carbon_intensity() -> None:
     assert result.estimated_co2e_kg == pytest.approx(expected_co2e)
 
 
-async def test_egress_cost_computed_from_data_size() -> None:
-    w = _workload({"hardware_id": str(_HW_ID), "telemetry_kwh": 1.0})
+async def test_egress_zero_for_same_region() -> None:
+    w = _workload({"hardware_id": str(_HW_ID), "telemetry_kwh": 1.0, "region": "us-east-1"})
     w.data_size_gb = 50.0
+    w.data_location = "us-east-1"
+    db = _mock_db_hardware(None)
+
+    with patch("app.services.profiler.find_nearest_profile"):
+        result = await profile_workload(w, db, _CARBON)
+
+    assert result.estimated_egress_cost_usd == pytest.approx(0.0)
+
+
+async def test_egress_nonzero_for_cross_region() -> None:
+    w = _workload({"hardware_id": str(_HW_ID), "telemetry_kwh": 1.0, "region": "eu-north-1"})
+    w.data_size_gb = 50.0
+    w.data_location = "us-east-1"
     db = _mock_db_hardware(None)
 
     with patch("app.services.profiler.find_nearest_profile"):
         result = await profile_workload(w, db, _CARBON)
 
     assert result.estimated_egress_cost_usd == pytest.approx(50.0 * 0.09)
+
+
+async def test_fallback_utilization_uses_workload_class() -> None:
+    hw = _hardware(tdp=400)
+    db = _mock_db_hardware(hw)
+
+    _cfg = {"hardware_id": str(_HW_ID), "estimated_duration_hours": 1.0}
+    mock_ret = AsyncMock(return_value=(None, 0.5))
+    with patch("app.services.profiler.find_nearest_profile", new=mock_ret):
+        training = _workload(_cfg, workload_class="training")
+        r_train = await profile_workload(training, db, _CARBON)
+
+        inference = _workload(_cfg, workload_class="background_inference")
+        r_inf = await profile_workload(inference, db, _CARBON)
+
+        unknown = _workload(_cfg, workload_class="unknown_class")
+        r_unk = await profile_workload(unknown, db, _CARBON)
+
+    assert r_train.estimated_energy_kwh == pytest.approx((400 * 0.88 * 1.0) / 1000)
+    assert r_inf.estimated_energy_kwh == pytest.approx((400 * 0.60 * 1.0) / 1000)
+    assert r_unk.estimated_energy_kwh == pytest.approx((400 * 0.70 * 1.0) / 1000)
 
 
 async def test_profile_has_correct_tenant_and_workload_ids() -> None:

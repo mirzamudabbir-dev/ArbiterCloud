@@ -24,6 +24,7 @@ class Region(Base, TimestampMixin):
     egress_cost_per_gb: Mapped[dict[str, object]] = mapped_column(
         JSONB, nullable=False, default=dict
     )
+    avg_gco2_per_kwh: Mapped[float] = mapped_column(Float, nullable=False, server_default="380.0")
 
 
 class CarbonIntensitySample(Base):

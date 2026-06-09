@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.adapters.hardware.registry import HardwareRegistry
 from app.core.metrics import solver_latency_seconds
 from app.models.carbon import Region
-from app.models.catalog import Hardware
+from app.models.catalog import EfficiencyProfile, Hardware
 from app.models.workload import Workload
 from app.services.optimizer.locality import (
     compute_edge_locality_bonus,
@@ -25,6 +25,14 @@ log = structlog.get_logger()
 
 _COST_PER_KWH_USD = 0.10
 _UTIL_HEURISTIC = 0.70
+
+_CLASS_UTILIZATION: dict[str, float] = {
+    "latency_critical_inference": 0.90,
+    "background_inference":       0.60,
+    "training":                   0.88,
+    "fine_tuning":                0.78,
+    "eval_experiment":            0.65,
+}
 
 
 @dataclass
@@ -102,14 +110,21 @@ async def brute_force_solve(
         float(sla["max_latency_ms"]) if sla.get("max_latency_ms") is not None else None  # type: ignore[arg-type]
     )
 
+    # Pre-compute per-hardware profiles once; find_nearest_profile depends only on
+    # (model_id, hw.id), not on region, so calling it inside the region loop is O(hw×regions).
+    profile_cache: dict[uuid.UUID, tuple[EfficiencyProfile | None, float]] = {}
+    for hw in all_hardware:
+        profile_cache[hw.id] = await find_nearest_profile(workload.model_id, hw.id, db)
+
+    workload_class = str(workload.workload_class)
     raw: list[CandidateSolution] = []
 
     for hw in all_hardware:
         for region in compliant_regions:
-            ep, delta = await find_nearest_profile(workload.model_id, hw.id, db)
+            ep, delta = profile_cache[hw.id]
 
             if ep is None:
-                utilization = _UTIL_HEURISTIC
+                utilization = _CLASS_UTILIZATION.get(workload_class, _UTIL_HEURISTIC)
                 confidence = 0.3
             elif delta == 0.0:
                 utilization = ep.avg_utilization
@@ -118,11 +133,11 @@ async def brute_force_solve(
                 utilization = ep.avg_utilization
                 confidence = _estimate_confidence(delta)
             else:
-                utilization = _UTIL_HEURISTIC
+                utilization = _CLASS_UTILIZATION.get(workload_class, _UTIL_HEURISTIC)
                 confidence = 0.3
 
             energy_kwh = (hw.tdp_watts * utilization * duration_h) / 1000.0
-            co2e_kg = energy_kwh * carbon_gco2_per_kwh / 1000.0
+            co2e_kg = energy_kwh * region.avg_gco2_per_kwh / 1000.0
             cost_usd = energy_kwh * _COST_PER_KWH_USD
             egress_cost = compute_egress_cost(
                 workload.data_location,
@@ -164,8 +179,9 @@ async def brute_force_solve(
                 # Edge units have price_per_hour=0.0 (sunk cost); cloud uses spot/on-demand.
                 _dur_raw = workload.submitted_config.get("estimated_duration_hours") or 1.0
                 duration_h_reg = float(_dur_raw)  # type: ignore[arg-type]
-                energy_kwh_reg = (unit.tdp_watts * _UTIL_HEURISTIC * duration_h_reg) / 1000.0
-                co2e_kg_reg = energy_kwh_reg * carbon_gco2_per_kwh / 1000.0
+                util_reg = _CLASS_UTILIZATION.get(workload_class, _UTIL_HEURISTIC)
+                energy_kwh_reg = (unit.tdp_watts * util_reg * duration_h_reg) / 1000.0
+                co2e_kg_reg = energy_kwh_reg * region.avg_gco2_per_kwh / 1000.0
                 cost_usd_reg = unit.price_per_hour * duration_h_reg
                 egress_cost_reg = compute_egress_cost(
                     workload.data_location,

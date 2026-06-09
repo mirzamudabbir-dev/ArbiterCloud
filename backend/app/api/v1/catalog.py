@@ -1,5 +1,6 @@
 import uuid
 
+import structlog
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -15,6 +16,27 @@ from app.schemas.catalog import (
     EfficiencyProfileRead,
     HardwareRead,
 )
+
+log = structlog.get_logger()
+
+
+def _enqueue_calibration(job_id: uuid.UUID, tenant_id: uuid.UUID) -> None:
+    try:
+        import redis
+        from rq import Queue
+
+        from app.config import Settings
+
+        conn = redis.Redis.from_url(Settings().redis_url)
+        q = Queue("calibration", connection=conn)
+        q.enqueue(
+            "app.workers.calibration_worker.run_calibration_job",
+            str(job_id),
+            str(tenant_id),
+        )
+        log.info("calibration_job_enqueued", job_id=job_id, tenant_id=tenant_id)
+    except Exception:
+        log.warning("calibration_enqueue_failed", job_id=job_id, tenant_id=tenant_id)
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
 
@@ -71,6 +93,7 @@ async def create_calibration_job(
     )
     db.add(job)
     await db.flush()
+    _enqueue_calibration(job.id, user.tenant_id)
     return job
 
 
