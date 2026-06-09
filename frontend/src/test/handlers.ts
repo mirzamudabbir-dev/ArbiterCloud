@@ -307,7 +307,12 @@ export const handlers = [
   ),
 
   http.get('/api/v1/validation/summary', () =>
-    HttpResponse.json({ variance_p50: 0.08, variance_p90: 0.19, period_days: 30 })
+    HttpResponse.json({
+      sustained_variance: 0.09,
+      variance_7d:  { mean_co2e: 0.07, mean_cost: 0.05, mean_latency: 0.04, record_count: 12 },
+      variance_30d: { mean_co2e: 0.08, mean_cost: 0.06, mean_latency: 0.05, record_count: 47 },
+      variance_90d: { mean_co2e: 0.09, mean_cost: 0.07, mean_latency: 0.06, record_count: 140 },
+    })
   ),
 
   http.get('/api/v1/workloads', ({ request }) => {
