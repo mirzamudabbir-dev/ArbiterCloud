@@ -58,10 +58,18 @@ export interface RecommendationConfig {
 }
 
 export interface NaiveDefaultBaseline {
-  hardware_id: string
-  region: string
-  estimated_cost_usd: number
-  estimated_co2e_kg: number
+  config: {
+    hardware_id: string
+    region: string
+    precision?: string
+    estimated_duration_hours?: number
+  }
+  predicted_cost_usd: number
+  predicted_co2e_kg: number
+  predicted_egress_cost_usd?: number
+  predicted_energy_kwh?: number
+  confidence?: number
+  source?: string
 }
 
 export interface CounterfactualAlternative {

@@ -138,10 +138,9 @@ const SEED_RECOMMENDATION: Recommendation = {
   explanation:
     'A100-80GB in us-east-1 saves 31% cost vs naive default by matching bf16 precision and co-locating with training data.',
   naive_default_baseline: {
-    hardware_id: 'v100-32gb',
-    region: 'us-east-1',
-    estimated_cost_usd: 31.2,
-    estimated_co2e_kg: 18.3,
+    config: { hardware_id: 'v100-32gb', region: 'us-east-1', precision: 'bf16' },
+    predicted_cost_usd: 31.2,
+    predicted_co2e_kg: 18.3,
   },
   counterfactual_alternatives: [
     {

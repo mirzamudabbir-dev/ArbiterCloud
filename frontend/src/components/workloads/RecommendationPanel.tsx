@@ -34,9 +34,9 @@ function ConfidenceBar({ value }: { value: number }) {
 }
 
 function RecommendationView({ rec }: { rec: Extract<RecommendationOrDataRequest, { type: 'recommendation' }> }) {
-  const costSaved = rec.naive_default_baseline.estimated_cost_usd - rec.predicted_cost_usd
-  const co2eSaved = rec.naive_default_baseline.estimated_co2e_kg - rec.predicted_co2e_kg
-  const costPct = costSaved / rec.naive_default_baseline.estimated_cost_usd
+  const costSaved = rec.naive_default_baseline.predicted_cost_usd - rec.predicted_cost_usd
+  const co2eSaved = rec.naive_default_baseline.predicted_co2e_kg - rec.predicted_co2e_kg
+  const costPct = costSaved / rec.naive_default_baseline.predicted_cost_usd
 
   return (
     <div className="space-y-5">
