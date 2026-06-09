@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { get, post } from '@/lib/api'
 import type { ApiError } from '@/lib/api'
-import type { RoutingDecision, RoutingTier, TenantMode, WorkloadStatus, RecommendationConfig, EdgeNode } from '@/types/api'
+import type { RoutingDecision, RoutingTier, WorkloadStatus, RecommendationConfig, EdgeNode } from '@/types/api'
 
 const ELIGIBLE_STATUSES: WorkloadStatus[] = [
   'recommendation_ready',
@@ -32,13 +32,6 @@ export interface RoutingDecisionPanelProps {
 
 export default function RoutingDecisionPanel({ workloadId, workloadStatus, recommendationConfig }: RoutingDecisionPanelProps) {
   const eligible = ELIGIBLE_STATUSES.includes(workloadStatus)
-
-  const { data: modeData } = useQuery<TenantMode>({
-    queryKey: ['tenants', 'me', 'mode'],
-    queryFn: () => get<TenantMode>('/api/v1/tenants/me/mode'),
-  })
-
-  const isShadow = modeData?.operational_mode === 'shadow'
 
   const isEdge = recommendationConfig?.node_type === 'edge'
   const edgeNodeId = recommendationConfig?.edge_node_id ?? null
@@ -171,8 +164,7 @@ export default function RoutingDecisionPanel({ workloadId, workloadStatus, recom
         <button
           type="button"
           onClick={() => mutate()}
-          disabled={isShadow || isPending}
-          title={isShadow ? 'Re-routing is disabled in shadow mode' : undefined}
+          disabled={isPending}
           className="rounded-[2px] border border-line-2 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3 transition-colors duration-[120ms] hover:text-ink hover:border-line disabled:cursor-not-allowed disabled:opacity-40"
         >
           Re-route

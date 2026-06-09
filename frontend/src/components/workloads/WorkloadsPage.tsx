@@ -37,7 +37,7 @@ export default function WorkloadsPage() {
   const [search, setSearch] = useState('')
 
   const params = new URLSearchParams({ page: String(page), page_size: String(PAGE_SIZE) })
-  if (classFilter) params.set('class', classFilter)
+  if (classFilter) params.set('workload_class', classFilter)
   if (statusFilter) params.set('status', statusFilter)
   if (search.trim()) params.set('search', search.trim())
 
