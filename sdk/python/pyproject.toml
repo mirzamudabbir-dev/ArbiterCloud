@@ -22,6 +22,9 @@ build-backend = "hatchling.build"
 [tool.ruff]
 line-length = 100
 
+[tool.pytest.ini_options]
+markers = ["integration: requires a live backend (CARBONCTL_BASE_URL + CARBONCTL_API_KEY)"]
+
 [tool.mypy]
 python_version = "3.12"
 strict = true

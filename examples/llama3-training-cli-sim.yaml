@@ -1,0 +1,27 @@
+name: llama3-8b-cli-sim-training
+workload_class: training
+model_id: "1415abfc-771f-43ee-a2e5-d5010a7225ad"
+framework: pytorch
+
+submitted_config:
+  hardware_id: "80dbe2a7-70f9-42c0-a5d2-f17aa927b38e"
+  hardware_model: A100-SXM4-80GB
+  region: us-east-1
+  precision: bf16
+  estimated_duration_hours: 6.0
+
+data_size_gb: 12.0
+data_location: us-east-1
+
+allowed_regions:
+  - us-east-1
+  - us-west-2
+  - eu-north-1
+  - ca-central-1
+
+sla:
+  max_cost_usd: 500.0
+
+meta:
+  owner: platform-team
+  sim: cli-demo

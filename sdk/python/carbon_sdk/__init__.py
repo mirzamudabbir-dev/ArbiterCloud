@@ -1,7 +1,12 @@
 from carbon_sdk.client import CarbonClient
 from carbon_sdk.models import (
     CarbonSDKError,
+    CatalogHardware,
+    CatalogModel,
+    CounterfactualAlternative,
+    CounterfactualAlternatives,
     DataRequestResponse,
+    NaiveDefaultBaseline,
     OptimizerResult,
     RecommendationResponse,
     RunReport,
@@ -13,7 +18,12 @@ from carbon_sdk.models import (
 __all__ = [
     "CarbonClient",
     "CarbonSDKError",
+    "CatalogHardware",
+    "CatalogModel",
+    "CounterfactualAlternative",
+    "CounterfactualAlternatives",
     "DataRequestResponse",
+    "NaiveDefaultBaseline",
     "OptimizerResult",
     "RecommendationResponse",
     "RunReport",

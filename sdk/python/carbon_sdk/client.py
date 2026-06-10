@@ -7,6 +7,8 @@ from pydantic import TypeAdapter
 
 from carbon_sdk.models import (
     CarbonSDKError,
+    CatalogHardware,
+    CatalogModel,
     DataRequestResponse,
     OptimizerResult,
     RecommendationResponse,
@@ -49,7 +51,7 @@ class CarbonClient:
             )
 
     def submit_workload(self, workload: WorkloadSubmit) -> WorkloadResponse:
-        resp = self._client.post("/workloads", json=workload.model_dump(exclude_none=True))
+        resp = self._client.post("/workloads", json=workload.model_dump(mode="json", exclude_none=True))
         self._raise_for_error(resp)
         return WorkloadResponse.model_validate(resp.json())
 
@@ -66,7 +68,7 @@ class CarbonClient:
     def report_run(self, workload_id: str, run: RunReport) -> dict[str, Any]:
         resp = self._client.post(
             f"/workloads/{workload_id}/runs",
-            json=run.model_dump(exclude_none=True),
+            json=run.model_dump(mode="json", exclude_none=True),
         )
         self._raise_for_error(resp)
         return resp.json()  # type: ignore[no-any-return]
@@ -75,6 +77,16 @@ class CarbonClient:
         resp = self._client.get("/reports/shadow-savings")
         self._raise_for_error(resp)
         return ShadowSavingsReport.model_validate(resp.json())
+
+    def list_models(self) -> list[CatalogModel]:
+        resp = self._client.get("/catalog/models")
+        self._raise_for_error(resp)
+        return [CatalogModel.model_validate(m) for m in resp.json()]
+
+    def list_hardware(self) -> list[CatalogHardware]:
+        resp = self._client.get("/catalog/hardware")
+        self._raise_for_error(resp)
+        return [CatalogHardware.model_validate(h) for h in resp.json()]
 
     def close(self) -> None:
         self._client.close()

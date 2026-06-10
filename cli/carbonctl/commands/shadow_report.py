@@ -52,8 +52,8 @@ def shadow_report(
         for row in report.by_class:
             ct.add_row(
                 str(row.get("workload_class", "-")),
-                str(row.get("count", "-")),
-                f"{row.get('co2e_savings_kg', 0):.4f}",
+                str(row.get("recommendation_count", "-")),
+                f"{row.get('carbon_savings_kg', 0):.4f}",
                 f"${row.get('cost_savings_usd', 0):.2f}",
             )
         console.print(ct)

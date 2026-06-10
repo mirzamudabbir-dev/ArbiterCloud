@@ -1,18 +1,36 @@
+# Example fine-tuning workload for carbonctl submit.
+#
+# Before running, replace the UUIDs below with real values from your catalog:
+#   carbonctl catalog models   (get model_id)
+#   carbonctl catalog hardware (get submitted_config.hardware_id)
+
 name: llama3-8b-fine-tune
 workload_class: fine_tuning
-model_id: meta-llama/Meta-Llama-3-8B
+
+# UUID from GET /api/v1/catalog/models  (name: llama-3-8b)
+model_id: "00000000-0000-0000-0000-000000000001"
+
 framework: pytorch
-batch_size: 16
+
+submitted_config:
+  # UUID from GET /api/v1/catalog/hardware  (model: A100-SXM4-80GB)
+  hardware_id: "00000000-0000-0000-0000-000000000002"
+  hardware_model: A100-SXM4-80GB
+  region: us-east-1
+  precision: bf16
+  estimated_duration_hours: 2.0
+
 data_size_gb: 40.0
 data_location: us-east-1
-source_region: us-east-1
-expected_duration_s: 7200
+
+allowed_regions:
+  - us-east-1
+  - us-west-2
+  - eu-west-1
+
 sla:
   max_cost_usd: 50.0
-  allowed_regions:
-    - us-east-1
-    - us-west-2
-    - eu-west-1
-metadata:
+
+meta:
   project: my-project
   owner: platform-team
