@@ -28,9 +28,10 @@ async def submitted_workload_id(
     auth_headers: dict[str, str],
 ) -> uuid.UUID:
     """Submit a workload and return its id."""
+    from sqlalchemy import select
+
     from app.db.session import get_session
     from app.models.catalog import AIModel
-    from sqlalchemy import select
 
     async with get_session(tenant_id=None) as session:
         result = await session.execute(select(AIModel).where(AIModel.name == "llama-3-8b"))

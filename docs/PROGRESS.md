@@ -1,8 +1,52 @@
 # Build Progress
 
 Latest commit: feat: RunPod hardware adapter + bug-bash fixes (step 17)
-Current step: 18 complete, 19 next
+Current step: 20 complete, 21 next
 Blockers: none
+
+### Step 19 — Hardware-equivalence optimizer path (§IND-6)
+- New `app/services/optimizer/equivalence.py`: `score_equivalent_hardware()` compares a
+  candidate's `flops_class`/memory tier against the workload's current hardware
+  (read from `submitted_config["hardware_id"]`). Confidence constants:
+  `CONFIDENCE_CLOSE_MATCH=0.6`, `CONFIDENCE_SUBSTITUTE=0.35`,
+  `CONFIDENCE_NO_CURRENT_HARDWARE=0.3`. `is_unidentified_workload()` checks
+  `Workload.model_id` against the `unidentified-workload` sentinel.
+- `app/services/optimizer/confidence.py`: new `check_equivalence_suppression()` —
+  below-threshold → `DataRequest(reason="no_model_identified",
+  suggested_action="classify_workload")`, distinct from the model-known
+  `optimizer_confidence_too_low` / `run_calibration` path.
+- `app/services/optimizer/solvers/brute_force.py`: `brute_force_solve(...,
+  is_unidentified=...)` skips `EfficiencyProfile`/similarity lookups entirely for
+  sentinel-model workloads and scores via hardware equivalence instead. New
+  `CandidateSolution.profile_source` field (`"efficiency_profile"` |
+  `"hardware_equivalence"`), surfaced in `Recommendation.config["profile_source"]`.
+- `app/services/similarity.py`: renamed `_FLOPS_CLASS_RANK` → `FLOPS_CLASS_RANK`;
+  `_param_dist` now returns `1.0` (max distance) for non-positive inputs instead of
+  crashing on `math.log10(0)` for the sentinel model (`parameter_count=0`).
+- `app/services/optimizer/engine.py`: `run_optimization` checks
+  `is_unidentified_workload` once and routes to `check_equivalence_suppression` /
+  hardware-equivalence scoring accordingly.
+- Tests: 35 new (`test_equivalence.py`, `test_brute_force_equivalence.py` — both new
+  files; additions to `test_similarity.py`, `test_confidence.py`,
+  `test_optimizer_engine.py`, `test_individual_accounts.py`). Full suite: 389 passed.
+  `ruff check` and `mypy` clean on all touched files.
+- Follow-up bug-bash (coverage + repo-wide lint debt):
+  - Added `pytest-cov` to dev deps. New `tests/unit/test_brute_force_solver.py`
+    (16 tests, default non-equivalence solver path) plus 4 more tests in
+    `test_optimizer_engine.py` (`_load_weights` fallback, policy hard-limit /
+    soft-preference paths). `app/services/optimizer/*` + `app/services/similarity.py`
+    now at **100% line coverage** (299/299 stmts), exceeding the ≥95% optimizer target.
+  - Fixed 3 pre-existing F841 (unused-variable) lint errors in
+    `tests/integration/test_policy_endpoints.py`, `tests/integration/test_validation_api.py`,
+    `tests/unit/test_observability.py`.
+  - Fixed ~58 pre-existing E501 (line-too-long) errors across `app/api/v1/auth.py`,
+    `app/main.py`, `app/services/email_service.py`, `scripts/simulate_workload.py`,
+    and several integration/unit test files.
+  - Fixed 6 mypy errors (post `mypy` 1.10→1.20 / `types-redis` upgrade): removed 4
+    stale `# type: ignore[no-any-return]` comments in `app/core/auth.py` (bcrypt/jwt
+    stubs now type the return correctly); `app/workers/optimizer_worker.py` —
+    annotated `Redis[str]` and replaced `redis.aclose()` with `redis.close()`.
+  - Full suite: **409 passed**. `ruff check .` and `mypy app` both clean repo-wide.
 
 ### Simulation session (2026-06-09)
 Three end-to-end simulations run (mistral-7b training, llama-3-70b high-cost inference, mistral-7b edge inference).
@@ -137,7 +181,65 @@ Reports saved to `docs/simulation-reports/`.
       cross-AWS) egress matrix would be fabricated data with no real RunPod
       pricing behind it — left as a follow-up once real egress pricing is
       sourced, rather than invented now.
-- [ ] 19. Hardware-equivalence optimizer path
-- [ ] 20. Account link + pod sync (security-review gate)
+- [x] 19. Hardware-equivalence optimizer path
+- [x] 20. Account link + pod sync (security-review gate) — §IND-7/8/9:
+      - `cryptography` (Fernet) added as a dep; `app/core/security.py` gains
+        `encrypt_credential`/`decrypt_credential` (raise `AuthenticationError`
+        on `InvalidToken`), keyed by new `Settings.external_credential_key`
+        (dev default, same hardcoded-default convention as `secret_key`/
+        `jwt_secret_key`).
+      - `app/core/observability.py`: `_redact_sensitive_keys` structlog
+        processor masks `credential`/`encrypted_credential`/`api_key` keys
+        before rendering.
+      - `app/adapters/compute_accounts/`: new `ComputeAccountAdapter` ABC
+        (`base.py`) + `RunPodComputeAccountAdapter` (`runpod.py`) — read-only
+        GraphQL `myself { id, pods {...} }`, circuit breaker (3 failures/60s),
+        reuses `region_code_for_datacenter()` from the step-18 hardware
+        adapter. `validate_credential` returns the account id (not bool) so
+        connect can store `external_account_id` from one call.
+      - Migration `0010_workload_external_ref.py`: indexed nullable
+        `Workload.external_ref`, the upsert key for pod sync.
+      - `app/services/pod_sync_service.py` (`sync_tenant_pods`): upserts
+        `Workload`/`WorkloadRun` rows from a tenant's RunPod pods.
+        New/updated workloads use `workload_class=background_inference`,
+        sentinel `unidentified-workload` model_id, `status=READY` (routes
+        into step 19's hardware-equivalence path); GPU displayName →
+        `Hardware.model` map populates `submitted_config["hardware_id"]` for
+        6 known consumer/prosumer GPUs, else falls back to
+        `CONFIDENCE_NO_CURRENT_HARDWARE`. `WorkloadRun` insertion is
+        idempotent (elapsed time since `max(link.last_synced_at,
+        pod.started_at)`). Free-tier cap: 10 pods, overflow reported as
+        `skipped`. Adapter failures set `link.status=ERROR` +
+        `AuditLog("integration.sync_failed")` (no credential in payload).
+        Known simplification: RunPod's `myself.pods` query doesn't expose the
+        container image, so image-based workload classification (§IND-8's
+        table) isn't applied yet — left as a follow-up.
+      - `app/workers/pod_sync_worker.py` (RQ `"pod_sync"` queue, mirrors
+        `calibration_worker.py`) + `app/jobs/pod_sync.py`
+        (`enqueue_due_pod_syncs`, APScheduler `interval` job every 5 min,
+        reusing the existing scheduler from `app/main.py` rather than adding
+        RQ-scheduler — free tier syncs every 30 min, pro/enterprise every
+        5 min).
+      - `app/services/account_link_service.py`: `connect_runpod` (validates
+        key via adapter, encrypts + stores, writes `AuditLog
+        "integration.connected"`, enqueues immediate sync),
+        `get_runpod_link`, `revoke_runpod` (status→`REVOKED`, credential
+        cleared, row kept for audit history, `AuditLog "integration.revoked"`),
+        `trigger_sync` (enqueues only, never runs inline).
+      - `app/api/v1/integrations.py`: `POST/GET/POST sync/DELETE
+        /integrations/runpod*`, registered in `app/api/router.py`; new
+        `app/schemas/external_account.py` (`RunPodConnectRequest`,
+        `ExternalAccountLinkRead` incl. computed `pod_count`); new
+        `get_compute_account_adapter` DI in `app/deps.py`.
+      - Tests: 37 new (`test_security.py` +2, `test_observability.py` +1,
+        `test_compute_account_adapters.py` 9, `test_pod_sync_service.py` 5,
+        `test_pod_sync_worker.py` 3, `test_pod_sync_jobs.py` 5,
+        `test_account_link_service.py` 7, `test_integrations_api.py` 5
+        integration incl. cross-tenant isolation). Full suite: **446 passed**.
+        `ruff check .` and `mypy app` clean.
+      - `/security-review` (§IND-13 gate) run on `account_link_service.py`
+        and `encrypt_credential`/`decrypt_credential`: **no High/Medium
+        findings** — tenant scoping, credential redaction, and crypto usage
+        all checked clean.
 - [ ] 21. Billing
 - [ ] 22. Frontend + CLI

@@ -301,7 +301,7 @@ async def test_high_variance_triggers_demotion(
     # Promote tenant to advisory (starts shadow → advisory)
     async with get_session(tenant_id=None) as db:
         tenant_result = await db.execute(select(Tenant).where(Tenant.id == tenant_id))
-        tenant_obj = tenant_result.scalar_one()
+        _tenant_obj = tenant_result.scalar_one()
         user_id = uuid.UUID(reg["user_id"])
 
         async with get_session(tenant_id=None) as promote_db:

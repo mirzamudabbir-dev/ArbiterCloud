@@ -33,7 +33,9 @@ async def known_model_and_hw() -> tuple[uuid.UUID, uuid.UUID]:
     async with get_session(tenant_id=None) as session:
         model_result = await session.execute(select(AIModel).where(AIModel.name == "llama-3-8b"))
         model = model_result.scalar_one()
-        hw_result = await session.execute(select(Hardware).where(Hardware.model == "A100-SXM4-80GB"))
+        hw_result = await session.execute(
+            select(Hardware).where(Hardware.model == "A100-SXM4-80GB")
+        )
         hw = hw_result.scalar_one()
     return model.id, hw.id
 

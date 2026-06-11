@@ -11,7 +11,8 @@ from app.core.metrics import recommendations_generated_total, recommendations_su
 from app.models.recommendation import DataRequest, Recommendation
 from app.models.tenant import Tenant
 from app.models.workload import Workload, WorkloadProfile
-from app.services.optimizer.confidence import check_suppression
+from app.services.optimizer.confidence import check_equivalence_suppression, check_suppression
+from app.services.optimizer.equivalence import is_unidentified_workload
 from app.services.optimizer.scoring import ObjectiveWeights
 from app.services.optimizer.solvers.brute_force import CandidateSolution, brute_force_solve
 from app.services.policy.engine import (
@@ -42,6 +43,7 @@ def _candidate_config(c: CandidateSolution) -> dict[str, object]:
         "hardware_model": c.hardware_model,
         "node_type": c.node_type,
         "edge_node_id": c.edge_node_id,
+        "profile_source": c.profile_source,
     }
 
 
@@ -67,9 +69,15 @@ async def run_optimization(
     Returns a Recommendation on success, or a DataRequest when suppression triggers.
     """
     weights = _load_weights(tenant.settings)
+    is_unidentified = await is_unidentified_workload(workload.model_id, db)
 
     candidates = await brute_force_solve(
-        workload, db, weights, carbon_gco2_per_kwh, registry=registry
+        workload,
+        db,
+        weights,
+        carbon_gco2_per_kwh,
+        registry=registry,
+        is_unidentified=is_unidentified,
     )
 
     active_policies = await load_active_policies(tenant, db)
@@ -101,7 +109,11 @@ async def run_optimization(
             candidates, active_policies, workload.workload_class
         )
 
-    suppression = check_suppression(candidates, float(tenant.confidence_threshold))
+    suppression = (
+        check_equivalence_suppression(candidates, float(tenant.confidence_threshold))
+        if is_unidentified
+        else check_suppression(candidates, float(tenant.confidence_threshold))
+    )
 
     if suppression.should_suppress:
         log.info(

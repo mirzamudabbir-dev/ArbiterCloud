@@ -44,7 +44,7 @@ async def _run(workload_id: uuid.UUID, tenant_id: uuid.UUID) -> None:
                 log.warning("optimizer_worker_tenant_not_found", tenant_id=tenant_id)
                 return
 
-            redis: Redis = Redis.from_url(Settings().redis_url, decode_responses=True)
+            redis: Redis[str] = Redis.from_url(Settings().redis_url, decode_responses=True)
             try:
                 registry = HardwareRegistry()
                 registry.register(NvidiaAdapter())
@@ -55,6 +55,6 @@ async def _run(workload_id: uuid.UUID, tenant_id: uuid.UUID) -> None:
 
                 await run_optimization(workload, tenant, db, registry=registry)
             finally:
-                await redis.aclose()
+                await redis.close()
     except Exception:
         log.exception("optimizer_worker_error", workload_id=workload_id, tenant_id=tenant_id)

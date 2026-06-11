@@ -32,3 +32,7 @@ class ModeViolationError(CarbonPlatformError):
 
 class PolicyViolationError(CarbonPlatformError):
     """All optimizer candidates were eliminated by a policy hard limit."""
+
+
+class ExternalCredentialInvalidError(CarbonPlatformError):
+    """A provided external-provider credential failed validation."""

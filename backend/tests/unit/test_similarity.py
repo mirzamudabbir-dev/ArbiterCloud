@@ -3,7 +3,7 @@ import uuid
 from unittest.mock import AsyncMock, MagicMock
 
 from app.models.catalog import AIModel, EfficiencyProfile, Hardware
-from app.services.similarity import find_nearest_profile
+from app.services.similarity import _param_dist, find_nearest_profile
 
 
 def _model(
@@ -103,3 +103,16 @@ async def test_no_catalog_entries() -> None:
 
     assert result_profile is None
     assert penalty == 0.5
+
+
+def test_param_dist_zero_query_params_returns_max_distance() -> None:
+    """A sentinel model (parameter_count=0) must not crash math.log10 (§IND-6)."""
+    assert _param_dist(0, 8_000_000_000) == 1.0
+
+
+def test_param_dist_zero_candidate_params_returns_max_distance() -> None:
+    assert _param_dist(8_000_000_000, 0) == 1.0
+
+
+def test_param_dist_both_zero_returns_max_distance() -> None:
+    assert _param_dist(0, 0) == 1.0

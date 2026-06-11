@@ -1,5 +1,4 @@
 """Unit tests for IntentScorer (Feature 2 — Intent-Aware Request Routing)."""
-import pytest
 
 from app.core.enums import WorkloadClass
 from app.services.routing.intent_scorer import IntentScorer

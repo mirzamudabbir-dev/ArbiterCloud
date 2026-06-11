@@ -13,6 +13,22 @@ if TYPE_CHECKING:
     from fastapi import FastAPI
 
 
+# Keys whose values must never appear in logs (§IND-7) — external-provider
+# credentials and API keys, in any casing/nesting depth at the top level of
+# the event dict.
+_SENSITIVE_KEYS = {"credential", "encrypted_credential", "api_key"}
+_REDACTED_VALUE = "***REDACTED***"
+
+
+def _redact_sensitive_keys(
+    logger: object, method_name: str, event_dict: structlog.types.EventDict
+) -> structlog.types.EventDict:
+    for key in event_dict:
+        if key.lower() in _SENSITIVE_KEYS:
+            event_dict[key] = _REDACTED_VALUE
+    return event_dict
+
+
 def configure_logging() -> None:
     is_dev = os.getenv("APP_ENV", "development") == "development"
     renderer: structlog.types.Processor = (
@@ -24,6 +40,7 @@ def configure_logging() -> None:
         structlog.processors.TimeStamper(fmt="iso"),
         structlog.processors.StackInfoRenderer(),
         structlog.processors.ExceptionRenderer(),
+        _redact_sensitive_keys,
     ]
     structlog.configure(
         processors=[*shared_processors, renderer],

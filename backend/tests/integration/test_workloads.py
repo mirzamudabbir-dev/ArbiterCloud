@@ -345,13 +345,19 @@ async def test_apply_recommendation_shadow_returns_403(
     email = f"apply-shadow-{uuid.uuid4().hex[:8]}@example.com"
     reg = await client.post(
         "/api/v1/auth/register",
-        json={"tenant_name": f"apply-shadow-{uuid.uuid4().hex[:6]}", "email": email, "password": "pass"},
+        json={
+            "tenant_name": f"apply-shadow-{uuid.uuid4().hex[:6]}",
+            "email": email,
+            "password": "pass",
+        },
     )
     assert reg.status_code == 201
     headers = {"Authorization": f"Bearer {reg.json()['access_token']}"}
 
     model_id, hw_id = known_model_and_hw
-    submit = await client.post("/api/v1/workloads", json=_workload_payload(model_id, hw_id), headers=headers)
+    submit = await client.post(
+        "/api/v1/workloads", json=_workload_payload(model_id, hw_id), headers=headers
+    )
     assert submit.status_code == 201
     wid = submit.json()["id"]
 
@@ -367,16 +373,24 @@ async def test_apply_recommendation_no_recommendation_returns_404(
     email = f"apply-norec-{uuid.uuid4().hex[:8]}@example.com"
     reg = await client.post(
         "/api/v1/auth/register",
-        json={"tenant_name": f"apply-norec-{uuid.uuid4().hex[:6]}", "email": email, "password": "pass"},
+        json={
+            "tenant_name": f"apply-norec-{uuid.uuid4().hex[:6]}",
+            "email": email,
+            "password": "pass",
+        },
     )
     assert reg.status_code == 201
     token = reg.json()["access_token"]
     headers = {"Authorization": f"Bearer {token}"}
 
-    await client.post("/api/v1/tenants/me/mode", json={"to_mode": "advisory", "reason": "test"}, headers=headers)
+    await client.post(
+        "/api/v1/tenants/me/mode", json={"to_mode": "advisory", "reason": "test"}, headers=headers
+    )
 
     model_id, hw_id = known_model_and_hw
-    submit = await client.post("/api/v1/workloads", json=_workload_payload(model_id, hw_id), headers=headers)
+    submit = await client.post(
+        "/api/v1/workloads", json=_workload_payload(model_id, hw_id), headers=headers
+    )
     wid = submit.json()["id"]
 
     resp = await client.post(f"/api/v1/workloads/{wid}/recommendation/apply", headers=headers)
@@ -390,17 +404,25 @@ async def test_apply_recommendation_advisory_returns_200(
     email = f"apply-ok-{uuid.uuid4().hex[:8]}@example.com"
     reg = await client.post(
         "/api/v1/auth/register",
-        json={"tenant_name": f"apply-ok-{uuid.uuid4().hex[:6]}", "email": email, "password": "pass"},
+        json={
+            "tenant_name": f"apply-ok-{uuid.uuid4().hex[:6]}",
+            "email": email,
+            "password": "pass",
+        },
     )
     assert reg.status_code == 201
     token = reg.json()["access_token"]
     tenant_id = uuid.UUID(reg.json()["tenant_id"])
     headers = {"Authorization": f"Bearer {token}"}
 
-    await client.post("/api/v1/tenants/me/mode", json={"to_mode": "advisory", "reason": "test"}, headers=headers)
+    await client.post(
+        "/api/v1/tenants/me/mode", json={"to_mode": "advisory", "reason": "test"}, headers=headers
+    )
 
     model_id, hw_id = known_model_and_hw
-    submit = await client.post("/api/v1/workloads", json=_workload_payload(model_id, hw_id), headers=headers)
+    submit = await client.post(
+        "/api/v1/workloads", json=_workload_payload(model_id, hw_id), headers=headers
+    )
     assert submit.status_code == 201
     wid = uuid.UUID(submit.json()["id"])
 

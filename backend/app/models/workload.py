@@ -35,6 +35,9 @@ class Workload(Base, TenantScopedMixin, TimestampMixin):
     meta: Mapped[dict[str, object]] = mapped_column(
         "metadata", JSONB, nullable=False, default=dict
     )
+    # External provider's pod/instance id (§IND-8) — set for pod-synced workloads,
+    # used as the upsert key during sync. NULL for workloads submitted directly.
+    external_ref: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
 
 
 class WorkloadProfile(Base, TenantScopedMixin, TimestampMixin):

@@ -48,3 +48,7 @@ class Settings(BaseSettings):
     gmail_from: str = "contact.arbitersystems@gmail.com"
     gmail_app_password: str = ""
     admin_notify_email: str = "contact.arbitersystems@gmail.com"
+
+    # Fernet key for encrypting ExternalAccountLink credentials (§IND-7).
+    # Production MUST override with `Fernet.generate_key()` output.
+    external_credential_key: str = "5KxQwVYqM3rN8tJZc7uA1bF6dG2hL9pE0sW4xC3nT7Y="

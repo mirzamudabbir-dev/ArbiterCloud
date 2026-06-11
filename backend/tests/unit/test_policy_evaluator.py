@@ -171,8 +171,14 @@ def test_evaluate_hard_violation_wins() -> None:
     p = _policy(
         {
             "rules": [
-                {"name": "max_c", "hard_limit": {"metric": "gco2e_kg", "operator": "<=", "value": 0.1}},
-                {"name": "pref", "soft_preference": {"weight": 0.5, "expression": "gco2e_kg < 0.1"}},
+                {
+                    "name": "max_c",
+                    "hard_limit": {"metric": "gco2e_kg", "operator": "<=", "value": 0.1},
+                },
+                {
+                    "name": "pref",
+                    "soft_preference": {"weight": 0.5, "expression": "gco2e_kg < 0.1"},
+                },
             ]
         }
     )
@@ -185,7 +191,13 @@ def test_evaluate_soft_violation() -> None:
     p = _policy(
         {
             "rules": [
-                {"name": "pref", "soft_preference": {"weight": 0.3, "expression": "grid_intensity_gco2_per_kwh < 200"}},
+                {
+                    "name": "pref",
+                    "soft_preference": {
+                        "weight": 0.3,
+                        "expression": "grid_intensity_gco2_per_kwh < 200",
+                    },
+                },
             ]
         }
     )
@@ -199,8 +211,14 @@ def test_evaluate_pass() -> None:
     p = _policy(
         {
             "rules": [
-                {"name": "max_c", "hard_limit": {"metric": "gco2e_kg", "operator": "<=", "value": 1.0}},
-                {"name": "pref", "soft_preference": {"weight": 0.3, "expression": "gco2e_kg < 1.0"}},
+                {
+                    "name": "max_c",
+                    "hard_limit": {"metric": "gco2e_kg", "operator": "<=", "value": 1.0},
+                },
+                {
+                    "name": "pref",
+                    "soft_preference": {"weight": 0.3, "expression": "gco2e_kg < 1.0"},
+                },
             ]
         }
     )
@@ -214,7 +232,10 @@ def test_evaluate_rule_name_hits() -> None:
     p = _policy(
         {
             "rules": [
-                {"name": "cap", "hard_limit": {"metric": "gco2e_kg", "operator": "<=", "value": 0.1}},
+                {
+                    "name": "cap",
+                    "hard_limit": {"metric": "gco2e_kg", "operator": "<=", "value": 0.1},
+                },
             ]
         }
     )

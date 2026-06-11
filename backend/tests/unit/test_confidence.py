@@ -1,7 +1,11 @@
 """Unit tests for confidence / suppression module."""
 from unittest.mock import MagicMock
 
-from app.services.optimizer.confidence import SuppressionResult, check_suppression
+from app.services.optimizer.confidence import (
+    SuppressionResult,
+    check_equivalence_suppression,
+    check_suppression,
+)
 
 
 def _candidate(confidence: float, score: float = 0.0) -> MagicMock:
@@ -46,3 +50,29 @@ def test_check_suppression_uses_lowest_scored_candidate() -> None:
     candidates = [_candidate(0.4, score=0.1), _candidate(0.9, score=0.9)]
     result = check_suppression(candidates, threshold=0.5)
     assert result.should_suppress is True
+
+
+def test_check_equivalence_suppression_empty_candidates_matches_check_suppression() -> None:
+    result = check_equivalence_suppression([], threshold=0.5)
+    expected = check_suppression([], threshold=0.5)
+    assert result == expected
+    assert isinstance(result, SuppressionResult)
+    assert result.should_suppress is True
+    assert result.reason == "no_compliant_candidates"
+    assert result.suggested_action == "add_allowed_regions_or_hardware"
+
+
+def test_check_equivalence_suppression_below_threshold_requests_classification() -> None:
+    candidates = [_candidate(0.35, score=0.1), _candidate(0.4, score=0.5)]
+    result = check_equivalence_suppression(candidates, threshold=0.5)
+    assert result.should_suppress is True
+    assert result.reason == "no_model_identified"
+    assert result.suggested_action == "classify_workload"
+
+
+def test_check_equivalence_suppression_at_threshold_passes() -> None:
+    candidates = [_candidate(0.6, score=0.1), _candidate(0.3, score=0.8)]
+    result = check_equivalence_suppression(candidates, threshold=0.5)
+    assert result.should_suppress is False
+    assert result.reason == ""
+    assert result.suggested_action == ""

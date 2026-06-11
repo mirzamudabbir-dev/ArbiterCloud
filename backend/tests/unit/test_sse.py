@@ -11,7 +11,6 @@ from app.adapters.carbon.base import CarbonIntensityReading
 from app.api.v1.sse import _event_generator, _resolve_sse_user
 from app.core.enums import CarbonIntensityType, UserRole
 from app.core.exceptions import AuthenticationError
-from app.deps import CurrentUser
 from app.services.carbon_service import CarbonService
 
 _TENANT_ID = uuid.uuid4()
@@ -157,8 +156,12 @@ class TestEventGenerator:
             pass  # expected — generator propagated cancel
 
     async def test_emits_one_event_per_region(self) -> None:
-        r1 = CarbonIntensityReading("eu-west-1", _NOW, 90.0, "static_csv", CarbonIntensityType.AVERAGE)
-        r2 = CarbonIntensityReading("ap-southeast-1", _NOW, 420.0, "static_csv", CarbonIntensityType.AVERAGE)
+        r1 = CarbonIntensityReading(
+            "eu-west-1", _NOW, 90.0, "static_csv", CarbonIntensityType.AVERAGE
+        )
+        r2 = CarbonIntensityReading(
+            "ap-southeast-1", _NOW, 420.0, "static_csv", CarbonIntensityType.AVERAGE
+        )
         svc = _make_svc(r1, r2)
 
         with patch("app.api.v1.sse.asyncio.sleep", new_callable=AsyncMock):

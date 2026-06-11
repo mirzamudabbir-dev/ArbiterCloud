@@ -24,6 +24,7 @@ from app.schemas.workload import (
     PaginatedWorkloadRead,
     RecommendationApplyResponse,
     WorkloadCreate,
+    WorkloadProfileRead,
     WorkloadRead,
     WorkloadRunCreate,
     WorkloadRunRead,
@@ -32,7 +33,6 @@ from app.services.carbon_service import CarbonService
 from app.services.routing.intent_scorer import IntentScorer
 from app.services.routing.model_router import ModelRouter
 from app.services.routing.tier_config import load_tiers
-from app.schemas.workload import WorkloadProfileRead
 from app.services.workload_service import (
     apply_recommendation,
     cancel_workload,

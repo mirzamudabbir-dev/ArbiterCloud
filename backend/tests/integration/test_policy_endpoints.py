@@ -47,7 +47,9 @@ async def _register_admin(client: httpx.AsyncClient) -> dict[str, str]:
     return {"Authorization": f"Bearer {resp.json()['access_token']}"}
 
 
-async def _register_non_admin(client: httpx.AsyncClient, admin_headers: dict[str, str]) -> dict[str, str]:
+async def _register_non_admin(
+    client: httpx.AsyncClient, admin_headers: dict[str, str]
+) -> dict[str, str]:
     """Register a second user (engineer role) under the same tenant."""
     email = f"policy-eng-{uuid.uuid4().hex[:8]}@example.com"
     resp = await client.post(
@@ -75,7 +77,9 @@ async def other_tenant_headers(client: httpx.AsyncClient) -> dict[str, str]:
 
 # ── CRUD ──────────────────────────────────────────────────────────────────────
 
-async def test_create_policy_admin(client: httpx.AsyncClient, admin_headers: dict[str, str]) -> None:
+async def test_create_policy_admin(
+    client: httpx.AsyncClient, admin_headers: dict[str, str]
+) -> None:
     resp = await client.post(
         "/api/v1/policies",
         json={"name": "max-carbon", "rules": _VALID_RULES},
@@ -91,7 +95,7 @@ async def test_create_policy_admin(client: httpx.AsyncClient, admin_headers: dic
 async def test_create_policy_non_admin(client: httpx.AsyncClient) -> None:
     """A freshly registered user is admin of their own tenant — use a second tenant to test 403."""
     non_admin = await _register_non_admin(client, {})
-    resp = await client.post(
+    await client.post(
         "/api/v1/policies",
         json={"name": "blocked", "rules": _VALID_RULES},
         headers=non_admin,

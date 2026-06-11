@@ -1,13 +1,11 @@
 """Unit tests for ModelRouter (Feature 2 — Intent-Aware Request Routing)."""
 import types
 
-import pytest
-
 from app.core.enums import WorkloadClass
 from app.schemas.routing import IntentScore, RoutingDecision
 from app.services.routing.intent_scorer import IntentScorer
 from app.services.routing.model_router import ModelRouter
-from app.services.routing.tier_config import DEFAULT_TIERS, ModelTier
+from app.services.routing.tier_config import DEFAULT_TIERS
 
 
 def _make_workload(
@@ -25,7 +23,11 @@ def _make_workload(
 def _make_score(value: float) -> IntentScore:
     return IntentScore(
         value=value,
-        signals={"token_estimate_signal": 0.5, "workload_class_weight": value, "sla_tightness": 0.0},
+        signals={
+            "token_estimate_signal": 0.5,
+            "workload_class_weight": value,
+            "sla_tightness": 0.0,
+        },
         method="weighted_sum",
     )
 

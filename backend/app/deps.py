@@ -13,6 +13,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapters.carbon.base import AbstractCarbonAdapter
 from app.adapters.carbon.static import StaticCsvAdapter
+from app.adapters.compute_accounts.base import ComputeAccountAdapter
+from app.adapters.compute_accounts.runpod import RunPodComputeAccountAdapter
 from app.adapters.hardware.amd import AmdAdapter
 from app.adapters.hardware.base import HardwareAdapter
 from app.adapters.hardware.edge import EdgeHardwareAdapter
@@ -151,6 +153,10 @@ def _build_static_adapter() -> StaticCsvAdapter:
 
 def get_carbon_adapter() -> AbstractCarbonAdapter:
     return _build_static_adapter()
+
+
+def get_compute_account_adapter() -> ComputeAccountAdapter:
+    return RunPodComputeAccountAdapter()
 
 
 async def get_redis() -> AsyncGenerator[Redis, None]:  # type: ignore[type-arg]

@@ -63,7 +63,9 @@ async def register(
     user_id = uuid.uuid4()
 
     # If the invite is scoped to a tenant, join that tenant instead of creating one.
-    invite_tenant_id = invite.tenant_id if (invite is not None and hasattr(invite, "tenant_id")) else None
+    invite_tenant_id = (
+        invite.tenant_id if (invite is not None and hasattr(invite, "tenant_id")) else None
+    )
 
     if invite_tenant_id is not None:
         tenant_result = await db.execute(select(Tenant).where(Tenant.id == invite_tenant_id))
@@ -74,7 +76,9 @@ async def register(
         role = UserRole.ENGINEER
     else:
         if not body.tenant_name:
-            raise AuthorizationError("Organisation name is required when registering without a tenant invite.")
+            raise AuthorizationError(
+                "Organisation name is required when registering without a tenant invite."
+            )
         tenant_id = uuid.uuid4()
         tenant = Tenant(id=tenant_id, name=body.tenant_name)
         db.add(tenant)
@@ -116,7 +120,8 @@ async def login(
         raise AuthenticationError("Invalid email or password")
     if not user.is_active:
         raise AccountDeactivatedError(
-            "Your account has been deactivated. Contact contact.arbitersystems@gmail.com to restore access."
+            "Your account has been deactivated. "
+            "Contact contact.arbitersystems@gmail.com to restore access."
         )
 
     role = UserRole(user.role)
@@ -148,7 +153,8 @@ async def refresh(
         raise AuthenticationError("User not found")
     if not user.is_active:
         raise AccountDeactivatedError(
-            "Your account has been deactivated. Contact contact.arbitersystems@gmail.com to restore access."
+            "Your account has been deactivated. "
+            "Contact contact.arbitersystems@gmail.com to restore access."
         )
 
     role = UserRole(user.role)

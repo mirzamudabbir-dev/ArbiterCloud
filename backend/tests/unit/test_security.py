@@ -1,5 +1,15 @@
 """Unit tests for API key generation, hashing, and verification — no DB required."""
-from app.core.security import generate_api_key, hash_api_key, verify_api_key
+import pytest
+
+from app.config import Settings
+from app.core.exceptions import AuthenticationError
+from app.core.security import (
+    decrypt_credential,
+    encrypt_credential,
+    generate_api_key,
+    hash_api_key,
+    verify_api_key,
+)
 
 
 def test_api_key_has_cpk_prefix():
@@ -54,6 +64,22 @@ def test_verify_empty_key_returns_false():
     key = generate_api_key()
     h = hash_api_key(key)
     assert verify_api_key("", h) is False
+
+
+def test_encrypt_decrypt_credential_round_trip():
+    settings = Settings()
+    plaintext = "runpod-api-key-abc123"
+    ciphertext = encrypt_credential(plaintext, settings)
+    assert ciphertext != plaintext
+    assert decrypt_credential(ciphertext, settings) == plaintext
+
+
+def test_decrypt_tampered_ciphertext_raises_authentication_error():
+    settings = Settings()
+    ciphertext = encrypt_credential("secret", settings)
+    tampered = ciphertext[:-4] + ("AAAA" if ciphertext[-4:] != "AAAA" else "BBBB")
+    with pytest.raises(AuthenticationError):
+        decrypt_credential(tampered, settings)
 
 
 def test_require_mode_rank_logic():

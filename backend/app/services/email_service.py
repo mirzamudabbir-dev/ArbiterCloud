@@ -69,10 +69,15 @@ def send_waitlist_notification(email: str) -> None:
     """Fire-and-forget: notify admin of a new waitlist signup."""
     settings = Settings()
     subject = f"New waitlist signup — {email}"
-    text = f"New waitlist entry\n\nEmail: {email}\n\nReview it in the admin panel:\n{settings.app_base_url}/admin/waitlist"
+    text = (
+        f"New waitlist entry\n\nEmail: {email}\n\n"
+        f"Review it in the admin panel:\n{settings.app_base_url}/admin/waitlist"
+    )
     html = f"""
-<div style="font-family:'Courier New',monospace;background:#070908;color:#b6bdb7;padding:32px;max-width:520px">
-  <p style="font-size:10px;letter-spacing:0.1em;color:#6b736d;text-transform:uppercase;margin-bottom:24px">
+<div style="font-family:'Courier New',monospace;background:#070908;color:#b6bdb7;
+padding:32px;max-width:520px">
+  <p style="font-size:10px;letter-spacing:0.1em;color:#6b736d;text-transform:uppercase;
+    margin-bottom:24px">
     [ arbiter · systems ]
   </p>
   <p style="font-size:14px;color:#e8eae8;margin-bottom:8px">New waitlist signup</p>
@@ -116,8 +121,10 @@ def send_mode_change_email(
         f"Questions? Reply to {settings.gmail_from}"
     )
     html = f"""
-<div style="font-family:'Courier New',monospace;background:#070908;color:#b6bdb7;padding:32px;max-width:520px">
-  <p style="font-size:10px;letter-spacing:0.1em;color:#6b736d;text-transform:uppercase;margin-bottom:24px">
+<div style="font-family:'Courier New',monospace;background:#070908;color:#b6bdb7;
+padding:32px;max-width:520px">
+  <p style="font-size:10px;letter-spacing:0.1em;color:#6b736d;text-transform:uppercase;
+    margin-bottom:24px">
     [ arbiter · systems ]
   </p>
   <p style="font-size:14px;color:#e8eae8;margin-bottom:8px">Operational mode {direction}.</p>
@@ -129,7 +136,8 @@ def send_mode_change_email(
   </p>
   <p style="font-size:11px;color:#6b736d;margin-bottom:24px">{actor_line_html}</p>
   <p style="font-size:11px;color:#3d433f;margin-top:24px">
-    Questions? <a href="mailto:{settings.gmail_from}" style="color:#6b736d">{settings.gmail_from}</a>
+    Questions?
+    <a href="mailto:{settings.gmail_from}" style="color:#6b736d">{settings.gmail_from}</a>
   </p>
 </div>
 """
@@ -161,8 +169,10 @@ def send_plan_change_email(
         f"Questions? Reply to {settings.gmail_from}"
     )
     html = f"""
-<div style="font-family:'Courier New',monospace;background:#070908;color:#b6bdb7;padding:32px;max-width:520px">
-  <p style="font-size:10px;letter-spacing:0.1em;color:#6b736d;text-transform:uppercase;margin-bottom:24px">
+<div style="font-family:'Courier New',monospace;background:#070908;color:#b6bdb7;
+padding:32px;max-width:520px">
+  <p style="font-size:10px;letter-spacing:0.1em;color:#6b736d;text-transform:uppercase;
+    margin-bottom:24px">
     [ arbiter · systems ]
   </p>
   <p style="font-size:14px;color:#e8eae8;margin-bottom:8px">Plan updated.</p>
@@ -174,7 +184,8 @@ def send_plan_change_email(
   </p>
   <p style="font-size:11px;color:#6b736d;margin-bottom:24px">{actor_line_html}</p>
   <p style="font-size:11px;color:#3d433f;margin-top:24px">
-    Questions? <a href="mailto:{settings.gmail_from}" style="color:#6b736d">{settings.gmail_from}</a>
+    Questions?
+    <a href="mailto:{settings.gmail_from}" style="color:#6b736d">{settings.gmail_from}</a>
   </p>
 </div>
 """
@@ -191,8 +202,10 @@ def send_invite_email(to_email: str, invite_url: str) -> None:
         f"Questions? Reply to {settings.gmail_from}"
     )
     html = f"""
-<div style="font-family:'Courier New',monospace;background:#070908;color:#b6bdb7;padding:32px;max-width:520px">
-  <p style="font-size:10px;letter-spacing:0.1em;color:#6b736d;text-transform:uppercase;margin-bottom:24px">
+<div style="font-family:'Courier New',monospace;background:#070908;color:#b6bdb7;
+padding:32px;max-width:520px">
+  <p style="font-size:10px;letter-spacing:0.1em;color:#6b736d;text-transform:uppercase;
+    margin-bottom:24px">
     [ arbiter · systems ]
   </p>
   <p style="font-size:14px;color:#e8eae8;margin-bottom:8px">You're invited.</p>
@@ -207,7 +220,8 @@ def send_invite_email(to_email: str, invite_url: str) -> None:
     Create account →
   </a>
   <p style="font-size:11px;color:#3d433f;margin-top:24px">
-    Questions? <a href="mailto:{settings.gmail_from}" style="color:#6b736d">{settings.gmail_from}</a>
+    Questions?
+    <a href="mailto:{settings.gmail_from}" style="color:#6b736d">{settings.gmail_from}</a>
   </p>
 </div>
 """

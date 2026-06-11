@@ -8,7 +8,8 @@ locality bonus.
 Against the deployed backend (default):
     fly proxy 5434:5432 -a arbiter-db &
     DATABASE_URL="postgresql+asyncpg://postgres:mudabbirmirza2712@localhost:5434/carbon" \\
-    REDIS_URL="redis://default:d9a87208811541fb909e81b95f1b43f1@fly-arbiter-redis.upstash.io:6379" \\
+    REDIS_URL="redis://default:d9a87208811541fb909e81b95f1b43f1\\
+@fly-arbiter-redis.upstash.io:6379" \\
     python scripts/simulate_workload.py
 
 Against local stack:
@@ -50,8 +51,10 @@ from app.services.optimizer.engine import run_optimization
 from app.services.reporting_service import get_shadow_savings
 from app.services.validation_service import (
     check_and_demote_if_needed,
-    get_summary as get_validation_summary,
     record_validation,
+)
+from app.services.validation_service import (
+    get_summary as get_validation_summary,
 )
 from app.services.workload_service import apply_recommendation, create_run, submit_workload
 
@@ -95,7 +98,10 @@ async def _lookup_tenant_and_user() -> tuple[Tenant, User]:
 
 
 async def _register_edge_node(tenant_id: uuid.UUID) -> tuple[EdgeNode, float]:
-    """Register a simulated A100-class edge node in us-east-1. Returns (node, original_threshold)."""
+    """Register a simulated A100-class edge node in us-east-1.
+
+    Returns (node, original_threshold).
+    """
     async with get_session(tenant_id=tenant_id) as db:
         node = EdgeNode(
             tenant_id=tenant_id,
@@ -167,8 +173,10 @@ def _target_cell(variance: float) -> str:
 async def main() -> None:
     console.print(Panel.fit(
         "[bold cyan]ArbiterCloud — Edge Node Simulation[/bold cyan]\n"
-        f"Scenario : mistral-7b  ·  background_inference  ·  {_DURATION_H:.0f} h  ·  {_DATA_GB:.0f} GB\n"
-        f"Baseline : A100-SXM4-40GB in {_NAIVE_REGION} ({_NAIVE_CARBON_GCO2:.0f} gCO₂/kWh)  ·  data in {_DATA_LOCATION}\n"
+        f"Scenario : mistral-7b  ·  background_inference  ·  "
+        f"{_DURATION_H:.0f} h  ·  {_DATA_GB:.0f} GB\n"
+        f"Baseline : A100-SXM4-40GB in {_NAIVE_REGION} "
+        f"({_NAIVE_CARBON_GCO2:.0f} gCO₂/kWh)  ·  data in {_DATA_LOCATION}\n"
         f"Edge node: L4-edge in {_DATA_LOCATION} (72W · price_per_hour=0 · locality bonus=-0.5)",
         box=box.DOUBLE,
     ))
@@ -186,11 +194,19 @@ async def main() -> None:
     console.print(f"  User   {user.email}")
 
     # ── 2b. Register edge node + lower confidence threshold ────────────────────
-    console.print("\n[bold dim]2b/10  Registering edge node + lowering confidence threshold[/bold dim]")
+    console.print(
+        "\n[bold dim]2b/10  Registering edge node + lowering confidence threshold[/bold dim]"
+    )
     edge_node = await _register_edge_node(tenant.id)
-    console.print(f"  Edge node {edge_node.id}  ({edge_node.name})  region={edge_node.region_code}  status={edge_node.status}")
+    console.print(
+        f"  Edge node {edge_node.id}  ({edge_node.name})  "
+        f"region={edge_node.region_code}  status={edge_node.status}"
+    )
     original_threshold = await _lower_confidence_threshold(tenant.id)
-    console.print(f"  Confidence threshold: {original_threshold:.2f} → [yellow]{_EDGE_SIM_THRESHOLD:.2f}[/yellow] (edge sim override; restored after)")
+    console.print(
+        f"  Confidence threshold: {original_threshold:.2f} → "
+        f"[yellow]{_EDGE_SIM_THRESHOLD:.2f}[/yellow] (edge sim override; restored after)"
+    )
 
     # ── 3. Submit workload (naive default) ─────────────────────────────────────
     console.print("\n[bold dim]3/10  Submitting workload with naive-default config[/bold dim]")
@@ -217,7 +233,10 @@ async def main() -> None:
         )
 
     if isinstance(profile_or_dr, DataRequest):
-        console.print("[red]  DataRequest returned — model/hardware not in catalog. Check seed data.[/red]")
+        console.print(
+            "[red]  DataRequest returned — model/hardware not in catalog. "
+            "Check seed data.[/red]"
+        )
         await _restore_confidence_threshold(tenant.id, original_threshold)
         await _deregister_edge_node(edge_node.id, tenant.id)
         sys.exit(1)
@@ -256,7 +275,10 @@ async def main() -> None:
         sys.exit(1)
 
     rec: Recommendation = opt_result
-    console.print(f"  Recommendation generated  (confidence={rec.confidence:.2f}  node_type={rec.config.get('node_type')})")
+    console.print(
+        f"  Recommendation generated  (confidence={rec.confidence:.2f}  "
+        f"node_type={rec.config.get('node_type')})"
+    )
 
     # ── 5. Print recommendation + savings ──────────────────────────────────────
     console.print("\n[bold dim]5/10  Optimizer recommendation[/bold dim]")
@@ -287,13 +309,21 @@ async def main() -> None:
         "CO₂e (kg)",
         f"{b_co2e:.4f}",
         f"{rec.predicted_co2e_kg:.4f}",
-        f"[green]{co2e_save:.4f}  (−{co2e_pct:.0f}%)[/green]" if co2e_save > 0 else f"{co2e_save:.4f}",
+        (
+            f"[green]{co2e_save:.4f}  (−{co2e_pct:.0f}%)[/green]"
+            if co2e_save > 0
+            else f"{co2e_save:.4f}"
+        ),
     )
     t_rec.add_row(
         "Cost (USD)",
         f"${b_cost:.4f}",
         f"${rec.predicted_cost_usd:.4f}",
-        f"[green]${cost_save:.4f}  (−{cost_pct:.0f}%)[/green]" if cost_save > 0 else f"${cost_save:.4f}",
+        (
+            f"[green]${cost_save:.4f}  (−{cost_pct:.0f}%)[/green]"
+            if cost_save > 0
+            else f"${cost_save:.4f}"
+        ),
     )
     t_rec.add_row("Egress (USD)", "—", f"${rec.predicted_egress_cost_usd:.4f}", "")
     t_rec.add_row("Latency (ms)", "—", f"{rec.predicted_latency_ms:.0f}", "")
@@ -316,14 +346,18 @@ async def main() -> None:
             tenant = t_res2.scalar_one()
         console.print(f"  Tenant mode → [bold green]{tenant.operational_mode}[/bold green]")
     else:
-        console.print(f"  Tenant already in [bold green]{tenant.operational_mode}[/bold green] — skipping promotion")
+        console.print(
+            f"  Tenant already in [bold green]{tenant.operational_mode}[/bold green] "
+            "— skipping promotion"
+        )
 
     # ── 7. Apply recommendation ────────────────────────────────────────────────
     console.print("\n[bold dim]7/10  Applying recommendation[/bold dim]")
     async with get_session(tenant_id=tenant.id) as db:
         apply_resp = await apply_recommendation(workload.id, tenant, db)
     console.print(
-        f"  Applied rec {apply_resp.recommendation_id} at {apply_resp.applied_at.strftime('%H:%M:%S UTC')}"
+        f"  Applied rec {apply_resp.recommendation_id} "
+        f"at {apply_resp.applied_at.strftime('%H:%M:%S UTC')}"
     )
 
     # ── 8. Simulate actual run ─────────────────────────────────────────────────
@@ -351,7 +385,10 @@ async def main() -> None:
         run = await create_run(workload.id, tenant.id, run_body, db)
 
     console.print(f"  Run {run.id}")
-    console.print(f"  actual_co2e={actual_co2e:.4f} kg   actual_cost=${actual_cost:.4f}   actual_latency={actual_latency:.0f} ms")
+    console.print(
+        f"  actual_co2e={actual_co2e:.4f} kg   actual_cost=${actual_cost:.4f}   "
+        f"actual_latency={actual_latency:.0f} ms"
+    )
 
     # ── 9. Record validation inline ────────────────────────────────────────────
     console.print("\n[bold dim]9/10  Recording variance validation inline[/bold dim]")
@@ -374,7 +411,9 @@ async def main() -> None:
         console.print("[red]  ⚠  Auto-demotion triggered (sustained variance > 25%).[/red]")
 
     # ── Cleanup: restore threshold + deregister edge node ─────────────────────
-    console.print("\n[bold dim]Cleanup  Restoring confidence threshold + deregistering edge node[/bold dim]")
+    console.print(
+        "\n[bold dim]Cleanup  Restoring confidence threshold + deregistering edge node[/bold dim]"
+    )
     await _restore_confidence_threshold(tenant.id, original_threshold)
     await _deregister_edge_node(edge_node.id, tenant.id)
     console.print(f"  Confidence threshold restored → {original_threshold:.2f}")
@@ -429,7 +468,8 @@ async def main() -> None:
         if savings.shadow_period_to
         else "ongoing"
     )
-    t_sav.add_row("Period",           f"{savings.shadow_period_from.strftime('%Y-%m-%d %H:%M UTC')} → {period_to}")
+    period_from = savings.shadow_period_from.strftime("%Y-%m-%d %H:%M UTC")
+    t_sav.add_row("Period", f"{period_from} → {period_to}")
     t_sav.add_row("CO₂e saved (kg)",  f"[green]{savings.total_carbon_savings_kg:.4f}[/green]")
     t_sav.add_row("Cost saved (USD)", f"[green]${savings.total_cost_savings_usd:.4f}[/green]")
     console.print(t_sav)
@@ -480,15 +520,26 @@ async def main() -> None:
         f"  (threshold: 25%)\n"
     )
 
-    cost_save_str = f"${cost_save:.4f}  (−{cost_pct:.0f}%)" if cost_save > 0 else f"${cost_save:.4f}"
-    co2e_save_str = f"{co2e_save:.4f} kg  (−{co2e_pct:.0f}%)" if co2e_save > 0 else f"{co2e_save:.4f} kg"
+    cost_save_str = (
+        f"${cost_save:.4f}  (−{cost_pct:.0f}%)" if cost_save > 0 else f"${cost_save:.4f}"
+    )
+    co2e_save_str = (
+        f"{co2e_save:.4f} kg  (−{co2e_pct:.0f}%)" if co2e_save > 0 else f"{co2e_save:.4f} kg"
+    )
 
     console.print(Panel.fit(
         "[bold green]Simulation complete.[/bold green]\n"
-        f"  Optimizer recommended [bold]{rec_hw}[/bold] ([bold cyan]{rec_node_type}[/bold cyan]) in [bold]{rec_region}[/bold].\n"
+        f"  Optimizer recommended [bold]{rec_hw}[/bold] "
+        f"([bold cyan]{rec_node_type}[/bold cyan]) in [bold]{rec_region}[/bold].\n"
         f"  Predicted CO₂e savings : [green]{co2e_save_str}[/green]\n"
         f"  Predicted cost savings : [green]{cost_save_str}[/green]\n"
-        + (f"  Prediction accuracy    : CO₂e {vr.variance_co2e * 100:+.1f}%  ·  cost {vr.variance_cost * 100:+.1f}%  ·  latency {vr.variance_latency * 100:+.1f}%" if vr else ""),
+        + (
+            f"  Prediction accuracy    : CO₂e {vr.variance_co2e * 100:+.1f}%  ·  "
+            f"cost {vr.variance_cost * 100:+.1f}%  ·  "
+            f"latency {vr.variance_latency * 100:+.1f}%"
+            if vr
+            else ""
+        ),
         box=box.DOUBLE,
     ))
 

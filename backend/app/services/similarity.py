@@ -14,7 +14,7 @@ _PRECISION_GROUP: dict[str, int] = {
     "int4": 3,
 }
 
-_FLOPS_CLASS_RANK: dict[str, int] = {
+FLOPS_CLASS_RANK: dict[str, int] = {
     "low": 0,
     "mid": 1,
     "high": 2,
@@ -31,6 +31,8 @@ def _arch_family_dist(q_family: str, q_arch: str, c_family: str, c_arch: str) ->
 
 
 def _param_dist(q_params: int, c_params: int) -> float:
+    if q_params <= 0 or c_params <= 0:
+        return 1.0
     return min(abs(math.log10(q_params) - math.log10(c_params)) / 3.0, 1.0)
 
 
@@ -39,7 +41,7 @@ def _precision_dist(q_precision: str, c_precision: str) -> float:
 
 
 def _flops_dist(q_class: str, c_class: str) -> float:
-    return abs(_FLOPS_CLASS_RANK.get(q_class, 0) - _FLOPS_CLASS_RANK.get(c_class, 0)) / 3.0
+    return abs(FLOPS_CLASS_RANK.get(q_class, 0) - FLOPS_CLASS_RANK.get(c_class, 0)) / 3.0
 
 
 def _distance(

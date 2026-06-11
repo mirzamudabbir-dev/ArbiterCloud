@@ -22,6 +22,7 @@ from app.core.exceptions import (
 )
 from app.core.observability import configure_logging, configure_otel
 from app.jobs.aging import degrade_aged_profiles
+from app.jobs.pod_sync import enqueue_due_pod_syncs
 from app.middleware.logging import RequestCorrelationMiddleware
 from app.middleware.sentry import SentryTenantMiddleware
 
@@ -42,6 +43,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     configure_otel(app, settings.otel_service_name, settings.otel_exporter_otlp_endpoint)
     scheduler = AsyncIOScheduler()
     scheduler.add_job(degrade_aged_profiles, "interval", days=1)
+    scheduler.add_job(enqueue_due_pod_syncs, "interval", minutes=5)
     scheduler.start()
     yield
     scheduler.shutdown()
@@ -80,7 +82,9 @@ async def health() -> dict[str, str]:
 
 
 @app.exception_handler(AccountDeactivatedError)
-async def _handle_account_deactivated_error(request: Request, exc: AccountDeactivatedError) -> JSONResponse:
+async def _handle_account_deactivated_error(
+    request: Request, exc: AccountDeactivatedError
+) -> JSONResponse:
     return JSONResponse(
         status_code=403,
         content={

@@ -207,6 +207,28 @@ async def test_validation_variance_histogram_observed_for_all_metrics() -> None:
         assert _count(metric) == before[metric] + 1.0, f"histogram not observed for {metric}"
 
 
+# ── credential redaction (§IND-7) ─────────────────────────────────────────────
+
+
+def test_redact_sensitive_keys_masks_credential_fields() -> None:
+    from app.core.observability import _REDACTED_VALUE, _redact_sensitive_keys
+
+    event_dict = {
+        "event": "integration_connected",
+        "credential": "super-secret-api-key",
+        "encrypted_credential": "gAAAAA...",
+        "api_key": "cpk_abcdef",
+        "tenant_id": "tenant-1",
+    }
+
+    result = _redact_sensitive_keys(None, "info", dict(event_dict))
+
+    assert result["credential"] == _REDACTED_VALUE
+    assert result["encrypted_credential"] == _REDACTED_VALUE
+    assert result["api_key"] == _REDACTED_VALUE
+    assert result["tenant_id"] == "tenant-1"
+
+
 # ── Sentry tenant context middleware ──────────────────────────────────────────
 
 
@@ -222,7 +244,6 @@ async def test_sentry_tenant_middleware_sets_tag() -> None:
     from app.middleware.sentry import SentryTenantMiddleware
 
     tenant_id = str(uuid.uuid4())
-    captured_tags: dict[str, str] = {}
 
     async def homepage(request: Request) -> PlainTextResponse:
         request.state.tenant_id = tenant_id

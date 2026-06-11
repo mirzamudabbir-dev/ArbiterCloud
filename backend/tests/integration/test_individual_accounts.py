@@ -15,14 +15,17 @@ from app.core.enums import (
     OperationalMode,
     SubscriptionStatus,
     TenantPlan,
+    WorkloadStatus,
 )
 from app.db.seed import seed_regions
 from app.db.session import get_session
 from app.models.billing import Subscription
 from app.models.carbon import Region
-from app.models.catalog import AIModel
+from app.models.catalog import AIModel, Hardware
 from app.models.external_account import ExternalAccountLink
+from app.models.recommendation import DataRequest, Recommendation
 from app.models.tenant import Tenant
+from app.models.workload import Workload
 
 pytestmark = pytest.mark.integration
 
@@ -221,6 +224,98 @@ async def test_runpod_regions_seeded_with_real_avg_gco2_per_kwh() -> None:
     assert row.avg_gco2_per_kwh == pytest.approx(35.0)
     assert row.country == "CA"
     assert row.grid_zone == "CA-QC"
+
+
+async def _create_workload(
+    tenant_id: uuid.UUID,
+    model_id: uuid.UUID,
+    submitted_config: dict[str, object],
+) -> Workload:
+    workload = Workload(
+        id=uuid.uuid4(),
+        tenant_id=tenant_id,
+        name=f"unidentified-{uuid.uuid4().hex[:6]}",
+        workload_class="background_inference",
+        model_id=model_id,
+        framework="pytorch",
+        status=WorkloadStatus.ANALYZING.value,
+        submitted_config=submitted_config,
+        sla={},
+        data_location="us-east-1",
+        data_size_gb=1.0,
+        allowed_regions=["us-east-1"],
+        meta={},
+    )
+    async with get_session(tenant_id=None) as session:
+        session.add(workload)
+    return workload
+
+
+async def _run_optimizer_inline(workload_id: uuid.UUID) -> Recommendation | DataRequest:
+    from app.services.optimizer.engine import run_optimization
+
+    async with get_session(tenant_id=None) as db:
+        wl_result = await db.execute(select(Workload).where(Workload.id == workload_id))
+        workload = wl_result.scalar_one()
+        tenant_result = await db.execute(select(Tenant).where(Tenant.id == workload.tenant_id))
+        tenant = tenant_result.scalar_one()
+
+    async with get_session(tenant_id=workload.tenant_id) as db:
+        return await run_optimization(workload, tenant, db)
+
+
+@pytest.mark.asyncio
+async def test_unidentified_workload_close_match_hardware_yields_recommendation() -> None:
+    tenant = await _create_tenant("unident-close-match", account_type=AccountType.INDIVIDUAL)
+
+    async with get_session(tenant_id=None) as session:
+        sentinel_result = await session.execute(
+            select(AIModel).where(AIModel.name == "unidentified-workload")
+        )
+        sentinel = sentinel_result.scalar_one()
+        hw_result = await session.execute(
+            select(Hardware).where(Hardware.model == "L4")
+        )
+        current_hw = hw_result.scalar_one()
+
+    workload = await _create_workload(
+        tenant.id,
+        sentinel.id,
+        {
+            "hardware_id": str(current_hw.id),
+            "region": "us-east-1",
+            "estimated_duration_hours": 1.0,
+        },
+    )
+
+    result = await _run_optimizer_inline(workload.id)
+
+    assert isinstance(result, Recommendation)
+    assert result.config["profile_source"] == "hardware_equivalence"
+    assert result.confidence == pytest.approx(0.6)
+
+
+@pytest.mark.asyncio
+async def test_unidentified_workload_without_hardware_id_returns_data_request() -> None:
+    tenant = await _create_tenant("unident-no-hw", account_type=AccountType.INDIVIDUAL)
+
+    async with get_session(tenant_id=None) as session:
+        sentinel_result = await session.execute(
+            select(AIModel).where(AIModel.name == "unidentified-workload")
+        )
+        sentinel = sentinel_result.scalar_one()
+
+    workload = await _create_workload(
+        tenant.id,
+        sentinel.id,
+        {"region": "us-east-1", "estimated_duration_hours": 1.0},
+    )
+
+    result = await _run_optimizer_inline(workload.id)
+
+    assert isinstance(result, DataRequest)
+    assert result.reason == "no_model_identified"
+    assert result.suggested_action == "classify_workload"
 
 
 @pytest.mark.asyncio

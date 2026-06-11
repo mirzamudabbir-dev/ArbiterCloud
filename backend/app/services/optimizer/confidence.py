@@ -44,3 +44,31 @@ def check_suppression(
         )
 
     return SuppressionResult(should_suppress=False, reason="", suggested_action="")
+
+
+def check_equivalence_suppression(
+    candidates: Sequence[HasScoreAndConfidence],
+    threshold: float,
+) -> SuppressionResult:
+    """Suppression for the hardware-equivalence path (§IND-6).
+
+    A confidence shortfall here means "no model identified" — not "model
+    known but uncalibrated" — so reason/suggested_action point at
+    classification, not calibration.
+    """
+    if not candidates:
+        return SuppressionResult(
+            should_suppress=True,
+            reason="no_compliant_candidates",
+            suggested_action="add_allowed_regions_or_hardware",
+        )
+
+    best = min(candidates, key=lambda c: c.score)
+    if best.confidence < threshold:
+        return SuppressionResult(
+            should_suppress=True,
+            reason="no_model_identified",
+            suggested_action="classify_workload",
+        )
+
+    return SuppressionResult(should_suppress=False, reason="", suggested_action="")
