@@ -38,5 +38,65 @@
     "memory_gb": 24,
     "memory_bandwidth_gbps": 300.0,
     "flops_class": "mid"
+  },
+  {
+    "vendor": "NVIDIA",
+    "model": "RTX-4090-24GB",
+    "tdp_watts": 450,
+    "flops_fp16": 165.0,
+    "flops_int8": 330.0,
+    "memory_gb": 24,
+    "memory_bandwidth_gbps": 1008.0,
+    "flops_class": "mid"
+  },
+  {
+    "vendor": "NVIDIA",
+    "model": "RTX-3090-24GB",
+    "tdp_watts": 350,
+    "flops_fp16": 71.0,
+    "flops_int8": 142.0,
+    "memory_gb": 24,
+    "memory_bandwidth_gbps": 936.0,
+    "flops_class": "mid"
+  },
+  {
+    "vendor": "NVIDIA",
+    "model": "A40-48GB",
+    "tdp_watts": 300,
+    "flops_fp16": 149.7,
+    "flops_int8": 299.4,
+    "memory_gb": 48,
+    "memory_bandwidth_gbps": 696.0,
+    "flops_class": "mid"
+  },
+  {
+    "vendor": "NVIDIA",
+    "model": "A6000-48GB",
+    "tdp_watts": 300,
+    "flops_fp16": 154.8,
+    "flops_int8": 309.6,
+    "memory_gb": 48,
+    "memory_bandwidth_gbps": 768.0,
+    "flops_class": "mid"
+  },
+  {
+    "vendor": "NVIDIA",
+    "model": "L40-48GB",
+    "tdp_watts": 300,
+    "flops_fp16": 181.05,
+    "flops_int8": 362.1,
+    "memory_gb": 48,
+    "memory_bandwidth_gbps": 864.0,
+    "flops_class": "mid"
+  },
+  {
+    "vendor": "NVIDIA",
+    "model": "H100-PCIe-80GB",
+    "tdp_watts": 350,
+    "flops_fp16": 800.0,
+    "flops_int8": 1600.0,
+    "memory_gb": 80,
+    "memory_bandwidth_gbps": 2000.0,
+    "flops_class": "ultra"
   }
 ]

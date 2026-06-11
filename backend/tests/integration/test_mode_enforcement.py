@@ -166,24 +166,35 @@ async def test_mode_changes_returns_history_after_promote(client: httpx.AsyncCli
     assert records[0]["reason"] == "POC done"
 
 
-async def test_demotion_returns_501(client: httpx.AsyncClient) -> None:
+async def test_demotion_succeeds_and_is_audited(client: httpx.AsyncClient) -> None:
+    """§7: POST /tenants/me/mode "Promote/demote mode (admin only, audited)"."""
     reg = await _register(client, "demote-test")
     token = reg["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
 
     # First promote to advisory
     await client.post(
         "/api/v1/tenants/me/mode",
         json={"to_mode": "advisory", "reason": "promoting"},
-        headers={"Authorization": f"Bearer {token}"},
+        headers=headers,
     )
 
-    # Now try to demote back to shadow — should 501
+    # Now demote back to shadow
     resp = await client.post(
         "/api/v1/tenants/me/mode",
         json={"to_mode": "shadow", "reason": "demoting"},
-        headers={"Authorization": f"Bearer {token}"},
+        headers=headers,
     )
-    assert resp.status_code == 501
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["operational_mode"] == "shadow"
+
+    history = await client.get("/api/v1/tenants/me/mode-changes", headers=headers)
+    assert history.status_code == 200
+    records = history.json()
+    assert len(records) == 2
+    assert records[0]["from_mode"] == "advisory"
+    assert records[0]["to_mode"] == "shadow"
+    assert records[0]["reason"] == "demoting"
 
 
 def _run_workload_payload(model_id: uuid.UUID) -> dict[str, object]:

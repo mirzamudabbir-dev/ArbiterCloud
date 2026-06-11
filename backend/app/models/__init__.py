@@ -1,9 +1,11 @@
 from app.models.audit import AuditLog
 from app.models.base import Base, TenantScopedMixin, TimestampMixin
-from app.models.invite import Invite
+from app.models.billing import Subscription
 from app.models.calibration import CalibrationJob
 from app.models.carbon import CarbonIntensitySample, Region
 from app.models.catalog import AIModel, EfficiencyProfile, Hardware
+from app.models.external_account import ExternalAccountLink
+from app.models.invite import Invite
 from app.models.mode_change import ModeChange
 from app.models.policy import Policy, PolicyEvaluation
 from app.models.recommendation import DataRequest, Recommendation
@@ -38,4 +40,6 @@ __all__ = [
     "ModeChange",
     "AuditLog",
     "ReportExport",
+    "ExternalAccountLink",
+    "Subscription",
 ]

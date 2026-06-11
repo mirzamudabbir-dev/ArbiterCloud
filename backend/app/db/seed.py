@@ -51,6 +51,7 @@ async def seed_regions(session: AsyncSession) -> dict[str, uuid.UUID]:
                 latitude=cast(float, row["latitude"]),
                 longitude=cast(float, row["longitude"]),
                 egress_cost_per_gb=cast(dict[str, object], row["egress_cost_per_gb"]),
+                avg_gco2_per_kwh=cast(float, row["avg_gco2_per_kwh"]),
             )
             session.add(region)
             await session.flush()

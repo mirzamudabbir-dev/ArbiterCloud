@@ -142,5 +142,135 @@
       "ap-southeast-1": 0.08,
       "sa-east-1": 0.05
     }
+  },
+  {
+    "code": "ca-montreal-1",
+    "name": "RunPod Canada (Montreal)",
+    "country": "CA",
+    "grid_zone": "CA-QC",
+    "latitude": 45.50,
+    "longitude": -73.57,
+    "avg_gco2_per_kwh": 35,
+    "egress_cost_per_gb": {}
+  },
+  {
+    "code": "us-kansas-1",
+    "name": "RunPod US (Kansas)",
+    "country": "US",
+    "grid_zone": "SPP",
+    "latitude": 39.05,
+    "longitude": -95.68,
+    "avg_gco2_per_kwh": 480,
+    "egress_cost_per_gb": {}
+  },
+  {
+    "code": "us-california-1",
+    "name": "RunPod US (California)",
+    "country": "US",
+    "grid_zone": "CAISO",
+    "latitude": 37.35,
+    "longitude": -121.95,
+    "avg_gco2_per_kwh": 220,
+    "egress_cost_per_gb": {}
+  },
+  {
+    "code": "us-texas-1",
+    "name": "RunPod US (Texas)",
+    "country": "US",
+    "grid_zone": "ERCOT",
+    "latitude": 32.78,
+    "longitude": -96.80,
+    "avg_gco2_per_kwh": 400,
+    "egress_cost_per_gb": {}
+  },
+  {
+    "code": "us-illinois-1",
+    "name": "RunPod US (Illinois)",
+    "country": "US",
+    "grid_zone": "PJM",
+    "latitude": 41.85,
+    "longitude": -87.65,
+    "avg_gco2_per_kwh": 380,
+    "egress_cost_per_gb": {}
+  },
+  {
+    "code": "us-northcarolina-1",
+    "name": "RunPod US (North Carolina)",
+    "country": "US",
+    "grid_zone": "SERC",
+    "latitude": 35.78,
+    "longitude": -78.64,
+    "avg_gco2_per_kwh": 380,
+    "egress_cost_per_gb": {}
+  },
+  {
+    "code": "us-georgia-1",
+    "name": "RunPod US (Georgia)",
+    "country": "US",
+    "grid_zone": "SERC",
+    "latitude": 33.75,
+    "longitude": -84.39,
+    "avg_gco2_per_kwh": 400,
+    "egress_cost_per_gb": {}
+  },
+  {
+    "code": "eu-romania-1",
+    "name": "RunPod EU (Romania)",
+    "country": "RO",
+    "grid_zone": "RO",
+    "latitude": 44.43,
+    "longitude": 26.10,
+    "avg_gco2_per_kwh": 280,
+    "egress_cost_per_gb": {}
+  },
+  {
+    "code": "eu-netherlands-1",
+    "name": "RunPod EU (Netherlands)",
+    "country": "NL",
+    "grid_zone": "NL",
+    "latitude": 52.37,
+    "longitude": 4.90,
+    "avg_gco2_per_kwh": 320,
+    "egress_cost_per_gb": {}
+  },
+  {
+    "code": "eu-sweden-1",
+    "name": "RunPod EU (Sweden)",
+    "country": "SE",
+    "grid_zone": "SE-3",
+    "latitude": 59.33,
+    "longitude": 18.07,
+    "avg_gco2_per_kwh": 45,
+    "egress_cost_per_gb": {}
+  },
+  {
+    "code": "eu-czech-1",
+    "name": "RunPod EU (Czech Republic)",
+    "country": "CZ",
+    "grid_zone": "CZ",
+    "latitude": 50.08,
+    "longitude": 14.44,
+    "avg_gco2_per_kwh": 400,
+    "egress_cost_per_gb": {}
+  },
+  {
+    "code": "oc-australia-1",
+    "name": "RunPod Australia (Sydney)",
+    "country": "AU",
+    "grid_zone": "NEM",
+    "latitude": -33.87,
+    "longitude": 151.21,
+    "avg_gco2_per_kwh": 660,
+    "egress_cost_per_gb": {}
+  },
+  {
+    "code": "ap-japan-1",
+    "name": "RunPod Japan (Tokyo)",
+    "country": "JP",
+    "grid_zone": "TEPCO",
+    "latitude": 35.69,
+    "longitude": 139.69,
+    "avg_gco2_per_kwh": 460,
+    "egress_cost_per_gb": {}
   }
 ]

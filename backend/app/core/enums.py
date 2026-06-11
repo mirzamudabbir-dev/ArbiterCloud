@@ -44,6 +44,31 @@ class ProfileSource(StrEnum):
     MODEL_ESTIMATE = "model_estimate"
     SIMILARITY_ESTIMATE = "similarity_estimate"
     FALLBACK = "fallback"
+    CALIBRATION = "calibration"
+    HARDWARE_EQUIVALENCE = "hardware_equivalence"
+
+
+class AccountType(StrEnum):
+    ORGANIZATION = "organization"
+    INDIVIDUAL = "individual"
+
+
+class ExternalProvider(StrEnum):
+    RUNPOD = "runpod"
+
+
+class ExternalLinkStatus(StrEnum):
+    CONNECTED = "connected"
+    SYNCING = "syncing"
+    ERROR = "error"
+    REVOKED = "revoked"
+
+
+class SubscriptionStatus(StrEnum):
+    ACTIVE = "active"
+    PAST_DUE = "past_due"
+    CANCELED = "canceled"
+    INCOMPLETE = "incomplete"
 
 
 class Precision(StrEnum):
@@ -58,6 +83,7 @@ class Architecture(StrEnum):
     TRANSFORMER = "transformer"
     CNN = "cnn"
     MOE = "moe"
+    UNKNOWN = "unknown"
 
 
 class EfficiencySource(StrEnum):

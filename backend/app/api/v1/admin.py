@@ -264,6 +264,16 @@ async def update_tenant_mode(
             ModeChangeTrigger.USER_ACTION, db, user_id=admin.id,
         )
 
+    db.add(AuditLog(
+        tenant_id=tenant_id,
+        user_id=admin.id,
+        action="mode.promoted" if is_promotion else "mode.demoted",
+        resource_type="tenant",
+        resource_id=tenant_id,
+        payload={"from_mode": previous_mode, "to_mode": str(body.mode), "reason": body.reason},
+        created_at=datetime.now(UTC),
+    ))
+
     # Flush explicitly so the subsequent SELECT queries don't trigger autoflush,
     # which would expire tenant.updated_at (onupdate server expression) and cause
     # MissingGreenlet when TenantRead tries to serialize it.

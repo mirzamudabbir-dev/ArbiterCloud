@@ -14,7 +14,12 @@ from app.core.auth import (
     verify_password,
 )
 from app.core.enums import UserRole
-from app.core.exceptions import AccountDeactivatedError, AuthenticationError, AuthorizationError, NotFoundError
+from app.core.exceptions import (
+    AccountDeactivatedError,
+    AuthenticationError,
+    AuthorizationError,
+    NotFoundError,
+)
 from app.core.security import generate_api_key, hash_api_key
 from app.deps import CurrentUser, get_current_user, get_db, get_redis, get_unscoped_db
 from app.models.tenant import Tenant
@@ -39,6 +44,7 @@ async def register(
     db: AsyncSession = Depends(get_unscoped_db),
     redis: Redis = Depends(get_redis),  # type: ignore[type-arg]
 ) -> TokenResponse:
+    invite = None
     if _settings.arbiter_invite_only:
         if not body.invite_token:
             raise AuthorizationError(
@@ -65,18 +71,20 @@ async def register(
         if tenant is None:
             raise AuthorizationError("Invite references a tenant that no longer exists.")
         tenant_id = invite_tenant_id
+        role = UserRole.ENGINEER
     else:
         if not body.tenant_name:
             raise AuthorizationError("Organisation name is required when registering without a tenant invite.")
         tenant_id = uuid.uuid4()
         tenant = Tenant(id=tenant_id, name=body.tenant_name)
         db.add(tenant)
+        role = UserRole.ADMIN
 
     user = User(
         id=user_id,
         tenant_id=tenant_id,
         email=body.email,
-        role=UserRole.ENGINEER,
+        role=role,
         password_hash=hash_password(body.password),
     )
     db.add(user)
@@ -85,7 +93,7 @@ async def register(
     if _settings.arbiter_invite_only and body.invite_token:
         await invite_service.consume_invite(body.invite_token, user_id, db, redis)
 
-    access_token = create_access_token(user_id, tenant_id, UserRole.ENGINEER, _settings)
+    access_token = create_access_token(user_id, tenant_id, role, _settings)
     refresh_token, _ = create_refresh_token(user_id, _settings)
 
     return TokenResponse(
@@ -93,7 +101,7 @@ async def register(
         refresh_token=refresh_token,
         user_id=user_id,
         tenant_id=tenant_id,
-        role=UserRole.ENGINEER,
+        role=role,
     )
 
 

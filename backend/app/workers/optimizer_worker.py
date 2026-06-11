@@ -3,7 +3,9 @@ import asyncio
 import uuid
 
 import structlog
+from redis.asyncio import Redis
 
+from app.config import Settings
 from app.db.session import get_session
 
 log = structlog.get_logger()
@@ -24,6 +26,7 @@ async def _run(workload_id: uuid.UUID, tenant_id: uuid.UUID) -> None:
             from app.adapters.hardware.edge import EdgeHardwareAdapter
             from app.adapters.hardware.nvidia import NvidiaAdapter
             from app.adapters.hardware.registry import HardwareRegistry
+            from app.adapters.hardware.runpod import RunPodHardwareAdapter
             from app.adapters.hardware.tpu import TpuAdapter
             from app.models.tenant import Tenant
             from app.models.workload import Workload
@@ -41,12 +44,17 @@ async def _run(workload_id: uuid.UUID, tenant_id: uuid.UUID) -> None:
                 log.warning("optimizer_worker_tenant_not_found", tenant_id=tenant_id)
                 return
 
-            registry = HardwareRegistry()
-            registry.register(NvidiaAdapter())
-            registry.register(AmdAdapter())
-            registry.register(TpuAdapter())
-            registry.register(EdgeHardwareAdapter(db))
+            redis: Redis = Redis.from_url(Settings().redis_url, decode_responses=True)
+            try:
+                registry = HardwareRegistry()
+                registry.register(NvidiaAdapter())
+                registry.register(AmdAdapter())
+                registry.register(TpuAdapter())
+                registry.register(RunPodHardwareAdapter(redis=redis))
+                registry.register(EdgeHardwareAdapter(db))
 
-            await run_optimization(workload, tenant, db, registry=registry)
+                await run_optimization(workload, tenant, db, registry=registry)
+            finally:
+                await redis.aclose()
     except Exception:
         log.exception("optimizer_worker_error", workload_id=workload_id, tenant_id=tenant_id)

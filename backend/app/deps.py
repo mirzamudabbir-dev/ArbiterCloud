@@ -18,6 +18,7 @@ from app.adapters.hardware.base import HardwareAdapter
 from app.adapters.hardware.edge import EdgeHardwareAdapter
 from app.adapters.hardware.nvidia import NvidiaAdapter
 from app.adapters.hardware.registry import HardwareRegistry
+from app.adapters.hardware.runpod import RunPodHardwareAdapter
 from app.adapters.hardware.tpu import TpuAdapter
 from app.config import Settings
 from app.core.auth import decode_token
@@ -172,10 +173,12 @@ _CLOUD_ADAPTERS: list[HardwareAdapter] = [NvidiaAdapter(), AmdAdapter(), TpuAdap
 
 async def get_hardware_registry(
     db: AsyncSession = Depends(get_db),
+    redis: Redis = Depends(get_redis),  # type: ignore[type-arg]
 ) -> HardwareRegistry:
     """Per-request registry: stateless cloud adapters + tenant-scoped EdgeHardwareAdapter."""
     registry = HardwareRegistry()
     for adapter in _CLOUD_ADAPTERS:
         registry.register(adapter)
+    registry.register(RunPodHardwareAdapter(redis=redis))
     registry.register(EdgeHardwareAdapter(db))
     return registry
