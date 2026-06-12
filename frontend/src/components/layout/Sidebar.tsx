@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import { useAuthStore } from '@/store/authStore'
+import { useTenant } from '@/hooks/useTenant'
 
 interface SidebarProps {
   onClose?: () => void
@@ -30,6 +31,10 @@ const LINK_CLS = (isActive: boolean) =>
 
 export default function Sidebar({ onClose }: SidebarProps) {
   const role = useAuthStore((s) => s.role)
+  const { data: tenant } = useTenant()
+  const navItems = NAV_ITEMS.filter(
+    (item) => !(item.to === '/policies' && tenant?.account_type === 'individual')
+  )
 
   return (
     <nav
@@ -63,7 +68,7 @@ export default function Sidebar({ onClose }: SidebarProps) {
 
       {/* Navigation items */}
       <ul className="flex-1 overflow-y-auto py-3">
-        {NAV_ITEMS.map(({ to, label }) => (
+        {navItems.map(({ to, label }) => (
           <li key={to}>
             <NavLink
               to={to}

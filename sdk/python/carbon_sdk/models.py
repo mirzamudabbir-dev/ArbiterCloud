@@ -148,6 +148,31 @@ class CatalogHardware(BaseModel):
     flops_class: str
 
 
+class ExternalAccountLinkRead(BaseModel):
+    id: uuid.UUID
+    provider: str
+    external_account_id: str
+    status: str
+    last_synced_at: datetime | None = None
+    last_sync_error: str | None = None
+    pod_count: int
+
+
+class SubscriptionRead(BaseModel):
+    plan: str
+    status: str | None = None
+    current_period_end: datetime | None = None
+    razorpay_customer_id: str | None = None
+
+
+class CheckoutSessionResponse(BaseModel):
+    checkout_url: str
+
+
+class CancelSubscriptionResponse(BaseModel):
+    status: str
+
+
 class CarbonSDKError(Exception):
     def __init__(self, status: int, title: str, detail: str, code: str = "") -> None:
         super().__init__(f"[{status}] {title}: {detail}")

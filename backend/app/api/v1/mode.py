@@ -12,6 +12,7 @@ from app.deps import CurrentUser, get_current_tenant, get_db, require_admin
 from app.models.mode_change import ModeChange
 from app.models.tenant import Tenant
 from app.models.user import User
+from app.schemas.tenant import TenantRead
 from app.services import mode_service
 from app.services.email_service import send_mode_change_email
 
@@ -45,6 +46,11 @@ class ModeChangeRead(BaseModel):
     user_id: uuid.UUID | None
     reason: str
     created_at: datetime
+
+
+@router.get("/me", response_model=TenantRead)
+async def get_current_tenant_info(tenant: Tenant = Depends(get_current_tenant)) -> TenantRead:
+    return TenantRead.model_validate(tenant)
 
 
 @router.get("/me/mode", response_model=ModeRead)

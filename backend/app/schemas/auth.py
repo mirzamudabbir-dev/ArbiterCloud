@@ -3,7 +3,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, EmailStr
 
-from app.core.enums import UserRole
+from app.core.enums import AccountType, UserRole
 
 
 class RegisterRequest(BaseModel):
@@ -11,6 +11,7 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str
     invite_token: str | None = None
+    account_type: AccountType = AccountType.ORGANIZATION
 
 
 class LoginRequest(BaseModel):

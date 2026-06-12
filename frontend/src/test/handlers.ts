@@ -22,6 +22,10 @@ import type {
   EdgeNode,
   EdgeNodeDetail,
   EdgeWorkloadAssignment,
+  ExternalAccountLink,
+  Subscription,
+  CheckoutSessionResponse,
+  CancelSubscriptionResponse,
 } from '@/types/api'
 
 const SEED_WORKLOADS: Workload[] = [
@@ -302,6 +306,20 @@ export const handlers = [
     HttpResponse.json({ mode: 'shadow', policy_class_overrides: [] })
   ),
 
+  http.get('/api/v1/tenants/me', () =>
+    HttpResponse.json({
+      id: 'tenant-uuid',
+      name: 'Acme Corp',
+      account_type: 'organization',
+      plan: 'free',
+      operational_mode: 'shadow',
+      confidence_threshold: 0.5,
+      settings: {},
+      created_at: '2026-01-01T00:00:00Z',
+      updated_at: '2026-01-01T00:00:00Z',
+    })
+  ),
+
   http.get('/api/v1/reports/summary', () =>
     HttpResponse.json(SEED_REPORT_SUMMARY)
   ),
@@ -577,6 +595,50 @@ export const handlers = [
       ],
     }
     return HttpResponse.json(detail)
+  }),
+
+  http.post('/api/v1/integrations/runpod/connect', () => {
+    const link: ExternalAccountLink = {
+      id: 'link-001',
+      provider: 'runpod',
+      external_account_id: 'runpod-acct-1',
+      status: 'connected',
+      last_synced_at: null,
+      last_sync_error: null,
+      pod_count: 0,
+    }
+    return HttpResponse.json(link, { status: 201 })
+  }),
+
+  http.get('/api/v1/integrations/runpod', () =>
+    HttpResponse.json(
+      { type: 'about:blank', title: 'Not Found', status: 404, detail: 'No RunPod account linked', code: 'not_found' },
+      { status: 404 }
+    )
+  ),
+
+  http.post('/api/v1/integrations/runpod/sync', () => new HttpResponse(null, { status: 202 })),
+
+  http.delete('/api/v1/integrations/runpod', () => new HttpResponse(null, { status: 204 })),
+
+  http.get('/api/v1/billing/subscription', () => {
+    const subscription: Subscription = {
+      plan: 'free',
+      status: null,
+      current_period_end: null,
+      razorpay_customer_id: null,
+    }
+    return HttpResponse.json(subscription)
+  }),
+
+  http.post('/api/v1/billing/checkout-session', () => {
+    const response: CheckoutSessionResponse = { checkout_url: 'https://razorpay.example/checkout/sess-001' }
+    return HttpResponse.json(response)
+  }),
+
+  http.post('/api/v1/billing/cancel-subscription', () => {
+    const response: CancelSubscriptionResponse = { status: 'canceled' }
+    return HttpResponse.json(response)
   }),
 
   http.get('/api/v1/edge/assignments', () => {

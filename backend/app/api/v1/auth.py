@@ -13,7 +13,7 @@ from app.core.auth import (
     hash_password,
     verify_password,
 )
-from app.core.enums import UserRole
+from app.core.enums import AccountType, UserRole
 from app.core.exceptions import (
     AccountDeactivatedError,
     AuthenticationError,
@@ -75,12 +75,13 @@ async def register(
         tenant_id = invite_tenant_id
         role = UserRole.ENGINEER
     else:
-        if not body.tenant_name:
+        if not body.tenant_name and body.account_type != AccountType.INDIVIDUAL:
             raise AuthorizationError(
                 "Organisation name is required when registering without a tenant invite."
             )
         tenant_id = uuid.uuid4()
-        tenant = Tenant(id=tenant_id, name=body.tenant_name)
+        tenant_name = body.tenant_name or body.email
+        tenant = Tenant(id=tenant_id, name=tenant_name, account_type=body.account_type)
         db.add(tenant)
         role = UserRole.ADMIN
 

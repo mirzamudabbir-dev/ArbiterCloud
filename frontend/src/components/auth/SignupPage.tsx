@@ -11,13 +11,17 @@ const INPUT_CLS = 'w-full h-9 rounded-[2px] border border-line-2 bg-bg px-3 font
 const LABEL_CLS = 'block font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3'
 
 function buildSchema(hasInvite: boolean) {
-  return z.object({
-    tenant_name: hasInvite
-      ? z.string().optional()
-      : z.string().min(1, 'Organisation name is required'),
-    email: z.string().email('Enter a valid email'),
-    password: z.string().min(8, 'Password must be at least 8 characters'),
-  })
+  return z
+    .object({
+      account_type: z.enum(['organization', 'individual']),
+      tenant_name: z.string().optional(),
+      email: z.string().email('Enter a valid email'),
+      password: z.string().min(8, 'Password must be at least 8 characters'),
+    })
+    .refine(
+      (data) => hasInvite || data.account_type === 'individual' || (data.tenant_name ?? '').length > 0,
+      { message: 'Organisation name is required', path: ['tenant_name'] }
+    )
 }
 
 interface TokenResponse {
@@ -42,8 +46,14 @@ export default function SignupPage() {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
-  } = useForm<FormData>({ resolver: zodResolver(schema) })
+  } = useForm<FormData>({
+    resolver: zodResolver(schema),
+    defaultValues: { account_type: 'organization' },
+  })
+
+  const accountType = watch('account_type')
 
   async function onSubmit(data: FormData) {
     setApiError(null)
@@ -59,7 +69,7 @@ export default function SignupPage() {
         tenantId: res.tenant_id,
         role: res.role,
       })
-      navigate('/')
+      navigate(data.account_type === 'individual' ? '/onboarding/connect-runpod' : '/')
     } catch (err) {
       const e = err as ApiError
       setApiError(e.detail ?? 'Registration failed')
@@ -101,6 +111,22 @@ export default function SignupPage() {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           {!hasInvite && (
+            <div className="space-y-1.5">
+              <span className={LABEL_CLS}>Account type</span>
+              <div className="flex gap-4 pt-1">
+                <label className="flex items-center gap-2 font-mono text-[12px] text-ink-2">
+                  <input type="radio" value="organization" {...register('account_type')} />
+                  Organization
+                </label>
+                <label className="flex items-center gap-2 font-mono text-[12px] text-ink-2">
+                  <input type="radio" value="individual" {...register('account_type')} />
+                  Individual
+                </label>
+              </div>
+            </div>
+          )}
+
+          {!hasInvite && accountType !== 'individual' && (
             <div className="space-y-1.5">
               <label htmlFor="tenant_name" className={LABEL_CLS}>Organisation name</label>
               <input

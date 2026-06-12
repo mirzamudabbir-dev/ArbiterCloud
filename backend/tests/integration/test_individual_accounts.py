@@ -4,6 +4,7 @@ Requires a running PostgreSQL instance with migration 0009 applied.
 """
 import uuid
 
+import httpx
 import pytest
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -28,6 +29,11 @@ from app.models.tenant import Tenant
 from app.models.workload import Workload
 
 pytestmark = pytest.mark.integration
+
+
+@pytest.fixture
+def unique_email() -> str:
+    return f"test-{uuid.uuid4().hex[:8]}@example.com"
 
 
 async def _create_tenant(name: str, account_type: str | None = None) -> Tenant:
@@ -142,14 +148,14 @@ async def test_subscription_cross_tenant_isolation() -> None:
         sub_a = Subscription(
             id=uuid.uuid4(),
             tenant_id=tenant_a.id,
-            stripe_customer_id="cus_a",
+            razorpay_customer_id="cus_a",
             plan=TenantPlan.FREE,
             status=SubscriptionStatus.INCOMPLETE,
         )
         sub_b = Subscription(
             id=uuid.uuid4(),
             tenant_id=tenant_b.id,
-            stripe_customer_id="cus_b",
+            razorpay_customer_id="cus_b",
             plan=TenantPlan.FREE,
             status=SubscriptionStatus.INCOMPLETE,
         )
@@ -173,7 +179,7 @@ async def test_subscription_unique_per_tenant() -> None:
             Subscription(
                 id=uuid.uuid4(),
                 tenant_id=tenant.id,
-                stripe_customer_id="cus_1",
+                razorpay_customer_id="cus_1",
                 plan=TenantPlan.FREE,
                 status=SubscriptionStatus.INCOMPLETE,
             )
@@ -185,7 +191,7 @@ async def test_subscription_unique_per_tenant() -> None:
                 Subscription(
                     id=uuid.uuid4(),
                     tenant_id=tenant.id,
-                    stripe_customer_id="cus_2",
+                    razorpay_customer_id="cus_2",
                     plan=TenantPlan.FREE,
                     status=SubscriptionStatus.INCOMPLETE,
                 )
@@ -351,3 +357,81 @@ async def test_all_runpod_regions_seeded() -> None:
         assert row.country
         assert row.grid_zone
         assert row.avg_gco2_per_kwh > 0
+
+
+@pytest.mark.asyncio
+async def test_register_individual_without_tenant_name(
+    client: httpx.AsyncClient, unique_email: str
+) -> None:
+    resp = await client.post(
+        "/api/v1/auth/register",
+        json={"email": unique_email, "password": "s3cr3tpass", "account_type": "individual"},
+    )
+    assert resp.status_code == 201, resp.text
+    token = resp.json()["access_token"]
+
+    me = await client.get(
+        "/api/v1/tenants/me",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert me.status_code == 200, me.text
+    body = me.json()
+    assert body["account_type"] == "individual"
+    assert body["name"] == unique_email
+    assert body["operational_mode"] == "shadow"
+
+
+@pytest.mark.asyncio
+async def test_register_without_account_type_defaults_to_organization(
+    client: httpx.AsyncClient, unique_email: str
+) -> None:
+    resp = await client.post(
+        "/api/v1/auth/register",
+        json={"tenant_name": "org-default", "email": unique_email, "password": "s3cr3tpass"},
+    )
+    assert resp.status_code == 201, resp.text
+    token = resp.json()["access_token"]
+
+    me = await client.get(
+        "/api/v1/tenants/me",
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert me.status_code == 200, me.text
+    assert me.json()["account_type"] == "organization"
+
+
+@pytest.mark.asyncio
+async def test_register_organization_without_tenant_name_rejected(
+    client: httpx.AsyncClient, unique_email: str
+) -> None:
+    resp = await client.post(
+        "/api/v1/auth/register",
+        json={"email": unique_email, "password": "s3cr3tpass"},
+    )
+    assert resp.status_code == 403, resp.text
+
+
+@pytest.mark.asyncio
+async def test_tenants_me_cross_tenant_isolation(
+    client: httpx.AsyncClient, unique_email: str
+) -> None:
+    other_email = f"other-{uuid.uuid4().hex[:8]}@example.com"
+
+    reg_a = await client.post(
+        "/api/v1/auth/register",
+        json={"email": unique_email, "password": "s3cr3tpass", "account_type": "individual"},
+    )
+    token_a = reg_a.json()["access_token"]
+
+    reg_b = await client.post(
+        "/api/v1/auth/register",
+        json={"email": other_email, "password": "s3cr3tpass", "account_type": "individual"},
+    )
+    tenant_b_id = reg_b.json()["tenant_id"]
+
+    me_a = await client.get(
+        "/api/v1/tenants/me",
+        headers={"Authorization": f"Bearer {token_a}"},
+    )
+    assert me_a.status_code == 200
+    assert me_a.json()["id"] != tenant_b_id

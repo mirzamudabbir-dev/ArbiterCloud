@@ -17,9 +17,25 @@ export type WorkloadStatus =
 
 export type OperationalMode = 'shadow' | 'advisory' | 'gated' | 'autonomous'
 
+export type AccountType = 'organization' | 'individual'
+
+export type TenantPlan = 'free' | 'pro' | 'enterprise'
+
 export interface TenantMode {
   operational_mode: OperationalMode
   tenant_id: string
+}
+
+export interface Tenant {
+  id: string
+  name: string
+  account_type: AccountType
+  plan: TenantPlan
+  operational_mode: OperationalMode
+  confidence_threshold: number
+  settings: Record<string, unknown>
+  created_at: string
+  updated_at: string
 }
 
 export interface Workload {
@@ -45,7 +61,13 @@ export interface WorkloadProfile {
   co2e_kg: number
   cost_usd: number
   confidence: number
-  source: 'telemetry' | 'model_estimate' | 'similarity_estimate' | 'fallback'
+  source:
+    | 'telemetry'
+    | 'model_estimate'
+    | 'similarity_estimate'
+    | 'fallback'
+    | 'calibration'
+    | 'hardware_equivalence'
 }
 
 export interface RecommendationConfig {
@@ -55,6 +77,7 @@ export interface RecommendationConfig {
   precision: string
   node_type?: 'cloud' | 'edge'
   edge_node_id?: string | null
+  profile_source?: string
 }
 
 export interface NaiveDefaultBaseline {
@@ -285,4 +308,29 @@ export interface EdgeWorkloadAssignment {
   assigned_at: string
   status: string
   result_reported_at: string | null
+}
+
+export interface ExternalAccountLink {
+  id: string
+  provider: 'runpod'
+  external_account_id: string
+  status: 'connected' | 'syncing' | 'error' | 'revoked'
+  last_synced_at: string | null
+  last_sync_error: string | null
+  pod_count: number
+}
+
+export interface Subscription {
+  plan: TenantPlan
+  status: 'active' | 'past_due' | 'canceled' | 'incomplete' | null
+  current_period_end: string | null
+  razorpay_customer_id: string | null
+}
+
+export interface CheckoutSessionResponse {
+  checkout_url: string
+}
+
+export interface CancelSubscriptionResponse {
+  status: string
 }

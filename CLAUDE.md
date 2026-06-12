@@ -57,7 +57,7 @@ Path-scoped `CLAUDE.md` files exist in `backend/` and `frontend/` with stack-spe
 - **Update `@docs/PROGRESS.md`** at the end of every session.
 - **Keep functions small and named after what they do.** No `process()`, `handle()`, `manage()` — be specific.
 - **Type everything.** No `Any` in Python, no `any` in TypeScript. If you need to escape, use `# type: ignore[reason]` with a real reason or a `// @ts-expect-error` with explanation.
-- **`tenant_id` on every multi-tenant table and every query.** Cross-tenant leaks are the single worst bug class.
+- **`tenant_id` on every multi-tenant table and every query.** Cross-tenant leaks are the single worst bug class. This includes `ExternalAccountLink` and `Subscription`.
 - **Every `Recommendation` row carries its `naive_default_baseline`.** This is how savings are computed. Treat it as a required field.
 - **Every prediction we make gets a `confidence` score and a `source`.** Never produce numbers without provenance.
 
@@ -103,6 +103,7 @@ Path-scoped `CLAUDE.md` files exist in `backend/` and `frontend/` with stack-spe
 - **Operational mode** — `shadow` | `advisory` | `gated` | `autonomous`. Tenant-level, with policy-class overrides post-MVP.
 - **Mode promotion / demotion** — explicit transition between modes, always logged as a `ModeChange`.
 - **Variance** — `(actual - predicted) / predicted`. Computed per metric (cost, co2e, latency) by the Validation Service.
+- **`account_type`** — `organization` | `individual`. Tenant-level, controls onboarding flow and UI surfaces (e.g. Policies nav, Billing section). Independent of `plan` (`free`/`pro`/`enterprise`), which controls quotas and billing — don't conflate the two.
 
 Never substitute "mode" with "tier" or "plan." Never call a Recommendation a "suggestion" or "tip."
 

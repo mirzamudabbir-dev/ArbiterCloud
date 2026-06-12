@@ -1,8 +1,10 @@
 import { render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { handlers } from '@/test/handlers'
+import type { WorkloadProfile } from '@/types/api'
 import WorkloadDetailPage from './WorkloadDetailPage'
 
 const server = setupServer(...handlers)
@@ -54,5 +56,19 @@ describe('WorkloadDetailPage', () => {
   it('shows a breadcrumb link back to workloads', async () => {
     renderDetail('wl-001')
     expect(await screen.findByRole('link', { name: /workloads/i })).toHaveAttribute('href', '/workloads')
+  })
+
+  it('renders the hardware-equivalence source label', async () => {
+    const profile: WorkloadProfile = {
+      energy_kwh: 42.5,
+      co2e_kg: 18.3,
+      cost_usd: 31.2,
+      confidence: 0.4,
+      source: 'hardware_equivalence',
+    }
+    server.use(http.get('/api/v1/workloads/:id/profile', () => HttpResponse.json(profile)))
+
+    renderDetail('wl-001')
+    expect(await screen.findByText(/hardware equivalence/i)).toBeInTheDocument()
   })
 })

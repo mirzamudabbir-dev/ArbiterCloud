@@ -1,9 +1,21 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { get, post, del } from '@/lib/api'
 import type { ApiError } from '@/lib/api'
-import type { TenantMode, OperationalMode, ApiKey, ApiKeyCreated } from '@/types/api'
+import { useTenant } from '@/hooks/useTenant'
+import type {
+  TenantMode,
+  OperationalMode,
+  ApiKey,
+  ApiKeyCreated,
+  ExternalAccountLink,
+  Subscription,
+  CheckoutSessionResponse,
+  CancelSubscriptionResponse,
+} from '@/types/api'
 import ModePromotionModal from './ModePromotionModal'
+import DisconnectRunPodModal from './DisconnectRunPodModal'
 
 const MODE_ORDER: OperationalMode[] = ['shadow', 'advisory', 'gated', 'autonomous']
 
@@ -265,11 +277,201 @@ function ApiKeysSection() {
   )
 }
 
+function ConnectedAccountsSection() {
+  const qc = useQueryClient()
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false)
+
+  const { data: link, error, isLoading } = useQuery<ExternalAccountLink, ApiError>({
+    queryKey: ['runpod-link'],
+    queryFn: () => get<ExternalAccountLink>('/api/v1/integrations/runpod'),
+    retry: false,
+  })
+
+  const syncMutation = useMutation({
+    mutationFn: () => post<void>('/api/v1/integrations/runpod/sync', {}),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['runpod-link'] })
+    },
+  })
+
+  const disconnectMutation = useMutation({
+    mutationFn: () => del('/api/v1/integrations/runpod'),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['runpod-link'] })
+      setConfirmDisconnect(false)
+    },
+  })
+
+  const notConnected = error?.status === 404
+
+  return (
+    <section aria-labelledby="connected-accounts-heading" className="space-y-4">
+      <p id="connected-accounts-heading" className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+        [ connected · accounts ]
+      </p>
+
+      {isLoading && <p className="font-mono text-[11px] text-ink-4">Loading…</p>}
+
+      {notConnected && (
+        <div className="space-y-3 rounded border border-line bg-bg-3 p-4">
+          <p className="font-mono text-[12px] text-ink-2">
+            Connect your RunPod account to sync pod usage for recommendations. We only request
+            read-only access — Arbiter never starts, stops, or modifies your pods.
+          </p>
+          <Link
+            to="/onboarding/connect-runpod"
+            className="inline-flex rounded-[6px] bg-accent btn-primary-glow px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms]"
+          >
+            Connect RunPod
+          </Link>
+        </div>
+      )}
+
+      {link && (
+        <div className="space-y-3 rounded border border-line bg-bg-3 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="space-y-1">
+              <p className="font-mono text-[12px] text-ink">
+                RunPod — <span className="text-ink-2">{link.status}</span>
+              </p>
+              <p className="font-mono text-[11px] text-ink-3">
+                {link.pod_count} pod{link.pod_count === 1 ? '' : 's'} ·{' '}
+                {link.last_synced_at
+                  ? `last synced ${new Date(link.last_synced_at).toLocaleString()}`
+                  : 'not yet synced'}
+              </p>
+              {link.last_sync_error && (
+                <p className="font-mono text-[11px] text-danger">{link.last_sync_error}</p>
+              )}
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={() => syncMutation.mutate()}
+                disabled={syncMutation.isPending}
+                className="rounded-[2px] border border-line-2 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3 hover:text-ink hover:border-line transition-colors duration-[120ms] disabled:opacity-50"
+              >
+                {syncMutation.isPending ? 'Syncing…' : 'Sync now'}
+              </button>
+              <button
+                onClick={() => setConfirmDisconnect(true)}
+                className="rounded-[2px] border border-danger/40 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-danger hover:bg-danger/[0.08] transition-colors duration-[120ms]"
+              >
+                Disconnect
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {confirmDisconnect && (
+        <DisconnectRunPodModal
+          onConfirm={() => disconnectMutation.mutate()}
+          onCancel={() => setConfirmDisconnect(false)}
+          isPending={disconnectMutation.isPending}
+        />
+      )}
+    </section>
+  )
+}
+
+function BillingSection() {
+  const qc = useQueryClient()
+  const [confirmCancel, setConfirmCancel] = useState(false)
+
+  const { data: subscription, isLoading } = useQuery<Subscription>({
+    queryKey: ['subscription'],
+    queryFn: () => get<Subscription>('/api/v1/billing/subscription'),
+  })
+
+  const checkoutMutation = useMutation({
+    mutationFn: () => post<CheckoutSessionResponse>('/api/v1/billing/checkout-session', {}),
+    onSuccess: (data) => {
+      window.location.href = data.checkout_url
+    },
+  })
+
+  const cancelMutation = useMutation({
+    mutationFn: () => post<CancelSubscriptionResponse>('/api/v1/billing/cancel-subscription', {}),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['subscription'] })
+      setConfirmCancel(false)
+    },
+  })
+
+  return (
+    <section aria-labelledby="billing-heading" className="space-y-4">
+      <p id="billing-heading" className="font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">
+        [ billing ]
+      </p>
+
+      {isLoading && <p className="font-mono text-[11px] text-ink-4">Loading…</p>}
+
+      {subscription && (
+        <div className="rounded border border-line bg-bg-3 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="space-y-1">
+              <p className="font-mono text-[12px] text-ink">
+                Plan — <span className="text-ink-2 uppercase">{subscription.plan}</span>
+              </p>
+              {subscription.status && (
+                <p className="font-mono text-[11px] text-ink-3">
+                  Status: {subscription.status}
+                  {subscription.current_period_end &&
+                    ` · renews ${new Date(subscription.current_period_end).toLocaleDateString()}`}
+                </p>
+              )}
+            </div>
+
+            {subscription.plan === 'free' && (
+              <button
+                onClick={() => checkoutMutation.mutate()}
+                disabled={checkoutMutation.isPending}
+                className="rounded-[6px] bg-accent btn-primary-glow px-3 py-1.5 font-mono text-[12px] uppercase tracking-[0.04em] text-[#062014] hover:bg-accent-dim transition-colors duration-[180ms] disabled:opacity-50"
+              >
+                {checkoutMutation.isPending ? 'Redirecting…' : 'Upgrade to Pro'}
+              </button>
+            )}
+
+            {subscription.plan !== 'free' && confirmCancel && (
+              <span className="flex items-center gap-2">
+                <button
+                  onClick={() => cancelMutation.mutate()}
+                  disabled={cancelMutation.isPending}
+                  className="rounded-[2px] border border-danger/40 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-danger hover:bg-danger/[0.08] transition-colors duration-[120ms] disabled:opacity-50"
+                >
+                  {cancelMutation.isPending ? 'Cancelling…' : 'Confirm cancel'}
+                </button>
+                <button
+                  onClick={() => setConfirmCancel(false)}
+                  className="px-2 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-4 hover:text-ink-3 transition-colors duration-[120ms]"
+                >
+                  Cancel
+                </button>
+              </span>
+            )}
+
+            {subscription.plan !== 'free' && !confirmCancel && (
+              <button
+                onClick={() => setConfirmCancel(true)}
+                className="rounded-[2px] border border-line-2 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-3 hover:text-ink hover:border-line transition-colors duration-[120ms]"
+              >
+                Cancel subscription
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
 export default function SettingsPage() {
   const qc = useQueryClient()
   const [modalTarget, setModalTarget] = useState<OperationalMode | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  const { data: tenant } = useTenant()
 
   const { data: modeData } = useQuery<TenantMode>({
     queryKey: ['tenant-mode'],
@@ -336,6 +538,17 @@ export default function SettingsPage() {
       <hr className="border-line" />
 
       <ApiKeysSection />
+
+      <hr className="border-line" />
+
+      <ConnectedAccountsSection />
+
+      {tenant?.account_type === 'individual' && (
+        <>
+          <hr className="border-line" />
+          <BillingSection />
+        </>
+      )}
 
       {modalTarget && (
         <ModePromotionModal

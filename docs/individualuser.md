@@ -679,9 +679,13 @@ Each step = one PR, tests-first per root `CLAUDE.md`.
   stored on a user's behalf.
 - **21. Billing** — `Subscription` model wiring, `billing_service`, Stripe
   adapter + webhook, `billing.py` API.
-- **22. Frontend + CLI** — onboarding flow, settings sections, nav
-  conditionals, "Deploy this config" deep link, `carbonctl connect`.
-  Playwright E2E for the connect flow (mocked RunPod API).
+- **22. Frontend + CLI** — **Done.** Onboarding flow, settings sections, nav
+  conditionals, `carbonctl connect`/`pods sync`, Playwright E2E for the
+  connect flow (mocked RunPod API). See `docs/PROGRESS.md` step 22 (22-A
+  through 22-G) for the full breakdown. **Deferred:** the "Deploy this
+  config" deep link (§IND-11) needs a verified RunPod console deep-link
+  URL/param shape — left as a follow-up, same convention as the step-18
+  egress-matrix and step-21 Razorpay-renewal notes.
 
 After each step: update `docs/PROGRESS.md`, run the full local check
 (`pytest`, `ruff check`, `mypy`, `tsc --noEmit`, `vitest`).

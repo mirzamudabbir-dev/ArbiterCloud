@@ -26,6 +26,8 @@ function renderSignup() {
 describe('SignupPage', () => {
   it('renders all required fields', () => {
     renderSignup()
+    expect(screen.getByRole('radio', { name: /organization/i })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /individual/i })).toBeInTheDocument()
     expect(screen.getByLabelText(/organisation name/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/email/i)).toBeInTheDocument()
     expect(screen.getByLabelText(/password/i)).toBeInTheDocument()
@@ -55,5 +57,34 @@ describe('SignupPage', () => {
     await userEvent.type(screen.getByLabelText(/password/i), 'securepassword')
     await userEvent.click(screen.getByRole('button', { name: /create account/i }))
     expect(await screen.findByRole('alert')).toBeInTheDocument()
+  })
+
+  it('hides organisation name and submits account_type when individual is selected', async () => {
+    let capturedBody: Record<string, unknown> | undefined
+    server.use(
+      http.post('/api/v1/auth/register', async ({ request }) => {
+        capturedBody = (await request.json()) as Record<string, unknown>
+        return HttpResponse.json(
+          {
+            access_token: 'test-access-token',
+            refresh_token: 'test-refresh-token',
+            user_id: 'user-uuid',
+            tenant_id: 'tenant-uuid',
+            role: 'admin',
+          },
+          { status: 201 }
+        )
+      })
+    )
+    renderSignup()
+    await userEvent.click(screen.getByRole('radio', { name: /individual/i }))
+    expect(screen.queryByLabelText(/organisation name/i)).not.toBeInTheDocument()
+
+    await userEvent.type(screen.getByLabelText(/email/i), 'solo@example.com')
+    await userEvent.type(screen.getByLabelText(/password/i), 'securepassword')
+    await userEvent.click(screen.getByRole('button', { name: /create account/i }))
+
+    expect(localStorage.getItem('access_token')).toBe('test-access-token')
+    expect(capturedBody?.['account_type']).toBe('individual')
   })
 })

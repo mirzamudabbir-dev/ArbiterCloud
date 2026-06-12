@@ -100,6 +100,12 @@ function RecommendationView({ rec }: { rec: Extract<RecommendationOrDataRequest,
       <div className="rounded border border-line bg-bg-3 p-4">
         <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.1em] text-ink-3">Explanation</p>
         <p className="font-mono text-[12px] text-ink-2">{rec.explanation}</p>
+        {rec.config.profile_source === 'hardware_equivalence' && (
+          <p className="mt-2 font-mono text-[11px] text-ink-3">
+            Based on hardware specs and current pricing/carbon data — not a model-specific
+            benchmark; confidence improves once classified.
+          </p>
+        )}
       </div>
 
       {rec.counterfactual_alternatives.length > 0 && (

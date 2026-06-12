@@ -6,14 +6,18 @@ import httpx
 from pydantic import TypeAdapter
 
 from carbon_sdk.models import (
+    CancelSubscriptionResponse,
     CarbonSDKError,
     CatalogHardware,
     CatalogModel,
+    CheckoutSessionResponse,
     DataRequestResponse,
+    ExternalAccountLinkRead,
     OptimizerResult,
     RecommendationResponse,
     RunReport,
     ShadowSavingsReport,
+    SubscriptionRead,
     WorkloadResponse,
     WorkloadSubmit,
 )
@@ -87,6 +91,39 @@ class CarbonClient:
         resp = self._client.get("/catalog/hardware")
         self._raise_for_error(resp)
         return [CatalogHardware.model_validate(h) for h in resp.json()]
+
+    def connect_runpod(self, api_key: str) -> ExternalAccountLinkRead:
+        resp = self._client.post("/integrations/runpod/connect", json={"api_key": api_key})
+        self._raise_for_error(resp)
+        return ExternalAccountLinkRead.model_validate(resp.json())
+
+    def get_runpod_link(self) -> ExternalAccountLinkRead:
+        resp = self._client.get("/integrations/runpod")
+        self._raise_for_error(resp)
+        return ExternalAccountLinkRead.model_validate(resp.json())
+
+    def sync_runpod(self) -> None:
+        resp = self._client.post("/integrations/runpod/sync")
+        self._raise_for_error(resp)
+
+    def revoke_runpod(self) -> None:
+        resp = self._client.delete("/integrations/runpod")
+        self._raise_for_error(resp)
+
+    def get_subscription(self) -> SubscriptionRead:
+        resp = self._client.get("/billing/subscription")
+        self._raise_for_error(resp)
+        return SubscriptionRead.model_validate(resp.json())
+
+    def create_checkout_session(self) -> CheckoutSessionResponse:
+        resp = self._client.post("/billing/checkout-session")
+        self._raise_for_error(resp)
+        return CheckoutSessionResponse.model_validate(resp.json())
+
+    def cancel_subscription(self) -> CancelSubscriptionResponse:
+        resp = self._client.post("/billing/cancel-subscription")
+        self._raise_for_error(resp)
+        return CancelSubscriptionResponse.model_validate(resp.json())
 
     def close(self) -> None:
         self._client.close()

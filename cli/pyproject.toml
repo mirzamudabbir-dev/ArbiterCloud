@@ -20,6 +20,9 @@ dev = [
     "mypy>=1.10.0",
 ]
 
+[tool.uv.sources]
+carbon-sdk = { path = "../sdk/python" }
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"

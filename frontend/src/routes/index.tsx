@@ -24,6 +24,7 @@ import UsersPage from '@/routes/admin/users'
 import TenantsPage from '@/routes/admin/tenants'
 import SystemPage from '@/routes/admin/system'
 import AuditPage from '@/routes/admin/audit'
+import OnboardingConnectRunPodPage from '@/routes/onboarding'
 
 export const router = createBrowserRouter([
   {
@@ -41,6 +42,7 @@ export const router = createBrowserRouter([
   {
     element: <RequireAuth />,
     children: [
+      { path: 'onboarding/connect-runpod', element: <OnboardingConnectRunPodPage /> },
       {
         element: <AppLayout />,
         children: [

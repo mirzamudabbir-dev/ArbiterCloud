@@ -19,6 +19,8 @@ const SOURCE_LABELS: Record<WorkloadProfile['source'], string> = {
   model_estimate:      'Model estimate',
   similarity_estimate: 'Similarity estimate',
   fallback:            'Fallback default',
+  calibration:         'Calibration',
+  hardware_equivalence: 'Hardware equivalence',
 }
 
 const SOURCE_DOT: Record<WorkloadProfile['source'], string> = {
@@ -26,6 +28,8 @@ const SOURCE_DOT: Record<WorkloadProfile['source'], string> = {
   model_estimate:      'var(--ink-3)',
   similarity_estimate: 'var(--warn)',
   fallback:            'var(--danger)',
+  calibration:         'var(--ink-3)',
+  hardware_equivalence: 'var(--warn)',
 }
 
 function ConfidenceBar({ value }: { value: number }) {

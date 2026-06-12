@@ -3,7 +3,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict
 
-from app.core.enums import OperationalMode, TenantPlan
+from app.core.enums import AccountType, OperationalMode, TenantPlan
 
 
 class TenantCreate(BaseModel):
@@ -26,6 +26,7 @@ class TenantRead(BaseModel):
 
     id: uuid.UUID
     name: str
+    account_type: AccountType
     plan: TenantPlan
     operational_mode: OperationalMode
     confidence_threshold: float

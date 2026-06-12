@@ -1,7 +1,7 @@
 # Build Progress
 
 Latest commit: feat: RunPod hardware adapter + bug-bash fixes (step 17)
-Current step: 20 complete, 21 next
+Current step: 22 complete, 23 next
 Blockers: none
 
 ### Step 19 — Hardware-equivalence optimizer path (§IND-6)
@@ -241,5 +241,158 @@ Reports saved to `docs/simulation-reports/`.
         and `encrypt_credential`/`decrypt_credential`: **no High/Medium
         findings** — tenant scoping, credential redaction, and crypto usage
         all checked clean.
-- [ ] 21. Billing
-- [ ] 22. Frontend + CLI
+- [x] 21. Billing — §IND-9/13:
+      - Originally implemented against Stripe; **switched to Razorpay**
+        because Stripe does not operate as a payment processor in India.
+        Full provider replacement (no dual-provider support).
+      - `app/adapters/billing/`: `BillingAdapter` ABC (`base.py`,
+        `BillingWebhookEvent` frozen dataclass) + `RazorpayBillingAdapter`
+        (`razorpay.py`). No SDK dependency — calls Razorpay's REST API
+        directly via `httpx.AsyncClient` with Basic-auth (`key_id`/
+        `key_secret`), mirroring the circuit-breaker (3 failures/60s) /
+        timeout pattern from `adapters/compute_accounts/runpod.py`. Webhook
+        signature verification uses Razorpay's documented HMAC-SHA256-over-
+        raw-body scheme (header `X-Razorpay-Signature`) via stdlib
+        `hmac`/`hashlib`, `hmac.compare_digest`.
+      - `app/core/exceptions.py`: `BillingWebhookError` (provider-agnostic)
+        falls through to the existing generic `CarbonPlatformError` → 400
+        handler, no `main.py` changes needed.
+      - New config settings: `razorpay_key_id`, `razorpay_key_secret`,
+        `razorpay_webhook_secret`, `razorpay_plan_id_pro` (empty dev
+        defaults).
+      - Migration `0011_razorpay_billing.py`: renames
+        `subscriptions.stripe_customer_id`/`stripe_subscription_id` →
+        `razorpay_customer_id`/`razorpay_subscription_id`.
+      - **Provider model differences from Stripe** that shaped the design:
+        no hosted "Checkout Session" with redirect URLs — instead
+        `POST /v1/subscriptions` (`plan_id`, `total_count=120` i.e. 10 years
+        of monthly cycles since Razorpay requires a finite count — renewing
+        beyond that needs a new subscription, left as a follow-up like step
+        18's egress-matrix note — `notes.tenant_id` in place of
+        `client_reference_id`, `notify_info.notify_email` in place of
+        `customer_email`) returns a `short_url` hosted payment page; no
+        customer billing portal — cancellation is a direct
+        `POST /v1/subscriptions/:id/cancel` call.
+      - `app/services/billing_service.py`: `get_subscription`,
+        `create_checkout_session`, `cancel_subscription` (raises
+        `NotFoundError` if no `razorpay_subscription_id` yet — replaces
+        `create_portal_session`), and `handle_webhook_event` dispatching on
+        Razorpay subscription-lifecycle events —
+        `subscription.activated` (upserts `Subscription` from
+        `notes.tenant_id`, sets `Tenant.plan=PRO`,
+        `AuditLog "billing.subscription_activated"`),
+        `subscription.charged`/`.pending`/`.halted` (looks up `Subscription`
+        by `razorpay_subscription_id`, syncs `status`/`plan`/
+        `current_period_end` — `active`→PRO/ACTIVE,
+        `pending`/`halted`→FREE/PAST_DUE, `AuditLog
+        "billing.subscription_updated"`), `subscription.cancelled`/
+        `.completed` (sets `status=CANCELED`, `Tenant.plan=FREE`,
+        `AuditLog "billing.subscription_canceled"`). Unknown subscription
+        ids / unhandled event types (`authenticated`, `paused`, `resumed`,
+        `updated`) are logged and ignored (Razorpay expects 2xx).
+      - `app/schemas/billing.py`: `CheckoutSessionResponse`,
+        `CancelSubscriptionResponse`, `SubscriptionRead` (field
+        `razorpay_customer_id`, defaults to `plan=tenant.plan, status=None`
+        when no `Subscription` row exists).
+      - `app/api/v1/billing.py`: `POST /billing/checkout-session`,
+        `POST /billing/cancel-subscription`, `GET /billing/subscription` (all
+        authed), and public `POST /billing/webhook` (raw body +
+        `X-Razorpay-Signature` header, `get_unscoped_db` like `waitlist.py`).
+        Registered in `app/api/router.py`. New `get_billing_adapter` DI in
+        `app/deps.py`.
+      - Tests: `test_billing_adapters.py` 10 — checkout session fields
+        (`plan_id`, `total_count`, `notes.tenant_id`, `notify_info`),
+        `cancel_subscription`, circuit breaker, webhook signature
+        verify/reject, event parsing; `test_billing_service.py` 15 — webhook
+        event handling for all 6 Razorpay event types, plan/status mapping,
+        audit rows, `NotFoundError` paths; `test_billing_api.py` 7
+        integration incl. cross-tenant isolation, fake adapter DI override.
+        Full suite: **478 passed**. `ruff check .` and `mypy app` clean.
+- [x] 22. Frontend + CLI — §IND-9/10/11/13, broken into 22-A…22-G:
+      - **22-A** (backend): `RegisterRequest.account_type` (default
+        `organization`); `register()` defaults `tenant_name` to the user's
+        email and skips the org-invite flow when `account_type=individual`.
+        New `GET /tenants/me` → `TenantRead` (incl. `account_type`/`plan`) on
+        the tenants router. 6 new tests in `test_individual_accounts.py`
+        (signup with/without `account_type`, default fallback, `/tenants/me`
+        cross-tenant isolation).
+      - **22-B** (SDK): `ExternalAccountLinkRead`, `SubscriptionRead`,
+        `CheckoutSessionResponse`, `CancelSubscriptionResponse` added to
+        `sdk/python/carbon_sdk/models.py`; `CarbonClient` gains
+        `connect_runpod`, `get_runpod_link`, `sync_runpod`, `revoke_runpod`,
+        `get_subscription`, `create_checkout_session`,
+        `cancel_subscription`, mirroring the existing `_raise_for_error`
+        pattern.
+      - **22-C** (CLI): new Typer sub-apps `carbonctl connect`
+        (`connect runpod --api-key ...`, `connect status`) and
+        `carbonctl pods sync`, registered in `cli/carbonctl/main.py`. Follows
+        `commands/status.py` for config resolution and rich-table output;
+        `connect status` handles the 404 "not connected" case gracefully.
+      - **22-D** (frontend types + signup): `SignupPage` gains an
+        `account_type` radio (`organization` default / `individual`); when
+        `individual`, `tenant_name` becomes optional and the user is routed
+        to `/onboarding/connect-runpod` on success instead of `/`. New
+        `useTenant()` hook (`['tenant'] → GET /tenants/me`).
+        **Deviation from plan**: `frontend/src/types/api.ts` was hand-edited
+        rather than regenerated via `pnpm gen:api`. Added `AccountType`,
+        `TenantPlan`, `Tenant`, `ExternalAccountLink`, `Subscription`,
+        `CheckoutSessionResponse`, `CancelSubscriptionResponse`, plus
+        `WorkloadProfile.source` gains `calibration`/`hardware_equivalence`
+        and `RecommendationConfig` gains `profile_source?`.
+        **Verified `pnpm gen:api` is not currently usable as-is**: tried it
+        against the running local backend (which already serves the
+        up-to-date OpenAPI spec) — `openapi-typescript` v7 emits a
+        `paths`/`components`/`operations` schema-object format, not the
+        hand-maintained named-interface format (`Tenant`, `Workload`,
+        `Recommendation`, ...) imported across ~30 frontend files. Adopting
+        the generated format would be a repo-wide rewrite, not a drift-fix —
+        left as a separate follow-up (either pin/configure
+        `openapi-typescript` for named-type output, or keep hand-maintaining
+        `api.ts` and drop `gen:api` from the docs).
+      - **22-E** (onboarding flow): new `frontend/src/routes/onboarding/`
+        (`ConnectRunPod.tsx` + `index.tsx`) — single-field (RunPod API key)
+        react-hook-form/zod form, copy explains the read-only scope (§IND-7);
+        "Skip for now" link. Both paths navigate to `/workloads`. Registered
+        as a top-level `/onboarding/connect-runpod` route inside
+        `RequireAuth` but outside `AppLayout` (no sidebar yet).
+      - **22-F** (Settings + nav + recommendation copy):
+        `SettingsPage` gains a **Connected accounts** section
+        (`GET /integrations/runpod`; 404 → "Connect RunPod" CTA linking to
+        the onboarding route; connected → status/`pod_count`/
+        `last_synced_at`, "Sync now", and "Disconnect" via new
+        `DisconnectRunPodModal.tsx`) and a **Billing** section, rendered only
+        for `account_type === 'individual'`
+        (`GET /billing/subscription`; free plan → "Upgrade to Pro"
+        → `POST /billing/checkout-session` →
+        `window.location.href = checkout_url`; pro plan → "Cancel
+        subscription" with an inline confirm step). `Sidebar` hides
+        `/policies` for individual tenants (`/validation` stays, per
+        frontend `CLAUDE.md`). `WorkloadDetailPage` `SOURCE_LABELS`/
+        `SOURCE_DOT` gain `calibration`/`hardware_equivalence`.
+        `RecommendationPanel` shows an explanatory note when
+        `config.profile_source === 'hardware_equivalence'` ("based on
+        hardware specs ... not a model-specific benchmark").
+      - **22-G** (E2E + docs): `frontend/e2e/onboarding.spec.ts` (individual
+        signup → `/onboarding/connect-runpod` → connect or skip →
+        `/workloads`) and `frontend/e2e/settings-individual.spec.ts`
+        (individual tenant: `/policies` hidden from nav, Connected Accounts +
+        Billing sections render, disconnect confirmation modal flow) — both
+        with mocked RunPod/billing/tenant APIs via `page.route`.
+      - **Deferred follow-up** (same convention as the step-18 egress-matrix
+        and step-21 Razorpay-renewal notes): the "Deploy this config on
+        RunPod" deep link (§IND-11) is not built — it needs a verified RunPod
+        console deep-link URL/param shape, which hasn't been confirmed.
+      - Verification: backend `pytest` 482 passed, `ruff check .`/`mypy app`
+        clean; `sdk/python/tests` and `cli/tests` passing; frontend
+        `pnpm typecheck` clean (strict, no `any`); `pnpm vitest run` — 71
+        passed / 23 pre-existing failures unrelated to this change (verified
+        via `git stash` diff, zero new regressions, 3 new tests fixed);
+        4/4 new Playwright E2E tests passing against a local dev server.
+- [ ] 23. Full system documentation — write a complete, standalone
+      explanation of the AI Carbon Optimization Platform covering both the
+      technical architecture (data model, services, optimizer, APIs,
+      adapters, billing, deployment) and a plain-language walkthrough of how
+      the whole system works end-to-end (workload submission → profiling →
+      optimization → recommendation/data request → validation → billing),
+      written so a non-engineer can follow it. Do this after step 22 so the
+      frontend/CLI surfaces are included.

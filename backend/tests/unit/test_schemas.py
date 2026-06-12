@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 import pytest
 
 from app.core.enums import (
+    AccountType,
     OperationalMode,
     ProfileSource,
     TenantPlan,
@@ -56,6 +57,7 @@ class TestTenantRead:
         data = {
             "id": tid,
             "name": "acme",
+            "account_type": AccountType.ORGANIZATION,
             "plan": TenantPlan.FREE,
             "operational_mode": OperationalMode.SHADOW,
             "confidence_threshold": 0.5,
@@ -65,6 +67,7 @@ class TestTenantRead:
         }
         read = TenantRead.model_validate(data)
         assert read.id == tid
+        assert read.account_type == AccountType.ORGANIZATION
         assert read.plan == TenantPlan.FREE
         assert read.operational_mode == OperationalMode.SHADOW
 
