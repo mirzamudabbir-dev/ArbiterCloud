@@ -36,3 +36,7 @@ class PolicyViolationError(CarbonPlatformError):
 
 class ExternalCredentialInvalidError(CarbonPlatformError):
     """A provided external-provider credential failed validation."""
+
+
+class BillingWebhookError(CarbonPlatformError):
+    """A billing webhook payload failed signature verification or parsing."""

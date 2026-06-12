@@ -11,6 +11,8 @@ from redis.asyncio import Redis
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.adapters.billing.base import BillingAdapter
+from app.adapters.billing.razorpay import RazorpayBillingAdapter
 from app.adapters.carbon.base import AbstractCarbonAdapter
 from app.adapters.carbon.static import StaticCsvAdapter
 from app.adapters.compute_accounts.base import ComputeAccountAdapter
@@ -157,6 +159,10 @@ def get_carbon_adapter() -> AbstractCarbonAdapter:
 
 def get_compute_account_adapter() -> ComputeAccountAdapter:
     return RunPodComputeAccountAdapter()
+
+
+def get_billing_adapter() -> BillingAdapter:
+    return RazorpayBillingAdapter(_settings)
 
 
 async def get_redis() -> AsyncGenerator[Redis, None]:  # type: ignore[type-arg]

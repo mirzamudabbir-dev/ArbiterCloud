@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.api.v1 import (
     admin,
     auth,
+    billing,
     carbon,
     catalog,
     edge,
@@ -32,3 +33,4 @@ router.include_router(sse.router)
 router.include_router(unit_economics.router)
 router.include_router(edge.router)
 router.include_router(integrations.router)
+router.include_router(billing.router)

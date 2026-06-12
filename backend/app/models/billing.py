@@ -15,8 +15,8 @@ class Subscription(Base, TenantScopedMixin, TimestampMixin):
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
     )
-    stripe_customer_id: Mapped[str] = mapped_column(String(255), nullable=False)
-    stripe_subscription_id: Mapped[str | None] = mapped_column(
+    razorpay_customer_id: Mapped[str] = mapped_column(String(255), nullable=False)
+    razorpay_subscription_id: Mapped[str | None] = mapped_column(
         String(255), nullable=True
     )
     plan: Mapped[str] = mapped_column(String(20), nullable=False)

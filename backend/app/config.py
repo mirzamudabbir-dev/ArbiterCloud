@@ -52,3 +52,10 @@ class Settings(BaseSettings):
     # Fernet key for encrypting ExternalAccountLink credentials (§IND-7).
     # Production MUST override with `Fernet.generate_key()` output.
     external_credential_key: str = "5KxQwVYqM3rN8tJZc7uA1bF6dG2hL9pE0sW4xC3nT7Y="
+
+    # Razorpay billing (§IND-9, step 21). Empty in dev — RazorpayBillingAdapter
+    # raises BillingWebhookError on use until these are configured.
+    razorpay_key_id: str = ""
+    razorpay_key_secret: str = ""
+    razorpay_webhook_secret: str = ""
+    razorpay_plan_id_pro: str = ""
