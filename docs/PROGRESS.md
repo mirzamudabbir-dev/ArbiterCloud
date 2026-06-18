@@ -1,7 +1,7 @@
 # Build Progress
 
 Latest commit: feat: RunPod hardware adapter + bug-bash fixes (step 17)
-Current step: 22 complete, 23 next
+Current step: 23 complete (all planned steps done)
 Blockers: none
 
 ### Step 19 — Hardware-equivalence optimizer path (§IND-6)
@@ -388,11 +388,17 @@ Reports saved to `docs/simulation-reports/`.
         passed / 23 pre-existing failures unrelated to this change (verified
         via `git stash` diff, zero new regressions, 3 new tests fixed);
         4/4 new Playwright E2E tests passing against a local dev server.
-- [ ] 23. Full system documentation — write a complete, standalone
-      explanation of the AI Carbon Optimization Platform covering both the
-      technical architecture (data model, services, optimizer, APIs,
-      adapters, billing, deployment) and a plain-language walkthrough of how
-      the whole system works end-to-end (workload submission → profiling →
-      optimization → recommendation/data request → validation → billing),
-      written so a non-engineer can follow it. Do this after step 22 so the
-      frontend/CLI surfaces are included.
+- [x] 23. Full system documentation — new `docs/SYSTEM_OVERVIEW.md`:
+      standalone explanation of the AI Carbon Optimization Platform covering
+      both the technical architecture (data model, services, optimizer, APIs,
+      adapters, workers, frontend, SDK/CLI/integrations, deployment) and a
+      plain-language end-to-end walkthrough (workload submission → profiling
+      → optimization → recommendation/DataRequest → mode-gated action →
+      validation → policies → reporting → billing), including the individual
+      user/RunPod expansion and stakes Features 1–5. Compiled from the current
+      codebase structure (models, services, routers, adapters, workers,
+      frontend routes, enums, migrations) rather than the original design
+      docs, since the build has evolved beyond them (e.g. Razorpay not
+      Stripe, hand-maintained `api.ts`). Lists the same deferred follow-ups
+      already tracked in `docs/individualuser.md` (deploy-deep-link, egress
+      matrix, Razorpay renewal, image-based pod classification, `gen:api`).
