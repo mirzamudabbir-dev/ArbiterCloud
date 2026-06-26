@@ -16,6 +16,11 @@ def optimize_workload_job(workload_id_str: str, tenant_id_str: str) -> None:
     asyncio.run(_run(uuid.UUID(workload_id_str), uuid.UUID(tenant_id_str)))
 
 
+def optimize_group_job(group_id_str: str, tenant_id_str: str) -> None:
+    """RQ job function for MILP group optimization — bridges sync RQ into async."""
+    asyncio.run(_run_group(uuid.UUID(group_id_str), uuid.UUID(tenant_id_str)))
+
+
 async def _run(workload_id: uuid.UUID, tenant_id: uuid.UUID) -> None:
     log.info("optimizer_worker_start", workload_id=workload_id, tenant_id=tenant_id)
     try:
@@ -58,3 +63,14 @@ async def _run(workload_id: uuid.UUID, tenant_id: uuid.UUID) -> None:
                 await redis.close()
     except Exception:
         log.exception("optimizer_worker_error", workload_id=workload_id, tenant_id=tenant_id)
+
+
+async def _run_group(group_id: uuid.UUID, tenant_id: uuid.UUID) -> None:
+    log.info("group_optimizer_worker_start", group_id=group_id, tenant_id=tenant_id)
+    try:
+        async with get_session(tenant_id=tenant_id) as db:
+            from app.services.workload_group_service import run_group_optimization
+
+            await run_group_optimization(group_id, tenant_id, db)
+    except Exception:
+        log.exception("group_optimizer_worker_error", group_id=group_id, tenant_id=tenant_id)

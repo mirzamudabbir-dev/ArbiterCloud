@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, Float, ForeignKey, PrimaryKeyConstraint, String
+from sqlalchemy import DateTime, Float, ForeignKey, Integer, PrimaryKeyConstraint, String
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -38,6 +38,14 @@ class Workload(Base, TenantScopedMixin, TimestampMixin):
     # External provider's pod/instance id (§IND-8) — set for pod-synced workloads,
     # used as the upsert key during sync. NULL for workloads submitted directly.
     external_ref: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
+    # WorkloadGroup membership — null for standalone (ungrouped) workloads.
+    group_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("workload_groups.id", ondelete="CASCADE"),
+        nullable=True,
+        index=True,
+    )
+    shard_index: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
 
 class WorkloadProfile(Base, TenantScopedMixin, TimestampMixin):

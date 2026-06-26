@@ -17,6 +17,8 @@ import GreenComputePage from '@/routes/green-compute'
 import UnitEconomicsPage from '@/routes/unit-economics'
 import EdgeNodesPage from '@/routes/edge'
 import EdgeNodeDetailPage from '@/routes/edge/EdgeNodeDetail'
+import WorkloadGroupsPage from '@/routes/workload-groups'
+import WorkloadGroupDetailPage from '@/routes/workload-groups/[id]'
 import AdminIndexPage from '@/routes/admin'
 import InvitesPage from '@/routes/admin/invites'
 import WaitlistPage from '@/routes/admin/waitlist'
@@ -58,6 +60,8 @@ export const router = createBrowserRouter([
           { path: 'unit-economics', element: <UnitEconomicsPage /> },
           { path: 'edge', element: <EdgeNodesPage /> },
           { path: 'edge/:id', element: <EdgeNodeDetailPage /> },
+          { path: 'workload-groups', element: <WorkloadGroupsPage /> },
+          { path: 'workload-groups/:id', element: <WorkloadGroupDetailPage /> },
           {
             path: 'admin',
             element: <AdminRoute />,

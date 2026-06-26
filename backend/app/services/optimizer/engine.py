@@ -1,4 +1,8 @@
-"""Optimization engine: orchestrates solve → suppress → persist (§5.5)."""
+"""Optimization engine: orchestrates solve → suppress → persist (§5.5).
+
+Single-workload path: brute_force_solve (unchanged from MVP).
+Group path: MILP portfolio solver via run_group_optimization in workload_group_service.
+"""
 from datetime import UTC, datetime
 
 import structlog

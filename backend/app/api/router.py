@@ -15,6 +15,7 @@ from app.api.v1 import (
     unit_economics,
     validation,
     waitlist,
+    workload_groups,
     workloads,
 )
 
@@ -26,6 +27,7 @@ router.include_router(mode.router)
 router.include_router(catalog.router)
 router.include_router(carbon.router)
 router.include_router(workloads.router)
+router.include_router(workload_groups.router)
 router.include_router(policies.router)
 router.include_router(validation.router)
 router.include_router(reporting.router)

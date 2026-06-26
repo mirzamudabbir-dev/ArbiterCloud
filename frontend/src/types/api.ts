@@ -52,6 +52,8 @@ export interface Workload {
   data_size_gb: number
   allowed_regions: string[]
   meta: Record<string, unknown>
+  group_id: string | null
+  shard_index: number | null
   created_at: string
   updated_at: string
 }
@@ -334,3 +336,76 @@ export interface CheckoutSessionResponse {
 export interface CancelSubscriptionResponse {
   status: string
 }
+
+// Workload Groups (§5.5 v2 portfolio scheduling)
+export type ShardingStrategy = 'data_parallel' | 'model_parallel' | 'pipeline_parallel' | 'hybrid'
+
+export type WorkloadGroupStatus =
+  | 'collecting'
+  | 'ready'
+  | 'optimizing'
+  | 'recommended'
+  | 'running'
+  | 'completed'
+  | 'failed'
+  | 'cancelled'
+  | 'data_requested'
+
+export interface WorkloadGroup {
+  id: string
+  tenant_id: string
+  name: string
+  sharding_strategy: ShardingStrategy
+  shard_count: number
+  co_location_required: boolean
+  shared_sla: Record<string, unknown>
+  status: WorkloadGroupStatus
+  group_confidence: number | null
+  created_at: string
+  updated_at: string
+}
+
+export interface WorkloadGroupDetail {
+  group: WorkloadGroup
+  shards: Workload[]
+}
+
+export interface GroupRecommendationConfig {
+  hardware_id: string
+  hardware_model: string
+  region: string
+}
+
+export interface GroupRecommendation {
+  type: 'group_recommendation'
+  id: string
+  tenant_id: string
+  group_id: string
+  config: GroupRecommendationConfig
+  per_shard_configs: Record<string, unknown> | null
+  predicted_total_cost_usd: number
+  predicted_total_co2e_kg: number
+  predicted_total_egress_cost_usd: number
+  confidence: number
+  explanation: string
+  naive_default_baseline: Record<string, unknown>
+  counterfactual_alternatives: Record<string, unknown>
+  generated_at: string
+  created_at: string
+  updated_at: string
+}
+
+export interface GroupDataRequest {
+  type: 'group_data_request'
+  id: string
+  tenant_id: string
+  group_id: string
+  reason: string
+  suggested_action: string
+  blocking_shard_index: number | null
+  details: Record<string, unknown>
+  created_at: string
+  updated_at: string
+}
+
+export type GroupRecommendationOrDataRequest = GroupRecommendation | GroupDataRequest

@@ -115,3 +115,22 @@ class ModeChangeTrigger(StrEnum):
     USER_ACTION = "user_action"
     AUTO_DEMOTION_VARIANCE = "auto_demotion_variance"
     AUTO_DEMOTION_SLA = "auto_demotion_sla"
+
+
+class ShardingStrategy(StrEnum):
+    DATA_PARALLEL = "data_parallel"
+    MODEL_PARALLEL = "model_parallel"
+    PIPELINE_PARALLEL = "pipeline_parallel"
+    HYBRID = "hybrid"
+
+
+class WorkloadGroupStatus(StrEnum):
+    COLLECTING = "collecting"
+    READY = "ready"
+    OPTIMIZING = "optimizing"
+    RECOMMENDED = "recommended"
+    RUNNING = "running"
+    COMPLETED = "completed"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+    DATA_REQUESTED = "data_requested"

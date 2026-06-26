@@ -2,6 +2,10 @@ import { http, HttpResponse } from 'msw'
 import type {
   PaginatedWorkloads,
   Workload,
+  WorkloadGroup,
+  WorkloadGroupDetail,
+  GroupRecommendation,
+  GroupDataRequest,
   WorkloadProfile,
   Recommendation,
   DataRequest,
@@ -43,6 +47,8 @@ const SEED_WORKLOADS: Workload[] = [
     data_location: 's3://tenant-data/training',
     data_size_gb: 120,
     meta: {},
+    group_id: null,
+    shard_index: null,
     created_at: '2026-05-01T10:00:00Z',
     updated_at: '2026-05-01T10:00:00Z',
   },
@@ -60,6 +66,8 @@ const SEED_WORKLOADS: Workload[] = [
     data_location: 's3://tenant-data/inference',
     data_size_gb: 5,
     meta: {},
+    group_id: null,
+    shard_index: null,
     created_at: '2026-05-02T14:30:00Z',
     updated_at: '2026-05-02T14:30:00Z',
   },
@@ -77,6 +85,8 @@ const SEED_WORKLOADS: Workload[] = [
     data_location: 's3://tenant-data/eval',
     data_size_gb: 2,
     meta: {},
+    group_id: null,
+    shard_index: null,
     created_at: '2026-05-03T09:15:00Z',
     updated_at: '2026-05-03T09:15:00Z',
   },
@@ -94,6 +104,8 @@ const SEED_WORKLOADS: Workload[] = [
     data_location: 's3://tenant-data/finetune',
     data_size_gb: 18,
     meta: {},
+    group_id: null,
+    shard_index: null,
     created_at: '2026-05-04T11:00:00Z',
     updated_at: '2026-05-04T11:00:00Z',
   },
@@ -111,6 +123,8 @@ const SEED_WORKLOADS: Workload[] = [
     data_location: 's3://tenant-data/serving',
     data_size_gb: 1,
     meta: {},
+    group_id: null,
+    shard_index: null,
     created_at: '2026-05-05T08:00:00Z',
     updated_at: '2026-05-05T08:00:00Z',
   },
@@ -654,5 +668,148 @@ export const handlers = [
       },
     ]
     return HttpResponse.json(assignments)
+  }),
+
+  // Workload groups
+  http.get('/api/v1/workload-groups', () => {
+    const groups: WorkloadGroup[] = [
+      {
+        id: 'grp-001',
+        tenant_id: 'tenant-uuid',
+        name: 'llama-70b data-parallel run',
+        sharding_strategy: 'data_parallel',
+        shard_count: 2,
+        co_location_required: true,
+        shared_sla: { max_cost_usd: 200 },
+        status: 'recommended',
+        group_confidence: 0.85,
+        created_at: '2026-06-01T10:00:00Z',
+        updated_at: '2026-06-01T10:05:00Z',
+      },
+      {
+        id: 'grp-002',
+        tenant_id: 'tenant-uuid',
+        name: 'mistral pipeline run',
+        sharding_strategy: 'pipeline_parallel',
+        shard_count: 4,
+        co_location_required: true,
+        shared_sla: {},
+        status: 'collecting',
+        group_confidence: null,
+        created_at: '2026-06-02T09:00:00Z',
+        updated_at: '2026-06-02T09:00:00Z',
+      },
+    ]
+    return HttpResponse.json(groups)
+  }),
+
+  http.get('/api/v1/workload-groups/:id', ({ params }) => {
+    const shards: Workload[] = [
+      {
+        id: 'shard-001',
+        tenant_id: 'tenant-uuid',
+        name: 'llama-70b data-parallel run-shard-0',
+        workload_class: 'training',
+        model_id: 'model-uuid-001',
+        framework: 'pytorch',
+        status: 'recommendation_ready',
+        submitted_config: { region: 'us-east-1', estimated_duration_hours: 4 },
+        sla: {},
+        allowed_regions: ['us-east-1'],
+        data_location: 'us-east-1',
+        data_size_gb: 80,
+        meta: {},
+        group_id: String(params['id']),
+        shard_index: 0,
+        created_at: '2026-06-01T10:00:00Z',
+        updated_at: '2026-06-01T10:01:00Z',
+      },
+      {
+        id: 'shard-002',
+        tenant_id: 'tenant-uuid',
+        name: 'llama-70b data-parallel run-shard-1',
+        workload_class: 'training',
+        model_id: 'model-uuid-001',
+        framework: 'pytorch',
+        status: 'recommendation_ready',
+        submitted_config: { region: 'us-east-1', estimated_duration_hours: 4 },
+        sla: {},
+        allowed_regions: ['us-east-1'],
+        data_location: 'us-east-1',
+        data_size_gb: 80,
+        meta: {},
+        group_id: String(params['id']),
+        shard_index: 1,
+        created_at: '2026-06-01T10:00:00Z',
+        updated_at: '2026-06-01T10:01:00Z',
+      },
+    ]
+    const detail: WorkloadGroupDetail = {
+      group: {
+        id: String(params['id']),
+        tenant_id: 'tenant-uuid',
+        name: 'llama-70b data-parallel run',
+        sharding_strategy: 'data_parallel',
+        shard_count: 2,
+        co_location_required: true,
+        shared_sla: { max_cost_usd: 200 },
+        status: 'recommended',
+        group_confidence: 0.85,
+        created_at: '2026-06-01T10:00:00Z',
+        updated_at: '2026-06-01T10:05:00Z',
+      },
+      shards,
+    }
+    return HttpResponse.json(detail)
+  }),
+
+  http.get('/api/v1/workload-groups/:id/recommendation', () => {
+    const rec: GroupRecommendation = {
+      type: 'group_recommendation',
+      id: 'grec-001',
+      tenant_id: 'tenant-uuid',
+      group_id: 'grp-001',
+      config: { hardware_id: 'a100-80gb', hardware_model: 'NVIDIA A100 80GB', region: 'us-east-1' },
+      per_shard_configs: null,
+      predicted_total_cost_usd: 142.50,
+      predicted_total_co2e_kg: 28.40,
+      predicted_total_egress_cost_usd: 0.00,
+      confidence: 0.85,
+      explanation: '2 shards co-located on NVIDIA A100 80GB in us-east-1.',
+      naive_default_baseline: { total_cost_usd: 180.00, total_co2e_kg: 36.00, shard_count: 2 },
+      counterfactual_alternatives: {
+        alternatives: [
+          {
+            rank: 2,
+            hardware_model: 'NVIDIA H100 80GB',
+            region: 'eu-west-1',
+            predicted_total_cost_usd: 165.00,
+            predicted_total_co2e_kg: 20.00,
+            predicted_total_egress_cost_usd: 14.40,
+            confidence: 0.81,
+          },
+        ],
+      },
+      generated_at: '2026-06-01T10:05:00Z',
+      created_at: '2026-06-01T10:05:00Z',
+      updated_at: '2026-06-01T10:05:00Z',
+    }
+    return HttpResponse.json(rec)
+  }),
+
+  http.get('/api/v1/workload-groups/grp-dr/recommendation', () => {
+    const dr: GroupDataRequest = {
+      type: 'group_data_request',
+      id: 'gdr-001',
+      tenant_id: 'tenant-uuid',
+      group_id: 'grp-dr',
+      reason: 'low_confidence',
+      suggested_action: 'run_calibration',
+      blocking_shard_index: 1,
+      details: { confidence: 0.3, threshold: 0.5 },
+      created_at: '2026-06-01T10:02:00Z',
+      updated_at: '2026-06-01T10:02:00Z',
+    }
+    return HttpResponse.json(dr)
   }),
 ]

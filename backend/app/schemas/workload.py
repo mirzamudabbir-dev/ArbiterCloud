@@ -17,6 +17,8 @@ class WorkloadCreate(BaseModel):
     data_size_gb: float
     allowed_regions: list[str] = []
     meta: dict[str, object] = {}
+    group_id: uuid.UUID | None = None
+    shard_index: int | None = None
 
 
 class WorkloadUpdate(BaseModel):
@@ -42,6 +44,8 @@ class WorkloadRead(BaseModel):
     data_size_gb: float
     allowed_regions: list[str]
     meta: dict[str, object]
+    group_id: uuid.UUID | None = None
+    shard_index: int | None = None
     created_at: datetime
     updated_at: datetime
 

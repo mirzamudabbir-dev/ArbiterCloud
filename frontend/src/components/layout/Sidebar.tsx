@@ -22,6 +22,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/green-compute', label: 'Green Compute' },
   { to: '/unit-economics', label: 'Unit Economics' },
   { to: '/edge', label: 'Edge Nodes' },
+  { to: '/workload-groups', label: 'Job Groups' },
 ]
 
 const LINK_CLS = (isActive: boolean) =>
